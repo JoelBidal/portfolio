@@ -1,0 +1,36 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="site-footer mono">
+  <span>Shortcuts: 1–5 navigate · ⌘K search · Esc close</span>
+  <span class="socials">
+    {
+      site.socials.map((s) => (
+        <a href={s.href} target="_blank" rel="noopener noreferrer">
+          {s.label}
+        </a>
+      ))
+    }
+  </span>
+  <span>© {new Date().getFullYear()} {site.name}</span>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 48px var(--gutter) 96px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .socials {
+    display: flex;
+    gap: 16px;
+  }
+  .socials a:hover {
+    color: var(--ink);
+  }
+</style>

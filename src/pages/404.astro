@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { nav } from '../data/site';
+---
+
+<Base title="Not found">
+  <section class="not-found">
+    <span class="label">404</span>
+    <h1>This page doesn’t exist, or it moved when the site did.</h1>
+    <p class="mono">Try one of these, or press ⌘K to search.</p>
+    <ul>
+      {
+        nav.map((n) => (
+          <li>
+            <a href={n.href} data-sound="tick">
+              {n.label} <span class="key mono">{n.key}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    width: min(640px, 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding-top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  ul {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  a {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--line);
+    transition: padding 250ms var(--ease-out);
+  }
+  a:hover {
+    padding-left: 8px;
+  }
+  .key {
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>

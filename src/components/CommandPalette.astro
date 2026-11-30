@@ -1,0 +1,103 @@
+---
+import { nav } from '../data/site';
+import { explorationList, clientList } from '../data/work';
+import { experiments } from '../data/playground';
+
+const entries = [
+  ...nav.map((n) => ({ label: n.label, hint: `Page · ${n.key}`, href: n.href })),
+  ...explorationList.map((e) => ({ label: e.title, hint: 'Exploration', href: `/?filter=explorations#${e.slug}` })),
+  ...clientList.map((c) => ({ label: c.title, hint: 'Client ↗', href: c.url })),
+  ...experiments.map((x) => ({ label: x.title, hint: 'Playground', href: x.href })),
+];
+---
+
+<dialog class="palette" data-palette aria-label="Search">
+  <form method="dialog" class="inner">
+    <input
+      type="text"
+      data-palette-input
+      placeholder="Jump to a page, exploration or experiment…"
+      aria-label="Search"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <ul data-palette-list role="listbox" aria-label="Results">
+      {
+        entries.map((e, i) => (
+          <li role="option" aria-selected={i === 0 ? 'true' : 'false'} data-label={e.label.toLowerCase()}>
+            <a href={e.href} target={e.href.startsWith('http') ? '_blank' : undefined} rel={e.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+              <span>{e.label}</span>
+              <span class="hint mono">{e.hint}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="empty mono" data-palette-empty hidden>No matches.</p>
+  </form>
+</dialog>
+
+<style>
+  .palette {
+    width: min(560px, calc(100vw - 32px));
+    margin: 14vh auto auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgb(0 0 0 / 0.2);
+  }
+  .palette[open] {
+    animation: palette-in 220ms var(--ease-out);
+  }
+  .palette::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(4px);
+  }
+  @keyframes palette-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
+  input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 18px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+  li a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  li[aria-selected='true'] a {
+    background: var(--ph);
+  }
+  .hint {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .empty {
+    margin: 0;
+    padding: 16px 18px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>

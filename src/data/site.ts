@@ -1,0 +1,24 @@
+export const site = {
+  name: 'Joel Bidal',
+  role: 'Designer & developer',
+  location: 'Rosario, AR',
+  timeZone: 'America/Argentina/Cordoba',
+  email: 'hello@joelbidal.com.ar',
+  openToWork: true,
+  // TODO: copy the resume PDF from the Webflow CDN into /public and keep this path.
+  resume: '/joel-bidal-resume.pdf',
+  socials: [
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/joelbidal/' },
+    { label: 'X', href: 'https://twitter.com/joelbidal5' },
+    { label: 'GitHub', href: 'https://github.com/joelbidal' },
+  ],
+} as const;
+
+/** Main navigation. `key` is the keyboard shortcut. */
+export const nav = [
+  { label: 'Index', href: '/', key: '1' },
+  { label: 'Playground', href: '/playground', key: '2' },
+  { label: 'Photography', href: '/photography', key: '3' },
+  { label: 'About', href: '/about', key: '4' },
+  { label: 'Contact', href: '/contact', key: '5' },
+] as const;

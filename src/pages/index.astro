@@ -1,0 +1,497 @@
+---
+import Base from '../layouts/Base.astro';
+import { work, explorationList, clientList } from '../data/work';
+
+const exploCount = explorationList.length;
+const clientCount = clientList.length;
+---
+
+<Base>
+  <section class="hero">
+    <span class="label">Designer &amp; developer</span>
+    <h1>
+      I design interfaces and build them. Explorations<sup>1</sup> and client work<sup>2</sup>, side by side.
+    </h1>
+    <div class="segmented" role="group" aria-label="Filter work" data-filters>
+      <button type="button" data-filter="all" aria-pressed="true" data-sound="tick">All <span class="count">{work.length}</span></button>
+      <button type="button" data-filter="explorations" aria-pressed="false" data-sound="tick"
+        >Explorations<sup>1</sup> <span class="count">{exploCount}</span></button
+      >
+      <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick"
+        >Clients<sup>2</sup> <span class="count">{clientCount}</span></button
+      >
+    </div>
+  </section>
+
+  <section class="grid" aria-label="Work" data-grid>
+    {
+      work.map((item, i) => (
+        <article
+          class="card"
+          id={item.slug}
+          data-card
+          data-kind={item.kind === 'exploration' ? 'explorations' : 'clients'}
+          style={`animation-delay: ${Math.min(i, 8) * 50}ms`}
+        >
+          {item.kind === 'exploration' ? (
+            <button
+              type="button"
+              class="media explo"
+              data-explo={item.slug}
+              aria-label={`Look closer at ${item.title}`}
+              style={`--tone: var(--tone-${(i % 4) + 1})`}
+            >
+              {item.image ? (
+                <img src={item.image} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span class="ph-ui" aria-hidden="true">
+                  <span class="bar w40" />
+                  <span class="fill" />
+                  <span class="row">
+                    <span class="bar w22" />
+                    <span class="bar w14 soft" />
+                  </span>
+                </span>
+              )}
+            </button>
+          ) : (
+            <a
+              class="media client"
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${item.title}, opens the live site in a new tab`}
+            >
+              <span class="browser">
+                <span class="chrome" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {item.image ? (
+                  <img src={item.image} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <span class="ph-label mono">[ live site screenshot ]</span>
+                )}
+              </span>
+              <span class="arrow" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M3 9L9 3M4 3h5v5" />
+                </svg>
+              </span>
+            </a>
+          )}
+          <div class="caption">
+            <span class="title">{item.title}</span>
+            <span class="meta mono">
+              {item.kind === 'exploration' ? `Exploration · ${item.year}` : `${item.type} · ${item.year}`}
+            </span>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <!-- Exploration viewer: explorations have no detail pages, they open large here. -->
+  <dialog class="viewer" data-viewer aria-label="Exploration">
+    <div class="viewer-inner">
+      <div class="viewer-media" data-viewer-media></div>
+      <div class="viewer-bar mono">
+        <span data-viewer-title></span>
+        <div class="segmented">
+          <button type="button" data-viewer-prev aria-label="Previous exploration" data-sound="tick">←</button>
+          <span class="pos" data-viewer-pos></span>
+          <button type="button" data-viewer-next aria-label="Next exploration" data-sound="tick">→</button>
+          <button type="button" class="esc" data-viewer-close aria-label="Close" data-sound="soft">Esc</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 88px var(--gutter) 64px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    max-width: 820px;
+    font-size: clamp(28px, 4.4vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  h1 sup {
+    font-size: 0.4em;
+    color: var(--accent);
+  }
+  .segmented sup {
+    font-size: 0.75em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 var(--gutter);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: card-in 500ms var(--ease-out) both;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out);
+  }
+  .media:hover img,
+  .media:hover .ph-ui,
+  .media:hover .browser {
+    transform: scale(1.02);
+  }
+
+  .explo {
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    cursor: zoom-in;
+  }
+  .ph-ui {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 28px;
+    transition: transform 600ms var(--ease-out);
+  }
+  .ph-ui .fill {
+    flex-grow: 1;
+    border-radius: var(--radius-sm);
+    background: var(--tone);
+  }
+  .ph-ui .row {
+    display: flex;
+    gap: 8px;
+  }
+  .bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--ph-2);
+  }
+  .bar.w40 {
+    width: 40%;
+    height: 10px;
+  }
+  .bar.w22 {
+    width: 22%;
+  }
+  .bar.w14 {
+    width: 14%;
+  }
+  .bar.soft {
+    background: var(--ph);
+  }
+
+  .client {
+    background: var(--ph);
+  }
+  .browser {
+    position: absolute;
+    inset: 20px 20px 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    overflow: hidden;
+    transform-origin: 50% 100%;
+    transition: transform 600ms var(--ease-out);
+  }
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding-left: 10px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .chrome i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+  .ph-label {
+    margin: auto;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .arrow {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--on-accent);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition:
+      opacity 200ms ease,
+      transform 300ms var(--ease-out);
+  }
+  .client:hover .arrow,
+  .client:focus-visible .arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 0 2px;
+  }
+  .title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Viewer */
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--scrim);
+    color: var(--ink);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .viewer::backdrop {
+    background: transparent;
+  }
+  .viewer[open] {
+    animation: fade-in 250ms ease both;
+  }
+  .viewer-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 72px var(--gutter) 32px;
+  }
+  .viewer-media {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .viewer-media > * {
+    max-width: min(1100px, 100%);
+    max-height: 100%;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    animation: zoom-in 450ms var(--ease-out) both;
+  }
+  .viewer-media .media {
+    width: auto;
+    height: 100%;
+    max-height: 100%;
+    cursor: zoom-out;
+  }
+  .viewer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+  }
+  .viewer-bar .segmented button {
+    padding: 7px 12px;
+  }
+  .viewer-bar .pos {
+    align-self: center;
+    padding: 0 6px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .viewer-bar .esc {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .hero {
+      padding-top: 48px;
+      padding-bottom: 40px;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .arrow {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { play } from '../scripts/sound';
+
+  type Filter = 'all' | 'explorations' | 'clients';
+
+  function init() {
+    const grid = document.querySelector<HTMLElement>('[data-grid]');
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-card]')];
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /** Show the cards for a filter, animating the ones that stay (FLIP). */
+    function apply(filter: Filter, animate: boolean) {
+      const before = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
+      cards.forEach((c) => (c.hidden = filter !== 'all' && c.dataset.kind !== filter));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      if (!animate || reduced) return;
+      cards.forEach((c, i) => {
+        if (c.hidden) return;
+        const was = before.get(c);
+        if (!was) {
+          // Newly shown: blur in.
+          c.style.animation = 'none';
+          void c.offsetWidth;
+          c.style.animation = '';
+          c.style.animationDelay = `${Math.min(i, 8) * 30}ms`;
+          return;
+        }
+        const now = c.getBoundingClientRect();
+        const dx = was.left - now.left;
+        const dy = was.top - now.top;
+        if (dx || dy) {
+          c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+            duration: 500,
+            easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)',
+          });
+        }
+      });
+    }
+
+    const params = new URLSearchParams(location.search);
+    const first = params.get('filter');
+    apply(first === 'explorations' || first === 'clients' ? first : 'all', false);
+
+    buttons.forEach((b) => {
+      b.onclick = () => {
+        const f = b.dataset.filter as Filter;
+        apply(f, true);
+        const url = new URL(location.href);
+        if (f === 'all') url.searchParams.delete('filter');
+        else url.searchParams.set('filter', f);
+        url.hash = '';
+        history.replaceState(history.state, '', url);
+      };
+    });
+
+    // ----- Exploration viewer -----
+    const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]')!;
+    const media = viewer.querySelector<HTMLElement>('[data-viewer-media]')!;
+    const explos = [...grid.querySelectorAll<HTMLButtonElement>('[data-explo]')];
+    let current = -1;
+
+    function show(i: number) {
+      current = (i + explos.length) % explos.length;
+      const source = explos[current];
+      const clone = source.cloneNode(true) as HTMLElement;
+      clone.removeAttribute('data-explo');
+      clone.setAttribute('aria-label', 'Close');
+      clone.onclick = () => viewer.close();
+      media.replaceChildren(clone);
+      const card = source.closest('[data-card]')!;
+      viewer.querySelector('[data-viewer-title]')!.textContent = card.querySelector('.title')?.textContent ?? '';
+      viewer.querySelector('[data-viewer-pos]')!.textContent =
+        `${String(current + 1).padStart(2, '0')} / ${String(explos.length).padStart(2, '0')}`;
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#${source.dataset.explo}`);
+    }
+    function open(i: number) {
+      show(i);
+      if (!viewer.open) viewer.showModal();
+      play('shutter');
+    }
+
+    explos.forEach((b, i) => (b.onclick = () => open(i)));
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-prev]')!.onclick = () => show(current - 1);
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-next]')!.onclick = () => show(current + 1);
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-close]')!.onclick = () => viewer.close();
+    viewer.onclick = (e) => {
+      if (e.target === viewer || e.target === media) viewer.close();
+    };
+    viewer.onkeydown = (e) => {
+      if (e.key === 'ArrowRight') (e.preventDefault(), play('tick'), show(current + 1));
+      if (e.key === 'ArrowLeft') (e.preventDefault(), play('tick'), show(current - 1));
+    };
+    viewer.onclose = () => {
+      history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+      explos[current]?.focus({ preventScroll: true });
+    };
+
+    // Deep link from the command palette: /?filter=explorations#exploration-03
+    const target = explos.findIndex((b) => `#${b.dataset.explo}` === location.hash);
+    if (target >= 0) open(target);
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

@@ -1,0 +1,270 @@
+---
+import Base from '../layouts/Base.astro';
+import { clientList } from '../data/work';
+
+// Placeholders: Joel fills these in.
+const experience = [
+  { what: '[Role] · [Studio or company]', when: '[2024 – Now]' },
+  { what: '[Role] · [Studio or company]', when: '[2022 – 2024]' },
+  { what: '[Role] · [Studio or company]', when: '[2020 – 2022]' },
+];
+const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motion', 'Webflow & Astro', 'Photography'];
+---
+
+<Base title="About" description="Joel Bidal is a designer and developer based in Rosario, Argentina.">
+  <article class="about">
+    <header class="intro">
+      <div class="portrait mono" aria-hidden="true">[ portrait · self-shot ]</div>
+      <div class="heading">
+        <span class="label">About</span>
+        <h1>I’m Joel, a designer and developer based in Rosario, Argentina.</h1>
+      </div>
+    </header>
+
+    <div class="bio">
+      <p>
+        I design interfaces and build them myself, so nothing gets lost between the idea and the browser. Most of what I
+        make lives where those two meet: layouts with care for detail and interactions that feel right.
+      </p>
+      <p class="muted">Away from the screen I photograph on digital and film. [Edit this line in your own words.]</p>
+    </div>
+
+    <dl class="facts">
+      <div class="fact">
+        <dt class="label">Experience</dt>
+        <dd>
+          <ul class="list">
+            {
+              experience.map((e) => (
+                <li class="exp">
+                  <span>{e.what}</span>
+                  <span class="mono muted small">{e.when}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+      <div class="fact">
+        <dt class="label">Clients</dt>
+        <dd>
+          <ul class="clients">
+            {
+              clientList.map((c) => (
+                <li>
+                  <a class="client" href={c.url} target="_blank" rel="noopener noreferrer">
+                    {c.title} <span class="mono arrow">↗</span>
+                    <span class="preview mono" aria-hidden="true">
+                      {c.image ? <img src={c.image} alt="" loading="lazy" /> : '[ site preview ]'}
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+      <div class="fact">
+        <dt class="label">Capabilities</dt>
+        <dd class="chips">
+          {capabilities.map((c) => <span class="chip">{c}</span>)}
+        </dd>
+      </div>
+      <div class="fact">
+        <dt class="label">Off-screen</dt>
+        <dd class="muted">[One personal line: what you do when you’re not designing or coding.]</dd>
+      </div>
+    </dl>
+
+    <a class="cta" href="/contact" data-sound="tick">Let’s work together <span class="mono key">5</span></a>
+  </article>
+</Base>
+
+<style>
+  .about {
+    width: min(760px, 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding-top: 40px;
+  }
+  .intro {
+    display: flex;
+    gap: 28px;
+    align-items: flex-end;
+  }
+  .portrait {
+    width: 176px;
+    height: 220px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--ph);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .bio {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    line-height: 1.6;
+  }
+  .bio p {
+    margin: 0;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .small {
+    font-size: 12px;
+  }
+  .facts {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  dd {
+    margin: 0;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .exp {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .clients {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+  }
+  .client {
+    position: relative;
+    display: inline-flex;
+    gap: 6px;
+    align-items: baseline;
+    transition: color 150ms ease;
+  }
+  .client:hover {
+    color: var(--accent);
+  }
+  .arrow {
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .preview {
+    position: absolute;
+    left: calc(100% + 16px);
+    top: -60px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 130px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+    font-size: 10.5px;
+    color: var(--muted);
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity 200ms ease,
+      transform 300ms var(--ease-out);
+  }
+  .preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .client:hover .preview {
+    opacity: 1;
+    transform: none;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .chip {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .cta {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 14px;
+    transition: transform 150ms var(--ease-out);
+  }
+  .cta:active {
+    transform: scale(0.97);
+  }
+  .key {
+    font-size: 11px;
+    opacity: 0.75;
+  }
+
+  @media (max-width: 720px) {
+    .about {
+      padding-top: 16px;
+    }
+    .intro {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .portrait {
+      width: 132px;
+      height: 165px;
+    }
+    .fact {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .preview {
+      display: none;
+    }
+  }
+</style>

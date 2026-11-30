@@ -1,0 +1,199 @@
+---
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Pages like Photography fill the screen and skip the footer. */
+  footer?: boolean;
+}
+
+const {
+  title,
+  description = 'Joel Bidal is a designer and developer based in Rosario, Argentina. Explorations, client work, experiments and photography.',
+  footer = true,
+} = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#f3f3f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Set the theme before first paint (system unless the visitor chose one).
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        // Keep it across client-side navigations.
+        document.addEventListener('astro:after-swap', function () {
+          document.documentElement.dataset.theme = t;
+          try {
+            var s = localStorage.getItem('theme');
+            if (s === 'light' || s === 'dark') document.documentElement.dataset.theme = s;
+            else document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          } catch (e) {}
+        });
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    {footer && <Footer />}
+    <Nav />
+    <CommandPalette />
+
+    <script>
+      import { navigate } from 'astro:transitions/client';
+      import { bindSoundClicks, isSoundOn, setSound, play } from '../scripts/sound';
+      import { toggleTheme, watchSystemTheme } from '../scripts/theme';
+      import { nav } from '../data/site';
+
+      bindSoundClicks();
+      watchSystemTheme();
+
+      // Local time in the header (and anywhere else that asks for it).
+      const tick = () => {
+        document.querySelectorAll<HTMLElement>('[data-local-time]').forEach((el) => {
+          el.textContent = new Intl.DateTimeFormat('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: el.dataset.tz,
+          }).format(new Date());
+        });
+      };
+      setInterval(tick, 15000);
+
+      const isTyping = (t: EventTarget | null) =>
+        t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+
+      // ----- Command palette -----
+      const palette = () => document.querySelector<HTMLDialogElement>('[data-palette]');
+      function openPalette() {
+        const dlg = palette();
+        if (!dlg || dlg.open) return;
+        dlg.showModal();
+        play('soft');
+        const input = dlg.querySelector<HTMLInputElement>('[data-palette-input]');
+        if (input) {
+          input.value = '';
+          filterPalette('');
+          input.focus();
+        }
+      }
+      function visibleOptions() {
+        return [...(palette()?.querySelectorAll<HTMLLIElement>('[role=option]') ?? [])].filter((li) => !li.hidden);
+      }
+      function select(index: number) {
+        const opts = visibleOptions();
+        opts.forEach((li, i) => li.setAttribute('aria-selected', String(i === index)));
+        opts[index]?.scrollIntoView({ block: 'nearest' });
+      }
+      function filterPalette(q: string) {
+        const query = q.trim().toLowerCase();
+        palette()
+          ?.querySelectorAll<HTMLLIElement>('[role=option]')
+          .forEach((li) => {
+            li.hidden = query !== '' && !(li.dataset.label ?? '').includes(query);
+          });
+        const empty = palette()?.querySelector<HTMLElement>('[data-palette-empty]');
+        if (empty) empty.hidden = visibleOptions().length > 0;
+        select(0);
+      }
+
+      // ----- Global keyboard shortcuts -----
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openPalette();
+          return;
+        }
+        const dlg = palette();
+        if (dlg?.open) {
+          const opts = visibleOptions();
+          const current = opts.findIndex((li) => li.getAttribute('aria-selected') === 'true');
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            select(Math.min(current + 1, opts.length - 1));
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            select(Math.max(current - 1, 0));
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            opts[current]?.querySelector('a')?.click();
+            dlg.close();
+          }
+          return;
+        }
+        if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+        const item = nav.find((n) => n.key === e.key);
+        if (item && location.pathname !== item.href) {
+          play('tick');
+          navigate(item.href);
+        }
+      });
+
+      // ----- Per-page bindings (elements are replaced on each navigation) -----
+      document.addEventListener('astro:page-load', () => {
+        tick();
+
+        const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+        if (soundBtn) {
+          soundBtn.setAttribute('aria-pressed', String(isSoundOn()));
+          soundBtn.onclick = () => {
+            const on = !isSoundOn();
+            setSound(on);
+            soundBtn.setAttribute('aria-pressed', String(on));
+            play('confirm');
+          };
+        }
+
+        const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+        if (themeBtn) {
+          themeBtn.onclick = () => {
+            const r = themeBtn.getBoundingClientRect();
+            play('soft');
+            toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+          };
+        }
+
+        document.querySelectorAll<HTMLElement>('[data-open-palette]').forEach((b) => (b.onclick = openPalette));
+        const input = palette()?.querySelector<HTMLInputElement>('[data-palette-input]');
+        if (input) input.oninput = () => filterPalette(input.value);
+        palette()
+          ?.querySelectorAll('a')
+          .forEach((a) => a.addEventListener('click', () => palette()?.close()));
+      });
+    </script>
+  </body>
+</html>

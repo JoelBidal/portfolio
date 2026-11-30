@@ -1,0 +1,468 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+
+const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
+---
+
+<Base title="Contact" description="Get in touch with Joel Bidal about a project, a role or a collaboration.">
+  <div class="contact">
+    <section class="main">
+      <div class="heading">
+        <span class="label">Contact</span>
+        <h1>Tell me what you’re working on.</h1>
+      </div>
+
+      <!-- Netlify Forms picks this up at deploy time. The only form on the site that really sends. -->
+      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="company" data-contact-form>
+        <input type="hidden" name="form-name" value="contact" />
+        <p class="visually-hidden">
+          <label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label>
+        </p>
+        <div class="two">
+          <label class="field">
+            <span>Name</span>
+            <input type="text" name="name" placeholder="Your name" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" placeholder="you@company.com" autocomplete="email" required />
+          </label>
+        </div>
+        <fieldset class="types">
+          <legend>Project type (optional)</legend>
+          <div class="chips">
+            {
+              types.map((t) => (
+                <label class="chip">
+                  <input type="radio" name="type" value={t} data-sound="tick" />
+                  <span>{t}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <label class="field">
+          <span>Message</span>
+          <textarea name="message" rows="6" placeholder="A few lines about the project, timing and budget." required></textarea>
+        </label>
+        <div class="actions">
+          <span class="note mono" data-form-status aria-live="polite">Name, email and message are required · ⌘↵ to send</span>
+          <button type="submit" class="send" data-send>Send message →</button>
+        </div>
+      </form>
+
+      <div class="sent" data-sent hidden tabindex="-1">
+        <span class="sent-title">Message sent. Thanks!</span>
+        <span class="muted">I usually reply within two working days.</span>
+        <button type="button" class="again mono" data-again>Send another →</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      {
+        site.openToWork && (
+          <div class="status">
+            <span class="pulse" aria-hidden="true" />
+            <span>Open to work</span>
+            <span class="mono muted small">
+              Rosario · <span data-local-time data-tz={site.timeZone}>--:--</span>
+            </span>
+          </div>
+        )
+      }
+      <div class="group">
+        <span class="label">Email</span>
+        <button type="button" class="box" data-copy={site.email} aria-label={`Copy ${site.email}`}>
+          {site.email} <span class="mono small muted" data-copy-label>Copy</span>
+        </button>
+      </div>
+      <div class="group">
+        <span class="label">Resume</span>
+        <a class="box" href={site.resume} download data-sound="soft">
+          Download CV <span class="mono small muted">PDF ↓</span>
+        </a>
+      </div>
+      <div class="group">
+        <span class="label">Elsewhere</span>
+        <ul class="links">
+          {
+            site.socials.map((s) => (
+              <li>
+                <a class="lnk" href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.label} <span class="arrow">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .contact {
+    width: min(1080px, 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 64px;
+    padding-top: 32px;
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 4.4vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .field,
+  legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  input:not([type='radio']),
+  textarea {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    transition: box-shadow 150ms ease;
+  }
+  input:not([type='radio']):focus,
+  textarea:focus {
+    outline: none;
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  textarea {
+    resize: vertical;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0 0 6px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .chip span {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    font-size: 13px;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      transform 150ms var(--ease-out);
+  }
+  .chip span:active {
+    transform: scale(0.95);
+  }
+  .chip input:checked + span {
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .note {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .note[data-error] {
+    color: #d14343;
+  }
+  .send {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 18px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 14px;
+    white-space: nowrap;
+    transition:
+      transform 150ms var(--ease-out),
+      opacity 150ms ease;
+  }
+  .send:active {
+    transform: scale(0.97);
+  }
+  .send[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .sent {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 28px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    animation: pop 450ms var(--ease-out) both;
+  }
+  .sent[hidden] {
+    display: none;
+  }
+  .sent-title {
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .again {
+    align-self: flex-start;
+    margin-top: 8px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-top: 34px;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    font-size: 14px;
+  }
+  .status .small {
+    margin-left: auto;
+  }
+  .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #2ea05a;
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes pulse {
+    from {
+      box-shadow: 0 0 0 0 rgb(46 160 90 / 0.5);
+    }
+    to {
+      box-shadow: 0 0 0 8px rgb(46 160 90 / 0);
+    }
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    font-size: 15px;
+    text-align: left;
+    transition: box-shadow 150ms ease;
+  }
+  .box:hover {
+    box-shadow: 0 0 0 1px var(--muted);
+  }
+  .small {
+    font-size: 11px;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  [data-copied] [data-copy-label] {
+    color: var(--accent);
+  }
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .lnk {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 2px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    transition: padding 250ms var(--ease-out);
+  }
+  .lnk:hover {
+    padding-left: 8px;
+  }
+  .arrow {
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+      padding-top: 16px;
+    }
+    .side {
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .actions {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+    .note {
+      text-align: center;
+    }
+  }
+</style>
+
+<script>
+  import { play } from '../scripts/sound';
+
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!form) return;
+    const sent = document.querySelector<HTMLElement>('[data-sent]')!;
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
+    const defaultNote = status.textContent;
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      send.disabled = true;
+      send.textContent = 'Sending…';
+      status.removeAttribute('data-error');
+      status.textContent = defaultNote;
+      try {
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        play('confirm');
+        form.hidden = true;
+        sent.hidden = false;
+        sent.focus();
+      } catch {
+        status.setAttribute('data-error', '');
+        status.textContent = 'That didn’t go through. Try again, or write to the email on the right.';
+      } finally {
+        send.disabled = false;
+        send.textContent = 'Send message →';
+      }
+    };
+
+    // ⌘↵ / Ctrl+↵ sends from anywhere in the form.
+    form.onkeydown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    };
+
+    document.querySelector<HTMLButtonElement>('[data-again]')!.onclick = () => {
+      form.reset();
+      sent.hidden = true;
+      form.hidden = false;
+      form.querySelector('input:not([type=hidden])')?.parentElement?.querySelector<HTMLInputElement>('input')?.focus();
+    };
+
+    const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+    if (copy) {
+      let timer = 0;
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(copy.dataset.copy ?? '');
+        } catch {
+          location.href = `mailto:${copy.dataset.copy}`;
+          return;
+        }
+        play('confirm');
+        copy.setAttribute('data-copied', '');
+        copy.querySelector('[data-copy-label]')!.textContent = 'Copied ✓';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          copy.removeAttribute('data-copied');
+          copy.querySelector('[data-copy-label]')!.textContent = 'Copy';
+        }, 1600);
+      };
+    }
+  });
+</script>

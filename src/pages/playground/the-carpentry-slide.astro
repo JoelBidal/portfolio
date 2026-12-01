@@ -1,0 +1,450 @@
+---
+/**
+ * The Carpentry Slide: portraits on a huge wheel that turns as you scroll; a click
+ * flies a photo to the centre (GSAP Flip). Rebuilt from the Webflow version, whose
+ * script lived on CodeSandbox (copy in originals/webflow/the-carpentry-slide-app.js).
+ *
+ * Type: the original used Migra and Futura Std, commercial fonts uploaded to Webflow.
+ * Until their web licences are confirmed, free stand-ins: Fraunces for Migra, Jost for
+ * Futura. Both are set in --cs-display / --cs-text below.
+ */
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource/jost/400.css';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/the-carpentry-slide/*.jpg', { eager: true });
+const frame = (n: number) => files[`../../assets/playground/the-carpentry-slide/frame-${String(n).padStart(2, '0')}.jpg`].default;
+
+// Order on the wheel, as in Webflow. It goes round twice.
+const order = [2, 13, 15, 12, 7, 14, 11, 8, 4, 5, 6, 3, 9, 17, 16, 18];
+const wheel = [...order, ...order];
+// The cards that drop in during the intro: the first three on the right, the last two on the left.
+const introClass = (i: number) =>
+  i < 3 ? 'intro-late' : i >= wheel.length - 2 ? 'intro-early' : undefined;
+---
+
+<Project
+  title="The Carpentry Slide"
+  description="Portraits on a wheel that turns as you scroll. Click one to bring it to the centre."
+>
+  <div class="cs" data-cs>
+    <!-- Intro curtains: brown, then sand, then the title rises into place. -->
+    <div class="curtain is-brown" data-curtain-brown aria-hidden="true"></div>
+    <div class="curtain is-sand" data-curtain-sand aria-hidden="true"></div>
+    <div class="curtain is-title" aria-hidden="true"><p class="title" data-intro-title>The Carpentry</p></div>
+
+    <section class="details">
+      <h1 class="title" data-title>The Carpentry</h1>
+      <p class="text" data-text>
+        In these portraits, I captured the harmony between the softness of the skin and the weathered texture of the
+        wood. The warm light accentuates the tones and colors, creating captivating images that merge the human presence
+        with the charm of carpentry.
+      </p>
+      <p class="text is-right" data-text>
+        The warm light highlights the tones and colors, creating fascinating images that astonishingly blend the human
+        presence with the rustic and history-filled charm of carpentry.
+      </p>
+    </section>
+
+    <section class="stage" aria-label="Portraits">
+      <!-- The opened photo is moved in here. -->
+      <div class="focus" data-focus></div>
+      <div class="wheel" data-wheel>
+        {
+          wheel.map((n, i) => (
+            <button
+              type="button"
+              class:list={['card', introClass(i)]}
+              data-card
+              aria-label={`Open portrait ${(i % order.length) + 1} of ${order.length}`}
+              data-sound="soft"
+            >
+              <Image
+                src={frame(n)}
+                alt=""
+                widths={[300, 600]}
+                sizes="(max-width: 575px) 280px, 400px"
+                loading={i < 3 || i >= wheel.length - 2 ? 'eager' : 'lazy'}
+              />
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Its own layer, above the cards and just over the site nav. -->
+    <div class="hint" data-hint aria-hidden="true">
+        <span>Try scrolling</span>
+        <svg class="arrow" data-arrow viewBox="0 0 70 38" fill="none">
+          <path
+            d="M69.0681 0.927411C67.8257 -0.309067 65.811 -0.309278 64.5683 0.927622L35.0008 30.355L5.43168 0.927411C4.18929 -0.309067 2.17456 -0.309278 0.931955 0.927622C-0.310652 2.16431 -0.310652 4.16923 0.931955 5.40592L32.751 37.0726C33.3477 37.6664 34.1569 38 35.0008 38C35.8446 38 36.654 37.6662 37.2505 37.0724L69.0679 5.40571C70.3107 4.16923 70.3107 2.1641 69.0681 0.927411Z"
+            fill="currentColor"></path>
+        </svg>
+      </div>
+
+    <!-- Scroll length for the wheel. -->
+    <div class="track" aria-hidden="true"></div>
+    <noscript><style>.curtain { display: none !important; }</style></noscript>
+  </div>
+</Project>
+
+<style>
+  .cs {
+    --brown: #5d3624;
+    --sand: #dadada;
+    /* Stand-ins for Migra and Futura Std (see the note at the top). */
+    --cs-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+    --cs-text: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    min-height: 100dvh;
+    background: var(--sand);
+    color: var(--brown);
+  }
+  .track {
+    height: 600vh;
+  }
+
+  /* ----- Intro ----- */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .curtain.is-brown {
+    z-index: 9;
+    background: var(--brown);
+  }
+  .curtain.is-sand {
+    z-index: 11;
+    background: var(--sand);
+    transform: translateX(-100%);
+  }
+  .curtain.is-title {
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--cs-display);
+    font-size: 12vh;
+    font-weight: 800;
+    font-variation-settings:
+      'opsz' 144,
+      'SOFT' 0,
+      'WONK' 1;
+    line-height: 14vh;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+  .details .title {
+    opacity: 0;
+  }
+
+  /* ----- Title and texts ----- */
+  .details {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 8vh;
+  }
+  .text {
+    position: absolute;
+    top: 30vh;
+    left: 5vh;
+    max-width: 400px;
+    margin: 0;
+    font-family: var(--cs-text);
+    font-size: 15px;
+    line-height: 23px;
+    letter-spacing: 0.03em;
+  }
+  .text.is-right {
+    top: auto;
+    right: 5vh;
+    bottom: 35vh;
+    left: auto;
+    text-align: right;
+  }
+  /* Above the cards and just over the site's floating nav. */
+  .hint {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: var(--cs-text);
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .hint {
+    transition: opacity 300ms ease;
+  }
+  .cs:has(.focus.is-active) .hint {
+    opacity: 0;
+  }
+  .arrow {
+    width: 15px;
+  }
+
+  /* ----- Wheel ----- */
+  .stage {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 40vh;
+  }
+  .wheel {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 300vw;
+    max-width: 4200px;
+    height: 300vw;
+    max-height: 4200px;
+  }
+  .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35vh;
+    max-width: 300px;
+    aspect-ratio: 9 / 15;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  /* A glass outline that stays when the photo flies out. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: 8px;
+    background: rgb(93 54 36 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(93 54 36 / 0.47);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--brown);
+    outline-offset: 4px;
+    border-radius: 10px;
+  }
+  .cs :is(.card, .focus) :global(img) {
+    position: absolute;
+    z-index: 999;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* A button centres absolute children vertically; the original card was a div. */
+  .card :global(img) {
+    top: 0;
+    left: 0;
+  }
+
+  /* The opened photo, centred over everything (an absolute child of a flex box). */
+  .focus {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: backdrop-filter 400ms ease-in-out;
+  }
+  .focus.is-active {
+    backdrop-filter: blur(2px);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .focus :global(img) {
+    width: 50vw;
+    max-width: 400px;
+  }
+
+  @media (max-width: 1440px) {
+    .wheel {
+      max-width: 3500px;
+      max-height: 3500px;
+    }
+  }
+  @media (max-width: 767px) {
+    .title {
+      font-size: 9vh;
+      line-height: 9vh;
+    }
+    .details {
+      padding-top: 4vh;
+    }
+    .hint {
+      bottom: 12vh;
+    }
+    .text {
+      top: 24vh;
+      left: auto;
+      padding: 0 10px;
+      font-size: 13px;
+      line-height: 20px;
+      text-align: center;
+    }
+    .text.is-right {
+      display: none;
+    }
+  }
+  @media (max-width: 575px) {
+    .stage {
+      height: 35vh;
+    }
+    .card {
+      width: 15vh;
+    }
+    .card::before {
+      display: none;
+    }
+    .focus :global(img) {
+      max-width: 280px;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(Flip, ScrollTrigger);
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-cs]');
+    if (!root) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const html = document.documentElement;
+    const wheel = root.querySelector<HTMLElement>('[data-wheel]')!;
+    const cards = [...root.querySelectorAll<HTMLButtonElement>('[data-card]')];
+    const focus = root.querySelector<HTMLElement>('[data-focus]')!;
+
+    // The hint's arrow bobs.
+    const bob = gsap.to(root.querySelector('[data-arrow]'), { y: 4, ease: 'power1.inOut', repeat: -1, duration: 0.8, yoyo: true });
+
+    // ----- Cards around the wheel -----
+    gsap.set(wheel, { xPercent: -50 });
+    function place() {
+      const radius = wheel.offsetWidth / 2;
+      const slice = 360 / cards.length;
+      const rad = Math.PI / 180;
+      gsap.set(cards, {
+        x: (i) => radius + radius * Math.sin(i * slice * rad),
+        y: (i) => radius - radius * Math.cos(i * slice * rad),
+        rotation: (i) => i * slice,
+        xPercent: -50,
+        yPercent: -50,
+      });
+    }
+    place();
+    window.addEventListener('resize', place);
+
+    // One full turn over the whole page.
+    const turn = gsap.to(wheel, {
+      rotation: -360,
+      ease: 'none',
+      duration: cards.length,
+      scrollTrigger: { start: 0, end: 'max', scrub: 1 },
+    });
+
+    // ----- Click: the photo flies to the centre, and back -----
+    let current: HTMLButtonElement | null = null;
+    function close() {
+      if (!current) return;
+      const img = focus.querySelector('img')!;
+      const state = Flip.getState(img);
+      current.append(img);
+      current.setAttribute('aria-expanded', 'false');
+      focus.classList.remove('is-active');
+      html.style.removeProperty('overflow');
+      Flip.from(state, { ease: 'power1.inOut', scale: true });
+      current = null;
+    }
+    function open(card: HTMLButtonElement) {
+      const was = current;
+      close();
+      if (was === card) return;
+      const img = card.querySelector('img')!;
+      const state = Flip.getState(img);
+      focus.append(img);
+      focus.classList.add('is-active');
+      html.style.overflow = 'hidden';
+      card.setAttribute('aria-expanded', 'true');
+      Flip.from(state, { duration: 0.6, scale: true, ease: 'power1.inOut' });
+      current = card;
+    }
+    cards.forEach((card) => card.addEventListener('click', () => open(card)));
+    focus.addEventListener('click', close);
+    // Esc puts the photo back first; the project layout only leaves when nothing is open.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && current) {
+        e.preventDefault();
+        const card = current;
+        close();
+        card.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+
+    // ----- Intro (the original's steps; its timeline set no defaults, so 0.5s / power1.out) -----
+    const curtains = [...root.querySelectorAll<HTMLElement>('.curtain')];
+    const title = root.querySelector('[data-title]');
+    const introTitle = root.querySelector('[data-intro-title]');
+    let tl: gsap.core.Timeline | undefined;
+    if (reduced) {
+      curtains.forEach((c) => c.remove());
+      gsap.set(title, { opacity: 1 });
+    } else {
+      tl = gsap.timeline({ onComplete: () => curtains.forEach((c) => c.remove()) });
+      tl.to('[data-curtain-sand]', { x: 0 })
+        .to('[data-curtain-sand]', { x: '100%' })
+        .to('[data-curtain-brown]', { x: '100%' })
+        .to(introTitle, { duration: 1.3, ease: 'power4.out', y: '-35vh' }, '-=.3')
+        .set(title, { opacity: 1 })
+        .set(introTitle, { opacity: 0 })
+        .from(root.querySelectorAll('[data-text]'), { duration: 1, opacity: 0, stagger: 0.4 }, '<')
+        .from(root.querySelectorAll('.intro-early'), { y: -20, opacity: 0, stagger: 0.3, ease: 'back.out(1)' }, '-=2')
+        .from(root.querySelectorAll('.intro-late'), { y: -20, opacity: 0, stagger: 0.3, ease: 'back.out(1)' }, '-=1.5')
+        .from(root.querySelector('[data-hint]'), { opacity: 0 });
+    }
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        tl?.kill();
+        bob.kill();
+        turn.scrollTrigger?.kill();
+        turn.kill();
+        window.removeEventListener('resize', place);
+        window.removeEventListener('keydown', onKey, true);
+        html.style.removeProperty('overflow');
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

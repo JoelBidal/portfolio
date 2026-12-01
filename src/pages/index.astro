@@ -7,11 +7,11 @@ import { work, clientList, designList } from '../data/work';
 const clientCount = clientList.length;
 const designCount = designList.length;
 
-// Masonry: 3 columns, 2 under 960px, 1 under 600px.
-const cardSizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 33vw';
+// Masonry: 4 columns, 3 under 1200px, 2 under 960px, 1 under 600px.
+const cardSizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 1200px) 33vw, 25vw';
 const widths = [640, 960, 1440, 2160, 2880];
-// Client tiles have no media of their own: they take the most common design shape.
-const CLIENT_RATIO = 16 / 10;
+// Client tiles have no media of their own: a compact 4:3, so they mix with the designs.
+const CLIENT_RATIO = 4 / 3;
 const ratioOf = (src: { width: number; height: number }) => src.width / src.height;
 
 // Video posters: one optimized frame each.
@@ -190,7 +190,7 @@ const posters = new Map(
      Without JS it is a plain grid; the script then places each card, in order, at the
      top of the shortest column. The first row is the same in both, so nothing jumps. */
   .grid {
-    --cols: 3;
+    --cols: 4;
     --gap: 12px;
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -376,11 +376,11 @@ const posters = new Map(
   /* Info: an inset panel of its own, so it never collides with the logo. */
   .client-info {
     position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
     display: flex;
-    padding: 12px 14px;
+    padding: 10px 12px;
     border-radius: calc(var(--radius) - 3px);
     background: var(--bg);
     opacity: 0;
@@ -393,7 +393,7 @@ const posters = new Map(
   .desc {
     flex: 1;
     margin: 0;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.4;
     text-wrap: pretty;
     display: -webkit-box;
@@ -404,9 +404,9 @@ const posters = new Map(
   /* Top row, shown with the panel: services left, Visit site right (same height). */
   .facts {
     position: absolute;
-    top: 10px;
-    left: 14px;
-    height: 24px;
+    top: 8px;
+    left: 12px;
+    height: 21px;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -428,15 +428,15 @@ const posters = new Map(
   }
   .visit {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 8px;
+    right: 8px;
     display: inline-flex;
     align-items: center;
-    padding: 6px 10px;
+    padding: 5px 9px;
     border-radius: var(--radius-sm);
     background: var(--accent);
     color: var(--on-accent);
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1;
     white-space: nowrap;
     opacity: 0;
@@ -595,6 +595,11 @@ const posters = new Map(
     }
   }
 
+  @media (max-width: 1200px) {
+    .grid {
+      --cols: 3;
+    }
+  }
   @media (max-width: 960px) {
     .grid {
       --cols: 2;
@@ -871,12 +876,12 @@ const posters = new Map(
       client.querySelector('.client-face')?.setAttribute('aria-expanded', String(open));
     }
     // How far the logo rises so it sits centred between the top row (pill, Visit site)
-    // and the info panel: half of (panel + its 8px inset − top row).
-    const TOP_ROW = 36;
+    // and the info panel: half of (panel + its 6px inset − top row).
+    const TOP_ROW = 30;
     const lift = new ResizeObserver((items) => {
       for (const { target } of items) {
         const panel = target as HTMLElement;
-        panel.closest<HTMLElement>('[data-client]')?.style.setProperty('--lift', `${(panel.offsetHeight + 8 - TOP_ROW) / 2}px`);
+        panel.closest<HTMLElement>('[data-client]')?.style.setProperty('--lift', `${(panel.offsetHeight + 6 - TOP_ROW) / 2}px`);
       }
     });
     clients.forEach((client) => lift.observe(client.querySelector('.client-info')!));

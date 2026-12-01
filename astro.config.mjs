@@ -28,11 +28,11 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Inbox that receives the contact form. Defaults to site.email.
       CONTACT_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Sender. Must be on a domain verified in Resend; resend.dev only works for testing.
+      // Sender. joelbidal.com.ar is verified in Resend; the address needs no real inbox.
       CONTACT_FROM: envField.string({
         context: 'server',
         access: 'secret',
-        default: 'Joel Bidal <onboarding@resend.dev>',
+        default: 'Joel Bidal Website <contact@joelbidal.com.ar>',
       }),
     },
   },

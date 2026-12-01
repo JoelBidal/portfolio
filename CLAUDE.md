@@ -69,7 +69,7 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 - **Download every asset** from the Webflow CDN (`cdn.prod.website-files.com`) into this repo (`public/` or `src/assets/`). No CDN links in the new site. This includes the CV PDF and scripts Webflow hosted as `.txt` (three.js, TweenMax, hover-effect, ScrambleText, etc.).
 - **Libraries are installed as npm packages** (e.g. `gsap`, `three`), not script tags.
-- **Only the personal contact form must really send** (`name="contact"`). It posts to `src/pages/api/contact.ts` (Resend), the only on-demand route; every page stays prerendered. Env vars: see `.env.example`. Forms inside sideprojects are decorative practice; they don't need a backend.
+- **Only the personal contact form must really send** (`name="contact"`). It posts to `src/pages/api/contact.ts` (Resend), the only on-demand route; every page stays prerendered. Sends from `contact@joelbidal.com.ar` (domain verified in Resend, DNS at Hostmar) to `site.email`. Only `RESEND_API_KEY` is required; see `.env.example`. Forms inside sideprojects are decorative practice; they don't need a backend.
 - Current site uses Hotjar + GA; decide with Joel before adding any analytics.
 
 ## Code layout
@@ -89,7 +89,6 @@ Node 24 (`.nvmrc`, `engines`; Astro 7 needs >= 22.23.4). Commands: `npm run dev`
 - Real content: explorations, client list + screenshots, photos/videos with camera/lens/film/place/year, About experience and personal lines.
 - Download the CV PDF and all other Webflow assets.
 - Bluehue Netlify URL; confirm archived sideproject slugs.
-- Resend: create the account and API key, set env vars in Vercel, verify `joelbidal.com.ar` (DNS) so the form can send from the real domain to any inbox.
 
 ## Reference links
 

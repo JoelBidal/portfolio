@@ -58,6 +58,7 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 - **Sound**: very subtle, synthesized with Web Audio (`src/scripts/sound.ts`), **off by default**. Add `data-sound="tick|soft|shutter|confirm"` to any clickable element.
 - **Wordmark**: plain text "Joel Bidal" only. Joel will design his own logo later; don't propose new marks unless asked.
 - Respect `prefers-reduced-motion`.
+- Write `backdrop-filter` **unprefixed only**. With both forms present, the production minifier keeps just `-webkit-backdrop-filter`, which Chrome ignores (no blur on Vercel, fine in dev).
 
 ## Key interactions
 

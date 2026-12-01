@@ -1,0 +1,326 @@
+---
+/**
+ * Cursor Coordinates: crosshair guides follow the pointer with an x/y readout.
+ * X pins a horizontal rule, Y a vertical one, Z undoes, R removes all, I inverts.
+ * Rebuilt from the Webflow version (jQuery + GSAP), same look: white, #EC5200, Inconsolata.
+ */
+import '@fontsource/inconsolata/400.css';
+import Project from '../../layouts/Project.astro';
+---
+
+<Project
+  title="Cursor Coordinates"
+  description="Crosshair guides that follow the cursor, with live coordinates. Pin rules with X and Y, undo with Z, clear with R, invert with I."
+>
+  <section class="cc" data-cc aria-label="Cursor Coordinates demo">
+    <div class="rules" data-rules aria-hidden="true"></div>
+
+    <div class="line is-vertical" data-line="v" aria-hidden="true"></div>
+    <div class="line is-horizontal" data-line="h" aria-hidden="true"></div>
+    <div class="core" data-core aria-hidden="true"></div>
+
+    <p class="readout" data-readout aria-hidden="true">
+      <span><span class="axis">x:</span> <span class="value" data-x>0px</span></span>
+      <span><span class="axis">y:</span> <span class="value" data-y>0px</span></span>
+    </p>
+
+    <!-- Each instruction is also a button, so touch screens can use it. -->
+    <div class="instructions" role="group" aria-label="Shortcuts">
+      <button type="button" class="key" data-action="rules">[X] <span>or</span> [Y] to add rules</button>
+      <button type="button" class="key" data-action="undo">[Z] to undo</button>
+      <button type="button" class="key" data-action="clear">[R] to remove all</button>
+      <button type="button" class="key" data-action="invert" aria-pressed="false">[I] to invert</button>
+    </div>
+  </section>
+</Project>
+
+<style>
+  .cc {
+    --cc-orange: #ec5200;
+    --cc-bg: #ffffff;
+    --cc-axis: rgb(144 143 143 / 0.4);
+    --cc-value: #2a2a2a;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100dvh;
+    padding: 16px;
+    overflow: hidden;
+    background: var(--cc-bg);
+    font-family: 'Inconsolata', ui-monospace, monospace;
+    font-size: 12.8px;
+    line-height: 1.5;
+    letter-spacing: -0.01rem;
+    transition: background-color 300ms ease;
+  }
+  .cc[data-inverted] {
+    --cc-bg: #000000;
+    --cc-value: #e6e6e6;
+  }
+
+  /* Guides. They start hidden and appear on the first pointer move. */
+  .line,
+  .core,
+  .readout {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .cc[data-active] :is(.line, .core, .readout) {
+    opacity: 1;
+  }
+  .line {
+    z-index: 2;
+    background: var(--cc-orange);
+  }
+  .line.is-vertical {
+    width: 1px;
+    height: 100%;
+  }
+  .line.is-horizontal {
+    width: 100%;
+    height: 1px;
+  }
+  .core {
+    z-index: 2;
+    width: 11px;
+    height: 11px;
+    margin: -5px 0 0 -5px;
+    background: var(--cc-orange);
+  }
+  .readout {
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .axis {
+    color: var(--cc-axis);
+  }
+  .value {
+    display: inline-block;
+    min-width: 43px;
+    color: var(--cc-value);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Pinned rules: faint copies of the guides. */
+  .rules :global(.rule) {
+    position: absolute;
+    z-index: 1;
+    background: var(--cc-orange);
+    opacity: 0.2;
+    pointer-events: none;
+    animation: rule-in 300ms ease both;
+  }
+  .rules :global(.rule.is-vertical) {
+    top: 0;
+    width: 1px;
+    height: 100%;
+  }
+  .rules :global(.rule.is-horizontal) {
+    left: 0;
+    width: 100%;
+    height: 1px;
+  }
+  @keyframes rule-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .instructions {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+  @media (max-width: 479px) {
+    .instructions {
+      max-width: 300px;
+    }
+  }
+  .key {
+    padding: 4.8px 9.6px;
+    border: 1px solid var(--cc-orange);
+    border-radius: 0;
+    background: var(--cc-bg);
+    color: var(--cc-orange);
+    font: inherit;
+    white-space: nowrap;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  .key.active,
+  .key[aria-pressed='true'].active {
+    background: var(--cc-orange);
+    color: var(--cc-bg);
+  }
+  .key:focus-visible {
+    outline: 1px solid var(--cc-orange);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .key:hover {
+      background: color-mix(in srgb, var(--cc-orange) 8%, var(--cc-bg));
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { play } from '../../scripts/sound';
+
+  const OFFSET = 16;
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-cc]');
+    if (!root) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reduced ? 0 : 0.2;
+    const ease = 'power2.out';
+
+    const vertical = root.querySelector<HTMLElement>('[data-line="v"]')!;
+    const horizontal = root.querySelector<HTMLElement>('[data-line="h"]')!;
+    const core = root.querySelector<HTMLElement>('[data-core]')!;
+    const readout = root.querySelector<HTMLElement>('[data-readout]')!;
+    const xText = root.querySelector<HTMLElement>('[data-x]')!;
+    const yText = root.querySelector<HTMLElement>('[data-y]')!;
+    const rules = root.querySelector<HTMLElement>('[data-rules]')!;
+    const keys = Object.fromEntries(
+      [...root.querySelectorAll<HTMLButtonElement>('[data-action]')].map((b) => [b.dataset.action!, b]),
+    );
+
+    // quickTo: one tween per property, retargeted on every move (no new tweens per event).
+    const to = (el: HTMLElement, prop: 'x' | 'y') => gsap.quickTo(el, prop, { duration, ease });
+    const vX = to(vertical, 'x');
+    const hY = to(horizontal, 'y');
+    const coreX = to(core, 'x');
+    const coreY = to(core, 'y');
+    const readX = to(readout, 'x');
+    const readY = to(readout, 'y');
+
+    let mouseX = 0;
+    let mouseY = 0;
+    const pinned: HTMLElement[] = [];
+
+    function move(x: number, y: number) {
+      const box = root!.getBoundingClientRect();
+      mouseX = Math.round(x - box.left);
+      mouseY = Math.round(y - box.top);
+      xText.textContent = `${mouseX}px`;
+      yText.textContent = `${mouseY}px`;
+      vX(mouseX);
+      hY(mouseY);
+      coreX(mouseX);
+      coreY(mouseY);
+      // The readout sits below-right of the cursor and flips near the edges.
+      const w = readout.offsetWidth;
+      const h = readout.offsetHeight;
+      let rx = mouseX + OFFSET * 2;
+      let ry = mouseY + OFFSET * 2;
+      if (rx + w > box.width - OFFSET) rx = mouseX - w - OFFSET * 2;
+      if (ry + h > box.height - OFFSET) ry = mouseY - h - OFFSET * 2;
+      readX(rx);
+      readY(ry);
+      if (!root!.hasAttribute('data-active')) {
+        // First move: jump into place, then fade in.
+        gsap.set([vertical, core], { x: mouseX });
+        gsap.set([horizontal, core], { y: mouseY });
+        gsap.set(readout, { x: rx, y: ry });
+        root!.setAttribute('data-active', '');
+      }
+    }
+
+    function pin(kind: 'vertical' | 'horizontal') {
+      const rule = document.createElement('div');
+      rule.className = `rule is-${kind}`;
+      if (kind === 'vertical') rule.style.left = `${mouseX}px`;
+      else rule.style.top = `${mouseY}px`;
+      rules.append(rule);
+      pinned.push(rule);
+      play('tick');
+    }
+    const undo = () => {
+      const last = pinned.pop();
+      if (!last) return;
+      last.remove();
+      play('soft');
+    };
+    const clear = () => {
+      if (!pinned.length) return;
+      pinned.splice(0).forEach((r) => r.remove());
+      play('soft');
+    };
+    const invert = () => {
+      const on = root.toggleAttribute('data-inverted');
+      keys.invert.setAttribute('aria-pressed', String(on));
+      play('confirm');
+    };
+
+    // Key → [button that lights up, action].
+    const shortcuts: Record<string, [string, () => void]> = {
+      x: ['rules', () => pin('horizontal')],
+      y: ['rules', () => pin('vertical')],
+      z: ['undo', undo],
+      r: ['clear', clear],
+      i: ['invert', invert],
+    };
+
+    const onMove = (e: PointerEvent) => move(e.clientX, e.clientY);
+    // A tap moves the guides too (touch has no hover), except on the buttons.
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target instanceof Element && e.target.closest('button, a, nav, dialog'))) onMove(e);
+    };
+    const isTyping = (t: EventTarget | null) =>
+      t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || document.querySelector('dialog[open]')) return;
+      const hit = shortcuts[e.key.toLowerCase()];
+      if (!hit) return;
+      e.preventDefault();
+      keys[hit[0]].classList.add('active');
+      if (!e.repeat) hit[1]();
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      const hit = shortcuts[e.key.toLowerCase()];
+      if (hit) keys[hit[0]].classList.remove('active');
+    };
+
+    // The buttons do the same (touch). "Add rules" pins both at the last position.
+    keys.rules.onclick = () => {
+      pin('horizontal');
+      pin('vertical');
+    };
+    keys.undo.onclick = undo;
+    keys.clear.onclick = clear;
+    keys.invert.onclick = invert;
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        gsap.killTweensOf([vertical, horizontal, core, readout]);
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

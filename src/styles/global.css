@@ -101,6 +101,9 @@ body {
 main {
   padding-bottom: 120px;
 }
+[data-bare] main {
+  padding-bottom: 0;
+}
 
 /* Theme switches are instant: no transition may lag behind the new colors. */
 .theme-switching *,

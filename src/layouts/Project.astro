@@ -1,0 +1,34 @@
+---
+/**
+ * A playground project: the demo fills the screen, without the header. The floating
+ * nav stays (keys 1–5, Playground shows as current) and Esc goes back to the list.
+ */
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Base title={title} description={description} bare>
+  <slot />
+</Base>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { play } from '../scripts/sound';
+
+  // Bound once for the whole session; only acts on project pages.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || !document.body.hasAttribute('data-bare')) return;
+    // Esc closes the palette (or any dialog) first.
+    if (document.querySelector('dialog[open]')) return;
+    const t = e.target;
+    if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+    play('soft');
+    navigate('/playground');
+  });
+</script>

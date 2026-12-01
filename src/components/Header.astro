@@ -5,8 +5,12 @@ import { site } from '../data/site';
 <header class="site-header">
   <a href="/" class="name" data-sound="tick">{site.name}</a>
   <div class="tools">
-    <span class="time mono" aria-label="Local time">
-      {site.location} · <span data-local-time data-tz={site.timeZone}>--:-- --</span>
+    <!-- A sentence, not a widget. Hover swaps it for how far ahead or behind the visitor it is. -->
+    <span class="time" data-clock>
+      <span class="line">
+        It’s <span class="now" data-local-time data-tz={site.timeZone}>--:--</span> in {site.location}
+      </span>
+      <span class="line diff" data-clock-diff data-tz={site.timeZone} aria-hidden="true"></span>
     </span>
     <button class="icon-button" type="button" data-open-palette aria-label="Search (Command K)" aria-keyshortcuts="Meta+K Control+K">
       ⌘K
@@ -49,12 +53,39 @@ import { site } from '../data/site';
     gap: 2px;
   }
   .time {
+    position: relative;
+    display: grid;
+    height: 18px;
+    overflow: hidden;
+    margin-right: 10px;
+    font-size: 12px;
+    line-height: 18px;
     color: var(--muted);
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding-right: 10px;
+    text-align: right;
     font-variant-numeric: tabular-nums;
+    cursor: default;
+  }
+  .line {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition:
+      transform 450ms var(--ease-out),
+      opacity 300ms ease;
+  }
+  .now {
+    color: var(--ink);
+  }
+  .diff {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  .time:hover .line:not(.diff) {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  .time:hover .diff:not(:empty) {
+    transform: none;
+    opacity: 1;
   }
   [data-sound-toggle] .on {
     display: none;

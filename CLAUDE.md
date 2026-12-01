@@ -22,14 +22,14 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 | Route          | Page        | Notes |
 | -------------- | ----------- | ----- |
 | `/`            | Index       | Explorations + Clients in one grid, filter via `?filter=explorations\|clients` (FLIP animation). No counts, no superscripts, no role label. |
-| `/playground`  | Playground  | 5 featured (video cards) + archive list. |
+| `/playground`  | Playground  | 5 featured (video cards) + archive list. No label, no hint, no archive header or status column, no row hover. |
 | `/photography` | Photography | Field of photos/videos with camera zoom. `?format=digital\|analog`. |
 | `/about`       | About       | Bio, experience, clients (hover preview), capabilities. |
 | `/contact`     | Contact     | Working form, email copy, CV download, socials. |
 
 Redirects (in `astro.config.mjs`, recreate on the host too): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=explorations`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
 
-Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, location + local time in the header (uppercase mono, `ROSARIO, ARGENTINA · 03:45 PM`), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
+Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, a clock sentence in the header (`It’s 1:12 PM in Rosario, Argentina`, sans 12px; on hover it slides to the difference with the visitor's time, e.g. `4 hours behind you`), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
 
 ## Design system: "Terminal calm"
 
@@ -45,9 +45,12 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 | `--accent`  | `#2B50E8` | `#7C95FF` |
 
 - Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; gutter 32px (16px ≤720px).
-- **Subtle radii**: `--radius` 6px (cards, panels, inputs), `--radius-sm` 4px (buttons, chips). Only dots/pills use 999px. Never hardcode radii. Borders are 1px `--line` (kept light).
+- **Radii**: `--radius` 9px (cards, panels, inputs), `--radius-sm` 6px (buttons, chips). Only dots/pills use 999px. Never hardcode radii. Borders are 1px `--line` (kept light).
 - **Mono uppercase is always ~9px** (`.label`, header time, facts), letter-spacing 0.08em, muted.
 - Segmented controls for filters (`.segmented`, `aria-pressed`) use **sans 13px**, like the nav. **No counts** in any filter.
+- **Every active state and every button uses `--accent`** (bg) with `--on-accent` (text): filters, nav current page, chips, Esc, Visit site, Send.
+- **No arrows (↗ →) on links or buttons.** Arrow icons only where they are the control itself (slider/viewer prev-next).
+- Nav shortcuts are drawn as small keycaps (`.key`), separated from the label.
 - **No text under cards** (no title/year captions). Names live in the viewer, in aria-labels and in the command palette.
 - **Theme** is **light by default**; dark only when the visitor picks it (`localStorage.theme`). The switch is instant: no reveal animation, transitions are suppressed during the swap.
 - **Sound**: very subtle, synthesized with Web Audio (`src/scripts/sound.ts`), **off by default**. Add `data-sound="tick|soft|shutter|confirm"` to any clickable element.

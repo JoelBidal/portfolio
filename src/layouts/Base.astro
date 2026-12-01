@@ -72,15 +72,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
       bindSoundClicks();
 
-      // Local time in the header (and anywhere else that asks for it), e.g. "03:45 PM".
+      // Local time in the header (and anywhere else that asks for it), e.g. "1:12 PM".
+      const offsetMinutes = (timeZone?: string) => {
+        const now = new Date();
+        const there = new Date(now.toLocaleString('en-US', { timeZone }));
+        const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+        return Math.round((there.getTime() - utc.getTime()) / 60000);
+      };
+      /** "4 hours ahead of you", "1 hour behind you", "Same time as you". */
+      const relativeToVisitor = (timeZone?: string) => {
+        const diff = offsetMinutes(timeZone) + new Date().getTimezoneOffset();
+        if (diff === 0) return 'Same time as you';
+        const hours = Math.abs(diff) / 60;
+        const n = Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
+        return `${n} hour${hours === 1 ? '' : 's'} ${diff > 0 ? 'ahead of' : 'behind'} you`;
+      };
       const tick = () => {
         document.querySelectorAll<HTMLElement>('[data-local-time]').forEach((el) => {
           el.textContent = new Intl.DateTimeFormat('en-US', {
-            hour: '2-digit',
+            hour: 'numeric',
             minute: '2-digit',
             hour12: true,
             timeZone: el.dataset.tz,
           }).format(new Date());
+        });
+        document.querySelectorAll<HTMLElement>('[data-clock-diff]').forEach((el) => {
+          el.textContent = relativeToVisitor(el.dataset.tz);
         });
       };
       setInterval(tick, 15000);

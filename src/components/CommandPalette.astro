@@ -9,7 +9,7 @@ const entries = [
   // Clients with a live site open it; the rest open their info card on the index.
   ...clientList.map((c) => ({
     label: c.name,
-    hint: c.url ? 'Client ↗' : 'Client',
+    hint: 'Client',
     href: c.url ?? `/?filter=clients#${c.slug}`,
   })),
   ...experiments.map((x) => ({ label: x.title, hint: 'Playground', href: x.href })),

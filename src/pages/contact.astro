@@ -48,14 +48,14 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
         </label>
         <div class="actions">
           <span class="note mono" data-form-status aria-live="polite">Name, email and message are required · ⌘↵ to send</span>
-          <button type="submit" class="send" data-send>Send message →</button>
+          <button type="submit" class="send" data-send>Send message</button>
         </div>
       </form>
 
       <div class="sent" data-sent hidden tabindex="-1">
         <span class="sent-title">Message sent. Thanks!</span>
         <span class="muted">I usually reply within two working days.</span>
-        <button type="button" class="again mono" data-again>Send another →</button>
+        <button type="button" class="again mono" data-again>Send another</button>
       </div>
     </section>
 
@@ -66,7 +66,7 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
             <span class="pulse" aria-hidden="true" />
             <span>Open to work</span>
             <span class="mono muted small">
-              Rosario · <span data-local-time data-tz={site.timeZone}>--:--</span>
+              <span data-local-time data-tz={site.timeZone}>--:--</span> in Rosario
             </span>
           </div>
         )
@@ -90,7 +90,7 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
             site.socials.map((s) => (
               <li>
                 <a class="lnk" href={s.href} target="_blank" rel="noopener noreferrer">
-                  {s.label} <span class="arrow">↗</span>
+                  {s.label}
                 </a>
               </li>
             ))
@@ -201,9 +201,9 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
     transform: scale(0.95);
   }
   .chip input:checked + span {
-    background: var(--ink);
-    color: var(--bg);
-    box-shadow: 0 0 0 1px var(--ink);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
   .chip input:focus-visible + span {
     outline: 2px solid var(--accent);
@@ -363,9 +363,6 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
   .lnk:hover {
     padding-left: 8px;
   }
-  .arrow {
-    color: var(--accent);
-  }
 
   @media (max-width: 860px) {
     .contact {
@@ -425,7 +422,7 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
         status.textContent = 'That didn’t go through. Try again, or write to the email on the right.';
       } finally {
         send.disabled = false;
-        send.textContent = 'Send message →';
+        send.textContent = 'Send message';
       }
     };
 

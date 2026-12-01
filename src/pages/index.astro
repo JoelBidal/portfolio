@@ -99,13 +99,10 @@ const widths = [640, 960, 1440, 2160, 2880];
               <div class="client-info" id={`${item.slug}-info`}>
                 <p class="desc">{item.description}</p>
                 <div class="info-row">
-                  <span class="facts">{[item.industry, ...(item.services ?? []), item.years].join(' · ')}</span>
+                  <span class="facts">{[item.industry, ...(item.services ?? [])].join(' · ')}</span>
                   {item.url && (
                     <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
                       Visit site
-                      <svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <path d="M3 9L9 3M4 3h5v5" />
-                      </svg>
                     </a>
                   )}
                 </div>
@@ -281,7 +278,7 @@ const widths = [640, 960, 1440, 2160, 2880];
   }
   .dots i.on {
     width: 12px;
-    background: var(--ink);
+    background: var(--accent);
     opacity: 1;
   }
   @media (hover: none) {
@@ -363,22 +360,15 @@ const widths = [640, 960, 1440, 2160, 2880];
   .visit {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     flex-shrink: 0;
     padding: 6px 10px;
     border-radius: var(--radius-sm);
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--accent);
+    color: var(--on-accent);
     font-size: 12px;
     line-height: 1;
     white-space: nowrap;
     transition: transform 150ms var(--ease-out);
-  }
-  .visit svg {
-    transition: transform 300ms var(--ease-out);
-  }
-  .visit:hover svg {
-    transform: translate(1px, -1px);
   }
   .visit:active {
     transform: scale(0.96);
@@ -488,8 +478,8 @@ const widths = [640, 960, 1440, 2160, 2880];
     font-size: 11px;
   }
   .viewer-bar .esc {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--accent);
+    color: var(--on-accent);
   }
   @keyframes fade-in {
     from {

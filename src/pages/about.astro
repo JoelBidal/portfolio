@@ -62,7 +62,7 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
                   <li>
                     {c.url ? (
                       <a class="client" href={c.url} target="_blank" rel="noopener noreferrer">
-                        {c.name} <span class="mono arrow">↗</span>
+                        {c.name}
                         {preview}
                       </a>
                     ) : (
@@ -191,10 +191,6 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     transition: color 150ms ease;
   }
   a.client:hover {
-    color: var(--accent);
-  }
-  .arrow {
-    font-size: 11px;
     color: var(--accent);
   }
   .preview {

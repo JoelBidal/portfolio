@@ -57,20 +57,26 @@ function imagesOf(slug: string, title: string): ExplorationImage[] {
   }));
 }
 
-// Newest first, grouped as on the Webflow /explorations page (the caption names the group).
+// Newest first, in the order of the Webflow /explorations page. Pieces of the same
+// project that read as separate work (an app, a poster series) get their own card.
 const explorationMeta: Array<{ slug: string; title: string; year: number }> = [
   { slug: 'mora', title: 'Mora', year: 2026 },
   { slug: 'brightloop', title: 'Brightloop', year: 2026 },
   { slug: 'lino', title: 'Lino', year: 2026 },
-  { slug: 'poster', title: 'Poster', year: 2026 },
+  { slug: 'posters-the-photographers-gallery', title: 'Posters The Photographers’ Gallery', year: 2026 },
+  { slug: 'poster-marathon', title: 'Poster Marathon', year: 2026 },
   { slug: 'flyer', title: 'Flyer', year: 2025 },
   { slug: 'quote', title: 'Quote', year: 2025 },
-  { slug: 'studiovault', title: 'Studiovault', year: 2025 },
+  { slug: 'poster-kendrick-lamar', title: 'Poster Kendrick Lamar', year: 2025 },
+  { slug: 'studiovault', title: 'StudioVault', year: 2025 },
+  { slug: 'studiovault-app', title: 'StudioVault App', year: 2025 },
+  { slug: 'studiovault-posters', title: 'StudioVault Posters', year: 2025 },
   { slug: 'music-library-app', title: 'Music Library App', year: 2025 },
   { slug: 'evenfall', title: 'Evenfall', year: 2025 },
-  { slug: 'card', title: 'Card', year: 2025 },
-  { slug: 'table', title: 'Table', year: 2025 },
-  { slug: 'grid', title: 'Grid', year: 2025 },
+  { slug: 'evenfall-app', title: 'Evenfall App', year: 2025 },
+  { slug: 'eventrack-card', title: 'Eventrack Card', year: 2025 },
+  { slug: 'eventrack-table', title: 'Eventrack Table', year: 2025 },
+  { slug: 'eventrack-grid', title: 'Eventrack Grid', year: 2025 },
 ];
 
 const explorations: Exploration[] = explorationMeta.map((e) => ({

@@ -98,9 +98,9 @@ const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
         <span class="muted" data-cap-details></span>
       </div>
       <div class="controls segmented">
-        <button type="button" data-prev aria-label="Previous frame" data-sound="tick">← Prev</button>
+        <button type="button" data-prev aria-label="Previous frame" data-sound="tick">Prev</button>
         <span class="pos" data-pos></span>
-        <button type="button" data-next aria-label="Next frame" data-sound="tick">Next →</button>
+        <button type="button" data-next aria-label="Next frame" data-sound="tick">Next</button>
         <button type="button" class="esc" data-exit aria-label="Back to the full field" data-sound="soft">Esc</button>
       </div>
     </div>
@@ -243,8 +243,8 @@ const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
     font-variant-numeric: tabular-nums;
   }
   .controls .esc {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   @media (max-width: 720px) {

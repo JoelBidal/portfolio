@@ -8,21 +8,17 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import { site } from '../data/site';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Pages like Photography fill the screen and skip the footer. */
-  footer?: boolean;
 }
 
 const {
   title,
   description = 'Joel Bidal is a designer and developer based in Rosario, Argentina. Explorations, client work, experiments and photography.',
-  footer = true,
 } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -40,25 +36,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#f3f3f1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f3f1" />
     <script is:inline>
-      // Set the theme before first paint (system unless the visitor chose one).
+      // Set the theme before first paint: light unless the visitor picked dark.
       (function () {
-        var t = null;
-        try {
-          t = localStorage.getItem('theme');
-        } catch (e) {}
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
+        function stored() {
+          try {
+            return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+          } catch (e) {
+            return 'light';
+          }
+        }
+        document.documentElement.dataset.theme = stored();
         // Keep it across client-side navigations.
         document.addEventListener('astro:after-swap', function () {
-          document.documentElement.dataset.theme = t;
-          try {
-            var s = localStorage.getItem('theme');
-            if (s === 'light' || s === 'dark') document.documentElement.dataset.theme = s;
-            else document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          } catch (e) {}
+          document.documentElement.dataset.theme = stored();
         });
       })();
     </script>
@@ -69,25 +61,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
-    {footer && <Footer />}
     <Nav />
     <CommandPalette />
 
     <script>
       import { navigate } from 'astro:transitions/client';
       import { bindSoundClicks, isSoundOn, setSound, play } from '../scripts/sound';
-      import { toggleTheme, watchSystemTheme } from '../scripts/theme';
+      import { syncThemeColor, toggleTheme } from '../scripts/theme';
       import { nav } from '../data/site';
 
       bindSoundClicks();
-      watchSystemTheme();
 
-      // Local time in the header (and anywhere else that asks for it).
+      // Local time in the header (and anywhere else that asks for it), e.g. "03:45 PM".
       const tick = () => {
         document.querySelectorAll<HTMLElement>('[data-local-time]').forEach((el) => {
-          el.textContent = new Intl.DateTimeFormat('en-GB', {
+          el.textContent = new Intl.DateTimeFormat('en-US', {
             hour: '2-digit',
             minute: '2-digit',
+            hour12: true,
             timeZone: el.dataset.tz,
           }).format(new Date());
         });
@@ -166,6 +157,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       // ----- Per-page bindings (elements are replaced on each navigation) -----
       document.addEventListener('astro:page-load', () => {
         tick();
+        syncThemeColor();
 
         const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
         if (soundBtn) {
@@ -181,9 +173,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
         if (themeBtn) {
           themeBtn.onclick = () => {
-            const r = themeBtn.getBoundingClientRect();
             play('soft');
-            toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+            toggleTheme();
           };
         }
 

@@ -6,7 +6,12 @@ import { experiments } from '../data/playground';
 const entries = [
   ...nav.map((n) => ({ label: n.label, hint: `Page · ${n.key}`, href: n.href })),
   ...explorationList.map((e) => ({ label: e.title, hint: 'Exploration', href: `/?filter=explorations#${e.slug}` })),
-  ...clientList.map((c) => ({ label: c.title, hint: 'Client ↗', href: c.url })),
+  // Clients with a live site open it; the rest open their info card on the index.
+  ...clientList.map((c) => ({
+    label: c.name,
+    hint: c.url ? 'Client ↗' : 'Client',
+    href: c.url ?? `/?filter=clients#${c.slug}`,
+  })),
   ...experiments.map((x) => ({ label: x.title, hint: 'Playground', href: x.href })),
 ];
 ---

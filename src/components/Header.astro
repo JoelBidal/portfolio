@@ -6,7 +6,7 @@ import { site } from '../data/site';
   <a href="/" class="name" data-sound="tick">{site.name}</a>
   <div class="tools">
     <span class="time mono" aria-label="Local time">
-      {site.location} · <span data-local-time data-tz={site.timeZone}>--:--</span>
+      {site.location} · <span data-local-time data-tz={site.timeZone}>--:-- --</span>
     </span>
     <button class="icon-button" type="button" data-open-palette aria-label="Search (Command K)" aria-keyshortcuts="Meta+K Control+K">
       ⌘K
@@ -46,11 +46,15 @@ import { site } from '../data/site';
   .tools {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
   }
   .time {
     color: var(--muted);
-    padding-right: 8px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-right: 10px;
+    font-variant-numeric: tabular-nums;
   }
   [data-sound-toggle] .on {
     display: none;

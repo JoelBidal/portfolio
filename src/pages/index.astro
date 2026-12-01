@@ -1,25 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { work, explorationList, clientList } from '../data/work';
-
-const exploCount = explorationList.length;
-const clientCount = clientList.length;
+import { work } from '../data/work';
 ---
 
 <Base>
   <section class="hero">
-    <span class="label">Designer &amp; developer</span>
-    <h1>
-      I design interfaces and build them. Explorations<sup>1</sup> and client work<sup>2</sup>, side by side.
-    </h1>
+    <h1>I design interfaces and build them. Explorations and client work, side by side.</h1>
     <div class="segmented" role="group" aria-label="Filter work" data-filters>
-      <button type="button" data-filter="all" aria-pressed="true" data-sound="tick">All <span class="count">{work.length}</span></button>
-      <button type="button" data-filter="explorations" aria-pressed="false" data-sound="tick"
-        >Explorations<sup>1</sup> <span class="count">{exploCount}</span></button
-      >
-      <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick"
-        >Clients<sup>2</sup> <span class="count">{clientCount}</span></button
-      >
+      <button type="button" data-filter="all" aria-pressed="true" data-sound="tick">All</button>
+      <button type="button" data-filter="explorations" aria-pressed="false" data-sound="tick">Explorations</button>
+      <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick">Clients</button>
     </div>
   </section>
 
@@ -34,59 +24,106 @@ const clientCount = clientList.length;
           style={`animation-delay: ${Math.min(i, 8) * 50}ms`}
         >
           {item.kind === 'exploration' ? (
-            <button
-              type="button"
-              class="media explo"
-              data-explo={item.slug}
-              aria-label={`Look closer at ${item.title}`}
-              style={`--tone: var(--tone-${(i % 4) + 1})`}
-            >
-              {item.image ? (
-                <img src={item.image} alt="" loading="lazy" decoding="async" />
-              ) : (
-                <span class="ph-ui" aria-hidden="true">
-                  <span class="bar w40" />
-                  <span class="fill" />
-                  <span class="row">
-                    <span class="bar w22" />
-                    <span class="bar w14 soft" />
-                  </span>
-                </span>
-              )}
-            </button>
-          ) : (
-            <a
-              class="media client"
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${item.title}, opens the live site in a new tab`}
-            >
-              <span class="browser">
-                <span class="chrome" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                {item.image ? (
-                  <img src={item.image} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  <span class="ph-label mono">[ live site screenshot ]</span>
+            <>
+              {/* One card per design. Variants live inside it, in a scroll-snap slider. */}
+              <div class="media explo" data-explo={item.slug}>
+                <div class="track" data-track>
+                  {item.images.map((img, j) => (
+                    <button
+                      type="button"
+                      class="slide"
+                      data-slide
+                      data-label={img.label}
+                      aria-label={
+                        item.images.length > 1
+                          ? `Look closer at ${item.title}, variant ${j + 1} of ${item.images.length}`
+                          : `Look closer at ${item.title}`
+                      }
+                      style={`--tone: var(--tone-${((i + j) % 4) + 1})`}
+                    >
+                      {img.src ? (
+                        <img src={img.src} alt={img.alt ?? ''} loading="lazy" decoding="async" />
+                      ) : (
+                        <span class="ph-ui" aria-hidden="true">
+                          <span class="bar w40" />
+                          <span class="fill" />
+                          <span class="row">
+                            <span class="bar w22" />
+                            <span class="bar w14 soft" />
+                          </span>
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                {item.images.length > 1 && (
+                  <>
+                    <button type="button" class="step prev" data-step="-1" aria-label="Previous variant" data-sound="tick">
+                      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M7.5 2.5L4 6l3.5 3.5" />
+                      </svg>
+                    </button>
+                    <button type="button" class="step next" data-step="1" aria-label="Next variant" data-sound="tick">
+                      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M4.5 2.5L8 6 4.5 9.5" />
+                      </svg>
+                    </button>
+                    <span class="dots" aria-hidden="true">
+                      {item.images.map((_, j) => (
+                        <i class={j === 0 ? 'on' : undefined} />
+                      ))}
+                    </span>
+                  </>
                 )}
-              </span>
-              <span class="arrow" aria-hidden="true">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M3 9L9 3M4 3h5v5" />
-                </svg>
-              </span>
-            </a>
+              </div>
+              <div class="caption">
+                <span class="title">{item.title}</span>
+                <span class="meta mono">Exploration · {item.year}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Logo first; hover, focus or tap reveals what the company does. */}
+              <div class="media client" data-client>
+                <button
+                  type="button"
+                  class="client-face"
+                  aria-expanded="false"
+                  aria-controls={`${item.slug}-info`}
+                  aria-label={`${item.name}, about the company`}
+                  data-sound="soft"
+                >
+                  {item.logo ? (
+                    <span class="logo" style={`--logo: url('${item.logo}')`} aria-hidden="true" />
+                  ) : (
+                    <span class="logo-ph" aria-hidden="true">
+                      {item.name}
+                    </span>
+                  )}
+                </button>
+                <div class="client-info" id={`${item.slug}-info`}>
+                  <p class="desc">{item.description}</p>
+                  <div class="info-row mono">
+                    <span>{item.services?.join(' · ')}</span>
+                    {item.url && (
+                      <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
+                        Visit site
+                        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <path d="M3 9L9 3M4 3h5v5" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div class="caption">
+                <span class="title">{item.name}</span>
+                <span class="meta mono">
+                  {item.industry} · {item.years}
+                </span>
+              </div>
+            </>
           )}
-          <div class="caption">
-            <span class="title">{item.title}</span>
-            <span class="meta mono">
-              {item.kind === 'exploration' ? `Exploration · ${item.year}` : `${item.type} · ${item.year}`}
-            </span>
-          </div>
         </article>
       ))
     }
@@ -97,11 +134,14 @@ const clientCount = clientList.length;
     <div class="viewer-inner">
       <div class="viewer-media" data-viewer-media></div>
       <div class="viewer-bar mono">
-        <span data-viewer-title></span>
+        <span>
+          <span data-viewer-title></span>
+          <span class="variant" data-viewer-variant></span>
+        </span>
         <div class="segmented">
-          <button type="button" data-viewer-prev aria-label="Previous exploration" data-sound="tick">←</button>
+          <button type="button" data-viewer-prev aria-label="Previous image" data-sound="tick">←</button>
           <span class="pos" data-viewer-pos></span>
-          <button type="button" data-viewer-next aria-label="Next exploration" data-sound="tick">→</button>
+          <button type="button" data-viewer-next aria-label="Next image" data-sound="tick">→</button>
           <button type="button" class="esc" data-viewer-close aria-label="Close" data-sound="soft">Esc</button>
         </div>
       </div>
@@ -127,13 +167,6 @@ const clientCount = clientList.length;
     font-weight: 500;
     text-wrap: balance;
   }
-  h1 sup {
-    font-size: 0.4em;
-    color: var(--accent);
-  }
-  .segmented sup {
-    font-size: 0.75em;
-  }
 
   .grid {
     display: grid;
@@ -155,27 +188,52 @@ const clientCount = clientList.length;
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    border: 0;
-    padding: 0;
     border-radius: var(--radius);
     overflow: hidden;
   }
-  .media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 600ms var(--ease-out);
-  }
-  .media:hover img,
-  .media:hover .ph-ui,
-  .media:hover .browser {
-    transform: scale(1.02);
-  }
 
+  /* ----- Exploration: slider of variants ----- */
   .explo {
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
+  }
+  .track {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .slide {
+    position: relative;
+    flex: 0 0 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+    scroll-snap-align: start;
     cursor: zoom-in;
+  }
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .slide img,
+  .ph-ui {
+    transition: transform 600ms var(--ease-out);
+  }
+  .slide:hover img,
+  .slide:hover .ph-ui {
+    transform: scale(1.02);
+  }
+  .slide:focus-visible {
+    outline-offset: -4px;
   }
   .ph-ui {
     position: absolute;
@@ -184,7 +242,6 @@ const clientCount = clientList.length;
     flex-direction: column;
     gap: 8px;
     padding: 28px;
-    transition: transform 600ms var(--ease-out);
   }
   .ph-ui .fill {
     flex-grow: 1;
@@ -214,63 +271,187 @@ const clientCount = clientList.length;
     background: var(--ph);
   }
 
-  .client {
-    background: var(--ph);
-  }
-  .browser {
+  .step {
     position: absolute;
-    inset: 20px 20px 0;
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
-    overflow: hidden;
-    transform-origin: 50% 100%;
-    transition: transform 600ms var(--ease-out);
-  }
-  .chrome {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 22px;
-    padding-left: 10px;
-    border-bottom: 1px solid var(--line);
-    flex-shrink: 0;
-  }
-  .chrome i {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--line);
-  }
-  .ph-label {
-    margin: auto;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .arrow {
-    position: absolute;
-    top: 30px;
-    right: 30px;
+    top: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 28px;
     height: 28px;
-    border-radius: var(--radius-sm);
-    background: var(--accent);
-    color: var(--on-accent);
+    border: 0;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--nav-bg);
+    box-shadow: var(--shadow-float);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     opacity: 0;
-    transform: translate(-4px, 4px);
     transition:
       opacity 200ms ease,
       transform 300ms var(--ease-out);
   }
-  .client:hover .arrow,
-  .client:focus-visible .arrow {
+  .step.prev {
+    left: 12px;
+    transform: translate(4px, -50%);
+  }
+  .step.next {
+    right: 12px;
+    transform: translate(-4px, -50%);
+  }
+  .explo:hover .step,
+  .step:focus-visible {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .step:active {
+    transform: translate(0, -50%) scale(0.9);
+  }
+  .dots {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    display: flex;
+    gap: 4px;
+    padding: 6px 7px;
+    border-radius: 999px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--muted);
+    opacity: 0.45;
+    transition:
+      width 300ms var(--ease-out),
+      opacity 200ms ease;
+  }
+  .dots i.on {
+    width: 14px;
+    background: var(--ink);
+    opacity: 1;
+  }
+  @media (hover: none) {
+    /* Touch: swipe the track; the dots say there is more. */
+    .step {
+      display: none;
+    }
+  }
+
+  /* ----- Client: logo, then what the company does ----- */
+  .client {
+    background: var(--ph);
+  }
+  .client-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: inherit;
+  }
+  .client-face:focus-visible {
+    outline-offset: -4px;
+  }
+  .logo,
+  .logo-ph {
+    transition:
+      transform 500ms var(--ease-out),
+      opacity 300ms ease;
+  }
+  .logo {
+    width: 44%;
+    height: 26%;
+    background: var(--ink);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+  .logo-ph {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .client-info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      transform 500ms var(--ease-out);
+  }
+  .desc {
+    margin: 0;
+    max-width: 36ch;
+    font-size: 14px;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .visit svg {
+    transition: transform 300ms var(--ease-out);
+  }
+  .visit:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .client[data-open] .logo,
+  .client[data-open] .logo-ph,
+  .client:has(:focus-visible) .logo,
+  .client:has(:focus-visible) .logo-ph {
+    transform: translateY(-34%) scale(0.82);
+  }
+  .client[data-open] .client-info,
+  .client:has(:focus-visible) .client-info {
     opacity: 1;
     transform: none;
+  }
+  .client[data-open] .visit,
+  .client:has(:focus-visible) .visit {
+    pointer-events: auto;
+  }
+  @media (hover: hover) {
+    .client:hover .logo,
+    .client:hover .logo-ph {
+      transform: translateY(-34%) scale(0.82);
+    }
+    .client:hover .client-info {
+      opacity: 1;
+      transform: none;
+    }
+    .client:hover .visit {
+      pointer-events: auto;
+    }
   }
 
   .caption {
@@ -289,7 +470,7 @@ const clientCount = clientList.length;
     color: var(--muted);
   }
 
-  /* Viewer */
+  /* ----- Viewer ----- */
   .viewer {
     width: 100vw;
     height: 100dvh;
@@ -322,20 +503,22 @@ const clientCount = clientList.length;
     display: flex;
     align-items: center;
     justify-content: center;
+    container-type: size;
   }
-  .viewer-media > * {
-    max-width: min(1100px, 100%);
-    max-height: 100%;
-    width: 100%;
+  .viewer-media .slide {
+    flex: none;
+    /* As large as fits, by width or by height, keeping 4:3. */
+    width: min(1100px, 100cqw, calc(100cqh * 4 / 3));
+    height: auto;
     aspect-ratio: 4 / 3;
     border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    cursor: zoom-out;
     animation: zoom-in 450ms var(--ease-out) both;
   }
-  .viewer-media .media {
-    width: auto;
-    height: 100%;
-    max-height: 100%;
-    cursor: zoom-out;
+  .viewer-media .slide[data-step-anim] {
+    animation: slide-in 350ms var(--ease-out) both;
   }
   .viewer-bar {
     display: flex;
@@ -343,6 +526,10 @@ const clientCount = clientList.length;
     align-items: center;
     gap: 16px;
     font-size: 12px;
+  }
+  .viewer-bar .variant {
+    margin-left: 8px;
+    color: var(--muted);
   }
   .viewer-bar .segmented button {
     padding: 7px 12px;
@@ -368,6 +555,12 @@ const clientCount = clientList.length;
       transform: scale(0.9);
     }
   }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--dir, 1) * 24px));
+    }
+  }
 
   @media (max-width: 960px) {
     .grid {
@@ -381,10 +574,6 @@ const clientCount = clientList.length;
     }
     .grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .arrow {
-      opacity: 1;
-      transform: none;
     }
   }
 </style>
@@ -446,51 +635,142 @@ const clientCount = clientList.length;
       };
     });
 
-    // ----- Exploration viewer -----
+    // ----- Exploration variants (inner slider) -----
+    const explos = [...grid.querySelectorAll<HTMLElement>('[data-explo]')];
+    const slidesOf = (box: HTMLElement) => [...box.querySelectorAll<HTMLButtonElement>('[data-slide]')];
+    const trackOf = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-track]')!;
+    const indexOf = (track: HTMLElement) => Math.round(track.scrollLeft / track.clientWidth);
+
+    function goTo(box: HTMLElement, i: number, smooth = true) {
+      const track = trackOf(box);
+      const count = slidesOf(box).length;
+      const target = (i + count) % count;
+      track.scrollTo({ left: target * track.clientWidth, behavior: smooth && !reduced ? 'smooth' : 'instant' });
+    }
+
+    explos.forEach((box) => {
+      const track = trackOf(box);
+      const dots = [...box.querySelectorAll<HTMLElement>('.dots i')];
+      if (dots.length < 2) return;
+      let frame = 0;
+      track.addEventListener(
+        'scroll',
+        () => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => {
+            const i = indexOf(track);
+            dots.forEach((d, j) => d.classList.toggle('on', j === i));
+          });
+        },
+        { passive: true },
+      );
+      box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => {
+        b.onclick = () => goTo(box, indexOf(track) + Number(b.dataset.step));
+      });
+    });
+
+    // ----- Exploration viewer: walks every image, variants included -----
     const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]')!;
     const media = viewer.querySelector<HTMLElement>('[data-viewer-media]')!;
-    const explos = [...grid.querySelectorAll<HTMLButtonElement>('[data-explo]')];
+    const entries = explos.flatMap((box, e) => {
+      const slides = slidesOf(box);
+      return slides.map((slide, v) => ({ box, slide, e, v, count: slides.length }));
+    });
     let current = -1;
 
-    function show(i: number) {
-      current = (i + explos.length) % explos.length;
-      const source = explos[current];
-      const clone = source.cloneNode(true) as HTMLElement;
-      clone.removeAttribute('data-explo');
+    function show(k: number, dir = 0) {
+      current = (k + entries.length) % entries.length;
+      const { box, slide, e, v, count } = entries[current];
+      const clone = slide.cloneNode(true) as HTMLElement;
+      clone.removeAttribute('data-slide');
       clone.setAttribute('aria-label', 'Close');
       clone.onclick = () => viewer.close();
+      if (dir) {
+        clone.setAttribute('data-step-anim', '');
+        clone.style.setProperty('--dir', String(dir));
+      }
       media.replaceChildren(clone);
-      const card = source.closest('[data-card]')!;
+      const card = box.closest('[data-card]')!;
       viewer.querySelector('[data-viewer-title]')!.textContent = card.querySelector('.title')?.textContent ?? '';
+      const label = slide.dataset.label;
+      viewer.querySelector('[data-viewer-variant]')!.textContent =
+        count > 1 ? `${label ? `${label} · ` : ''}${v + 1}/${count}` : '';
       viewer.querySelector('[data-viewer-pos]')!.textContent =
-        `${String(current + 1).padStart(2, '0')} / ${String(explos.length).padStart(2, '0')}`;
-      history.replaceState(history.state, '', `${location.pathname}${location.search}#${source.dataset.explo}`);
+        `${String(e + 1).padStart(2, '0')} / ${String(explos.length).padStart(2, '0')}`;
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#${box.dataset.explo}`);
     }
-    function open(i: number) {
-      show(i);
+    function open(k: number) {
+      show(k);
       if (!viewer.open) viewer.showModal();
       play('shutter');
     }
+    const step = (dir: number) => show(current + dir, dir);
 
-    explos.forEach((b, i) => (b.onclick = () => open(i)));
-    viewer.querySelector<HTMLButtonElement>('[data-viewer-prev]')!.onclick = () => show(current - 1);
-    viewer.querySelector<HTMLButtonElement>('[data-viewer-next]')!.onclick = () => show(current + 1);
+    entries.forEach(({ slide }, k) => (slide.onclick = () => open(k)));
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-prev]')!.onclick = () => step(-1);
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-next]')!.onclick = () => step(1);
     viewer.querySelector<HTMLButtonElement>('[data-viewer-close]')!.onclick = () => viewer.close();
     viewer.onclick = (e) => {
       if (e.target === viewer || e.target === media) viewer.close();
     };
     viewer.onkeydown = (e) => {
-      if (e.key === 'ArrowRight') (e.preventDefault(), play('tick'), show(current + 1));
-      if (e.key === 'ArrowLeft') (e.preventDefault(), play('tick'), show(current - 1));
+      if (e.key === 'ArrowRight') (e.preventDefault(), play('tick'), step(1));
+      if (e.key === 'ArrowLeft') (e.preventDefault(), play('tick'), step(-1));
     };
     viewer.onclose = () => {
       history.replaceState(history.state, '', `${location.pathname}${location.search}`);
-      explos[current]?.focus({ preventScroll: true });
+      // Leave the card on the variant that was last seen.
+      const entry = entries[current];
+      if (!entry) return;
+      goTo(entry.box, entry.v, false);
+      entry.slide.focus({ preventScroll: true });
     };
 
-    // Deep link from the command palette: /?filter=explorations#exploration-03
-    const target = explos.findIndex((b) => `#${b.dataset.explo}` === location.hash);
-    if (target >= 0) open(target);
+    // ----- Clients: tap or click pins the info open (hover already shows it) -----
+    const clients = [...grid.querySelectorAll<HTMLElement>('[data-client]')];
+    function setOpen(client: HTMLElement, open: boolean) {
+      client.toggleAttribute('data-open', open);
+      client.querySelector('.client-face')?.setAttribute('aria-expanded', String(open));
+    }
+    clients.forEach((client) => {
+      const face = client.querySelector<HTMLButtonElement>('.client-face')!;
+      face.onclick = () => {
+        const open = !client.hasAttribute('data-open');
+        clients.forEach((c) => c !== client && setOpen(c, false));
+        setOpen(client, open);
+      };
+    });
+    const closeClients = (e: Event) => {
+      if (!(e.target instanceof Node) || !clients.some((c) => c.contains(e.target as Node))) {
+        clients.forEach((c) => setOpen(c, false));
+      }
+    };
+    const escClients = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !viewer.open) clients.forEach((c) => setOpen(c, false));
+    };
+    document.addEventListener('click', closeClients);
+    document.addEventListener('keydown', escClients);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        document.removeEventListener('click', closeClients);
+        document.removeEventListener('keydown', escClients);
+      },
+      { once: true },
+    );
+
+    // ----- Deep links from the command palette -----
+    // /?filter=explorations#exploration-03 opens the viewer; /?filter=clients#client-c opens the info.
+    const hash = location.hash.slice(1);
+    if (hash) {
+      const k = entries.findIndex((entry) => entry.box.dataset.explo === hash);
+      if (k >= 0) open(k);
+      const client = clients.find((c) => c.closest('[data-card]')?.id === hash);
+      if (client) {
+        setOpen(client, true);
+        client.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
+      }
+    }
   }
 
   document.addEventListener('astro:page-load', init);

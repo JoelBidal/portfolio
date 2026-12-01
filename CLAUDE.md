@@ -21,7 +21,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 
 | Route          | Page        | Notes |
 | -------------- | ----------- | ----- |
-| `/`            | Index       | Explorations¹ + Clients² in one grid, filter via `?filter=explorations\|clients` (FLIP animation). |
+| `/`            | Index       | Explorations + Clients in one grid, filter via `?filter=explorations\|clients` (FLIP animation). No counts, no superscripts, no role label. |
 | `/playground`  | Playground  | 5 featured (video cards) + archive list. |
 | `/photography` | Photography | Field of photos/videos with camera zoom. `?format=digital\|analog`. |
 | `/about`       | About       | Bio, experience, clients (hover preview), capabilities. |
@@ -29,7 +29,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 
 Redirects (in `astro.config.mjs`, recreate on the host too): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=explorations`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
 
-Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, local time in the header, theme toggle, sound toggle.
+Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, location + local time in the header (uppercase mono, `ROSARIO, ARGENTINA · 03:45 PM`), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
 
 ## Design system: "Terminal calm"
 
@@ -46,15 +46,15 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 - Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; radius 12/8px; gutter 32px (16px ≤720px).
 - Labels: mono, 11px, uppercase, muted. Segmented pill controls for filters (`.segmented`, `aria-pressed`).
-- **Theme** follows the system until the visitor picks one (`localStorage.theme`); toggle uses a circular view-transition reveal.
+- **Theme** is **light by default**; dark only when the visitor picks it (`localStorage.theme`). The switch is instant: no reveal animation, transitions are suppressed during the swap.
 - **Sound**: very subtle, synthesized with Web Audio (`src/scripts/sound.ts`), **off by default**. Add `data-sound="tick|soft|shutter|confirm"` to any clickable element.
 - **Wordmark**: plain text "Joel Bidal" only. Joel will design his own logo later; don't propose new marks unless asked.
 - Respect `prefers-reduced-motion`.
 
 ## Key interactions
 
-- **Explorations**: ~40 loose images, no grouping, **no detail pages**. Clicking opens a large viewer (dialog) with ←/→ and Esc. Deep link `/?filter=explorations#slug`.
-- **Clients**: just external links to the live sites (browser-frame tile, arrow on hover).
+- **Explorations**: ~40 designs, no grouping, **no detail pages**. A design can have **several variants in one card** (`images[]`), with an inner scroll-snap slider (arrows on hover, dots, swipe on touch). Clicking opens a large viewer (dialog); ←/→ walks every image, variants included, then the next design. Esc closes. Deep link `/?filter=explorations#slug`.
+- **Clients**: old and current, **logo + info, no screenshots**. Tile shows the logo (SVG, tinted with `--ink` via CSS mask); hover/focus/tap reveals what the company does, services and an optional "Visit site" link (older clients may have no live site). Caption: name + industry · years. Deep link `/?filter=clients#slug` opens the info.
 - **Photography**: ~100 photos + short videos (<30 s), no categories, only a **Digital / Analog** filter. Frames are scattered on a 12×6 grid (deterministic seed, sideways 6-col on phones). Click = camera zoom onto the frame (transform on the stage); **Prev/Next pans to the neighbour while staying zoomed**; Esc / 0 / click outside exits; swipe on touch. Filter keeps zoom if the current frame still matches. Joel approved this pattern.
 
 ## Playground list (final, confirmed Nov 30, 2026)

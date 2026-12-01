@@ -50,16 +50,30 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
         <dd>
           <ul class="clients">
             {
-              clientList.map((c) => (
-                <li>
-                  <a class="client" href={c.url} target="_blank" rel="noopener noreferrer">
-                    {c.title} <span class="mono arrow">↗</span>
-                    <span class="preview mono" aria-hidden="true">
-                      {c.image ? <img src={c.image} alt="" loading="lazy" /> : '[ site preview ]'}
-                    </span>
-                  </a>
-                </li>
-              ))
+              clientList.map((c) => {
+                // Hover preview: the logo and what the company does.
+                const preview = (
+                  <span class="preview" aria-hidden="true">
+                    {c.logo ? <span class="logo" style={`--logo: url('${c.logo}')`} /> : <span class="logo-ph">{c.name}</span>}
+                    <span class="industry mono">{c.industry}</span>
+                  </span>
+                );
+                return (
+                  <li>
+                    {c.url ? (
+                      <a class="client" href={c.url} target="_blank" rel="noopener noreferrer">
+                        {c.name} <span class="mono arrow">↗</span>
+                        {preview}
+                      </a>
+                    ) : (
+                      <span class="client">
+                        {c.name}
+                        {preview}
+                      </span>
+                    )}
+                  </li>
+                );
+              })
             }
           </ul>
         </dd>
@@ -176,7 +190,7 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     align-items: baseline;
     transition: color 150ms ease;
   }
-  .client:hover {
+  a.client:hover {
     color: var(--accent);
   }
   .arrow {
@@ -189,8 +203,10 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     top: -60px;
     z-index: 2;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 12px;
     width: 200px;
     height: 130px;
     border-radius: var(--radius-sm);
@@ -206,10 +222,23 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
       opacity 200ms ease,
       transform 300ms var(--ease-out);
   }
-  .preview img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .preview .logo {
+    width: 60%;
+    height: 36px;
+    background: var(--ink);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+  .preview .logo-ph {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .preview .industry {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
   .client:hover .preview {
     opacity: 1;

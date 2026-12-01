@@ -14,10 +14,13 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Full-screen pages (playground projects): no header, no room kept for the nav. */
+  bare?: boolean;
 }
 
 const {
   title,
+  bare = false,
   description = 'Joel Bidal builds websites, and lately designs them too. Client sites, his own designs, experiments and photography, from Rosario, Argentina.',
 } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
@@ -56,8 +59,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </script>
     <ClientRouter />
   </head>
-  <body>
-    <Header />
+  <body data-bare={bare ? '' : undefined}>
+    {!bare && <Header />}
     <main id="main">
       <slot />
     </main>

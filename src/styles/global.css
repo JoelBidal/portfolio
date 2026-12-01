@@ -6,7 +6,7 @@
   --surface: #ffffff;
   --ink: #111111;
   --muted: #6b6b6b;
-  --line: #e2e2de;
+  --line: #ebebe7;
   --accent: #2b50e8;
   --on-accent: #ffffff;
   --ph: #e8e8e4;
@@ -33,8 +33,8 @@
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --radius-sm: 8px;
-  --radius: 12px;
+  --radius-sm: 4px;
+  --radius: 6px;
   --gutter: 32px;
 }
 
@@ -44,7 +44,7 @@
   --surface: #1a1a1a;
   --ink: #ededea;
   --muted: #9a9a96;
-  --line: #2a2a2a;
+  --line: #222222;
   --accent: #7c95ff;
   --on-accent: #0f0f0f;
   --ph: #202020;
@@ -140,10 +140,10 @@ video {
 
 .label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 9px;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
 
 .visually-hidden {
@@ -187,22 +187,22 @@ video {
   transform: scale(0.9);
 }
 
-/* Segmented pill control (filters). */
+/* Segmented control (filters). Sans, like the nav. */
 .segmented {
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
 }
 
 .segmented button {
   border: 0;
   border-radius: var(--radius-sm);
-  padding: 8px 14px;
+  padding: 7px 13px;
   background: transparent;
   white-space: nowrap;
   transition:
@@ -213,10 +213,6 @@ video {
 .segmented button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--bg);
-}
-
-.segmented .count {
-  opacity: 0.55;
 }
 
 /* Entry animation for lists of cards. */

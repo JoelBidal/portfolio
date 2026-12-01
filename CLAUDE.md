@@ -41,11 +41,14 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 | `--surface` | `#FFFFFF` | `#1A1A1A` |
 | `--ink`     | `#111111` | `#EDEDEA` |
 | `--muted`   | `#6B6B6B` | `#9A9A96` |
-| `--line`    | `#E2E2DE` | `#2A2A2A` |
+| `--line`    | `#EBEBE7` | `#222222` |
 | `--accent`  | `#2B50E8` | `#7C95FF` |
 
-- Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; radius 12/8px; gutter 32px (16px ≤720px).
-- Labels: mono, 11px, uppercase, muted. Segmented pill controls for filters (`.segmented`, `aria-pressed`).
+- Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; gutter 32px (16px ≤720px).
+- **Subtle radii**: `--radius` 6px (cards, panels, inputs), `--radius-sm` 4px (buttons, chips). Only dots/pills use 999px. Never hardcode radii. Borders are 1px `--line` (kept light).
+- **Mono uppercase is always ~9px** (`.label`, header time, facts), letter-spacing 0.08em, muted.
+- Segmented controls for filters (`.segmented`, `aria-pressed`) use **sans 13px**, like the nav. **No counts** in any filter.
+- **No text under cards** (no title/year captions). Names live in the viewer, in aria-labels and in the command palette.
 - **Theme** is **light by default**; dark only when the visitor picks it (`localStorage.theme`). The switch is instant: no reveal animation, transitions are suppressed during the swap.
 - **Sound**: very subtle, synthesized with Web Audio (`src/scripts/sound.ts`), **off by default**. Add `data-sound="tick|soft|shutter|confirm"` to any clickable element.
 - **Wordmark**: plain text "Joel Bidal" only. Joel will design his own logo later; don't propose new marks unless asked.
@@ -53,8 +56,8 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 ## Key interactions
 
-- **Explorations**: ~40 designs, no grouping, **no detail pages**. A design can have **several variants in one card** (`images[]`), with an inner scroll-snap slider (arrows on hover, dots, swipe on touch). Clicking opens a large viewer (dialog); ←/→ walks every image, variants included, then the next design. Esc closes. Deep link `/?filter=explorations#slug`.
-- **Clients**: old and current, **logo + info, no screenshots**. Tile shows the logo (SVG, tinted with `--ink` via CSS mask); hover/focus/tap reveals what the company does, services and an optional "Visit site" link (older clients may have no live site). Caption: name + industry · years. Deep link `/?filter=clients#slug` opens the info.
+- **Explorations**: 39 images in 12 groups, copied from the Webflow `/explorations` page (the caption named the group) into `src/assets/explorations/<slug>/<slug>-NN.ext`, optimized with `astro:assets`. Cards are **16:10**; the viewer shows each image whole at its own ratio. **No detail pages**. A design can have **several variants in one card** (`images[]`), with an inner scroll-snap slider (arrows on hover, dots, swipe on touch). Clicking opens a large viewer (dialog); ←/→ walks every image, variants included, then the next design. Esc closes. Deep link `/?filter=explorations#slug`.
+- **Clients**: old and current, **logo + info, no screenshots**. White tile (`--surface`) with the logo (SVG, tinted with `--ink` via CSS mask; **no logos yet**, the name is shown as text); hover/focus/tap reveals what the company does, industry · services · years (mono 9px) and an optional "Visit site" **button** (sans, ink background; older clients may have no live site). Deep link `/?filter=clients#slug` opens the info.
 - **Photography**: ~100 photos + short videos (<30 s), no categories, only a **Digital / Analog** filter. Frames are scattered on a 12×6 grid (deterministic seed, sideways 6-col on phones). Click = camera zoom onto the frame (transform on the stage); **Prev/Next pans to the neighbour while staying zoomed**; Esc / 0 / click outside exits; swipe on touch. Filter keeps zoom if the current frame still matches. Joel approved this pattern.
 
 ## Playground list (final, confirmed Nov 30, 2026)

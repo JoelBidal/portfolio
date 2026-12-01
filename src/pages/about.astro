@@ -115,7 +115,7 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     display: flex;
     align-items: flex-end;
     padding: 10px;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--ph);
     font-size: 10.5px;
     color: var(--muted);
@@ -236,9 +236,9 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     color: var(--ink);
   }
   .preview .industry {
-    font-size: 10.5px;
+    font-size: 9px;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
   }
   .client:hover .preview {
     opacity: 1;
@@ -262,7 +262,7 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--accent);
     color: var(--on-accent);
     font-size: 14px;

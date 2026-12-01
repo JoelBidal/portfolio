@@ -1,14 +1,15 @@
 /**
- * Index content: explorations (own visual designs, shown as loose images)
- * and clients (logo + what the company does). Placeholders until the real
- * assets are exported from Webflow.
+ * Index content: explorations (own visual designs) and clients (what the
+ * company does). Exploration images were copied from the Webflow site into
+ * src/assets/explorations/<slug>/ and are optimized at build time.
+ * Clients are still placeholders.
  */
+import type { ImageMetadata } from 'astro';
 
 export interface ExplorationImage {
-  /** Path under /public or an imported asset. Empty = placeholder tile. */
-  src?: string;
-  alt?: string;
-  /** Optional variant name, e.g. "Light" / "Dark". */
+  src: ImageMetadata;
+  alt: string;
+  /** Optional variant name, e.g. "Light" / "Dark". Shown in the viewer. */
   label?: string;
 }
 
@@ -25,9 +26,8 @@ export interface Client {
   kind: 'client';
   slug: string;
   name: string;
-  /** Monochrome-friendly logo (SVG preferred). It is tinted with the theme ink. Empty = name as text. */
+  /** Monochrome-friendly logo (SVG preferred), tinted with the theme ink. Empty = name as text. */
   logo?: string;
-  /** Industry, shown in the caption. */
   industry: string;
   /** What the company does, in one or two lines. */
   description: string;
@@ -41,15 +41,42 @@ export interface Client {
 
 export type WorkItem = Exploration | Client;
 
-// Placeholder variant counts, to exercise the inner slider.
-const variantCounts = [1, 2, 1, 3, 1, 1, 2, 1, 1];
+// Every image in src/assets/explorations/<slug>/, in file name order (<slug>-01, -02…).
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/explorations/*/*.{avif,webp,jpg,jpeg,png}', {
+  eager: true,
+});
+function imagesOf(slug: string, title: string): ExplorationImage[] {
+  const list = Object.entries(files)
+    .filter(([path]) => path.includes(`/explorations/${slug}/`))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, mod]) => mod.default);
+  if (list.length === 0) throw new Error(`No images found for exploration "${slug}"`);
+  return list.map((src, i) => ({
+    src,
+    alt: list.length > 1 ? `${title}, design exploration (variant ${i + 1} of ${list.length})` : `${title}, design exploration`,
+  }));
+}
 
-const explorations: Exploration[] = variantCounts.map((count, i) => ({
+// Newest first, grouped as on the Webflow /explorations page (the caption names the group).
+const explorationMeta: Array<{ slug: string; title: string; year: number }> = [
+  { slug: 'mora', title: 'Mora', year: 2026 },
+  { slug: 'brightloop', title: 'Brightloop', year: 2026 },
+  { slug: 'lino', title: 'Lino', year: 2026 },
+  { slug: 'poster', title: 'Poster', year: 2026 },
+  { slug: 'flyer', title: 'Flyer', year: 2025 },
+  { slug: 'quote', title: 'Quote', year: 2025 },
+  { slug: 'studiovault', title: 'Studiovault', year: 2025 },
+  { slug: 'music-library-app', title: 'Music Library App', year: 2025 },
+  { slug: 'evenfall', title: 'Evenfall', year: 2025 },
+  { slug: 'card', title: 'Card', year: 2025 },
+  { slug: 'table', title: 'Table', year: 2025 },
+  { slug: 'grid', title: 'Grid', year: 2025 },
+];
+
+const explorations: Exploration[] = explorationMeta.map((e) => ({
   kind: 'exploration',
-  slug: `exploration-${String(i + 1).padStart(2, '0')}`,
-  title: `Exploration ${String(i + 1).padStart(2, '0')}`,
-  year: 2026 - (i % 3),
-  images: Array.from({ length: count }, () => ({})),
+  ...e,
+  images: imagesOf(e.slug, e.title),
 }));
 
 const placeholderClients: Array<Pick<Client, 'industry' | 'years' | 'services'> & { url?: string }> = [

@@ -41,7 +41,6 @@ const placed = frames.map((frame) => {
   return { ...frame, ...cell };
 });
 
-const count = (f: 'digital' | 'analog') => frames.filter((x) => x.format === f).length;
 const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
 ---
 
@@ -51,9 +50,9 @@ const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
 
     <div class="toolbar">
       <div class="segmented" role="group" aria-label="Filter by format">
-        <button type="button" data-filter-format="all" aria-pressed="true" data-sound="tick">All <span class="count">{frames.length}</span></button>
-        <button type="button" data-filter-format="digital" aria-pressed="false" data-sound="tick">Digital <span class="count">{count('digital')}</span></button>
-        <button type="button" data-filter-format="analog" aria-pressed="false" data-sound="tick">Analog <span class="count">{count('analog')}</span></button>
+        <button type="button" data-filter-format="all" aria-pressed="true" data-sound="tick">All</button>
+        <button type="button" data-filter-format="digital" aria-pressed="false" data-sound="tick">Digital</button>
+        <button type="button" data-filter-format="analog" aria-pressed="false" data-sound="tick">Analog</button>
       </div>
     </div>
     <span class="hint mono" data-hint aria-live="polite">Click any frame to look closer</span>

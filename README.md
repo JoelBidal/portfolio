@@ -28,5 +28,5 @@ public/         Static files served as-is (favicon, resume PDF, media)
 ## Notes
 
 - All assets live in this repo. No links to the old Webflow CDN.
-- The contact form uses Netlify Forms; it only sends when deployed on Netlify.
+- The site is deployed on Vercel. The contact form sends through Resend (`src/pages/api/contact.ts`); copy `.env.example` to `.env` to test it locally.
 - Sound is off by default. Theme follows the system until the visitor picks one.

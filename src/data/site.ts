@@ -14,6 +14,9 @@ export const site = {
   ],
 } as const;
 
+/** Contact form chips. Shared by the page and the endpoint, which rejects anything else. */
+export const projectTypes = ['Website', 'Design', 'Development', 'Photography', 'Other'] as const;
+
 /** Main navigation. `key` is the keyboard shortcut. */
 export const nav = [
   { label: 'Index', href: '/', key: '1' },

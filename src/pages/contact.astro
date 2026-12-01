@@ -1,8 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site } from '../data/site';
-
-const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
+import { site, projectTypes } from '../data/site';
 ---
 
 <Base title="Contact" description="Get in touch with Joel Bidal about a project, a role or a collaboration.">
@@ -13,9 +11,8 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
         <h1>Tell me what you’re working on.</h1>
       </div>
 
-      <!-- Netlify Forms picks this up at deploy time. The only form on the site that really sends. -->
-      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="company" data-contact-form>
-        <input type="hidden" name="form-name" value="contact" />
+      <!-- The only form on the site that really sends: posts to the Resend endpoint in src/pages/api/contact.ts. -->
+      <form name="contact" method="POST" action="/api/contact" data-contact-form>
         <p class="visually-hidden">
           <label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label>
         </p>
@@ -33,7 +30,7 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
           <legend>Project type (optional)</legend>
           <div class="chips">
             {
-              types.map((t) => (
+              projectTypes.map((t) => (
                 <label class="chip">
                   <input type="radio" name="type" value={t} data-sound="tick" />
                   <span>{t}</span>
@@ -409,12 +406,7 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
       status.removeAttribute('data-error');
       status.textContent = defaultNote;
       try {
-        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
-        const res = await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body,
-        });
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
         if (!res.ok) throw new Error(String(res.status));
         play('confirm');
         form.hidden = true;

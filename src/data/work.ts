@@ -59,8 +59,8 @@ function imagesOf(slug: string, title: string): ExplorationImage[] {
 // project that read as separate work (an app, a poster series) get their own card.
 const explorationMeta: Array<{ slug: string; title: string; year: number }> = [
   { slug: 'mora', title: 'Mora', year: 2026 },
-  { slug: 'brightloop', title: 'Brightloop', year: 2026 },
   { slug: 'lino', title: 'Lino', year: 2026 },
+  { slug: 'brightloop', title: 'Brightloop', year: 2026 },
   { slug: 'posters-the-photographers-gallery', title: 'Posters The Photographers’ Gallery', year: 2026 },
   { slug: 'poster-marathon', title: 'Poster Marathon', year: 2026 },
   { slug: 'flyer', title: 'Flyer', year: 2025 },
@@ -89,7 +89,7 @@ const clients: Client[] = [
   { slug: 'federato', name: 'Federato', logo: clientLogo('federato.svg', 'federato', 'all', 0.88), description: 'AI-native underwriting platform for insurance carriers.', url: 'https://www.federato.ai/' },
   { slug: 'ledgebrook', name: 'Ledgebrook', logo: clientLogo('ledgebrook.svg', 'ledgebrook', ['#263030']), description: 'An AI-native specialty insurance platform built by insurance insiders.', url: 'https://www.ledgebrook.com/' },
   { slug: 'patented', name: 'Patented.ai', logo: clientLogo('patented.svg', 'patented', 'all', 1.12), description: 'Powered by Reasoner, the reasoning engine for applications that demand the highest precision and accuracy.' },
-  { slug: 'goose', name: 'Goose', logo: clientLogo('goose-pet.svg', 'goose', ['#1a1818', 'black']), description: 'Goose helps multi-service pet care businesses attract more customers, simplify operations, and unlock revenue potential.', url: 'https://www.goose.pet/' },
+  { slug: 'goose', name: 'Goose', logo: clientLogo('goose-pet.svg', 'goose', ['#1a1818', 'black']), description: 'Helps multi-service pet care businesses attract more customers, simplify operations, and unlock revenue potential.', url: 'https://www.goose.pet/' },
   { slug: 'work-bench', name: 'Work-Bench', logo: clientLogo('work-bench.svg', 'work-bench', 'all', 0.9), description: 'Enterprise software venture fund based in New York.', url: 'https://www.work-bench.com/' },
   { slug: 'de-ice', name: 'De-Ice', logo: clientLogo('de-ice.svg', 'de-ice', 'all', 1.15), description: 'Novel technology that melts ice using electricity.', url: 'https://www.deice.com/' },
   { slug: 'onaroll', name: 'Onaroll', logo: clientLogo('onaroll.svg', 'onaroll'), description: 'Rewards and engagement for hourly restaurant teams.' },
@@ -97,7 +97,7 @@ const clients: Client[] = [
   { slug: 'arthur', name: 'Arthur', logo: clientLogo('arthur.svg', 'arthur'), description: 'Monitoring and performance for machine learning models.' },
   { slug: 'digits', name: 'Digits', logo: clientLogo('digits.svg', 'digits', ['#212529']), description: 'AI-powered accounting for startups and small businesses.' },
   { slug: 'elation-health', name: 'Elation Health', logo: clientLogo('elation-health.png', 'elation-health', 'all', 0.92), description: 'Clinical-first EHR and billing for primary care.' },
-  { slug: 'lucra', name: 'Lucra', logo: clientLogo('lucrasports.svg', 'lucra', 'all', 0.82), description: 'Lucra is a competitive loyalty platform that allows brands to easily integrate real-money skill games, tournaments, and peer-to-peer challenges into their apps.' },
+  { slug: 'lucra', name: 'Lucra', logo: clientLogo('lucrasports.svg', 'lucra', 'all', 0.82), description: 'A competitive loyalty platform that allows brands to easily integrate real-money skill games, tournaments, and peer-to-peer challenges into their apps.' },
   { slug: 'openzeppelin', name: 'OpenZeppelin', logo: clientLogo('openzeppelin.svg', 'openzeppelin'), description: 'Security audits and open-source tools for smart contracts.', url: 'https://www.openzeppelin.com/' },
   { slug: 'spekit', name: 'Spekit', logo: clientLogo('spekit.svg', 'spekit', ['#333e52']), description: 'Just-in-time enablement for revenue teams.' },
   { slug: 'momentum', name: 'Momentum', logo: clientLogo('momentum.svg', 'momentum', ['#252729']), description: 'AI agents work alongside your GTM team to close deals and expand business.' },

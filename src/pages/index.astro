@@ -93,16 +93,14 @@ const widths = [640, 960, 1440, 2160, 2880];
                   {item.logo ? <ClientLogo logo={item.logo} /> : <span class="logo-ph">{item.name}</span>}
                 </span>
               </button>
+              <span class="facts">{item.services?.map((service) => <span class="tag">{service}</span>)}</span>
               <div class="client-info" id={`${item.slug}-info`}>
                 <p class="desc">{item.description}</p>
-                <div class="info-row">
-                  <span class="facts">{item.services?.map((service) => <span class="tag">{service}</span>)}</span>
-                  {item.url && (
-                    <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
-                      Visit site
-                    </a>
-                  )}
-                </div>
+                {item.url && (
+                  <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
+                    Visit site
+                  </a>
+                )}
               </div>
             </div>
           )}
@@ -112,7 +110,7 @@ const widths = [640, 960, 1440, 2160, 2880];
   </section>
 
   <!-- Exploration viewer: explorations have no detail pages, they open large here. -->
-  <dialog class="viewer" data-viewer aria-label="Exploration">
+  <dialog class="viewer" data-viewer aria-label="Exploration" tabindex="-1">
     <div class="viewer-inner">
       <div class="viewer-media" data-viewer-media></div>
       <div class="viewer-bar">
@@ -300,6 +298,8 @@ const widths = [640, 960, 1440, 2160, 2880];
     padding: 0;
     background: transparent;
     border-radius: inherit;
+    /* Only "Visit site" is a link; the card itself shouldn't look clickable. */
+    cursor: default;
   }
   .client-face:focus-visible {
     outline-offset: -4px;
@@ -323,8 +323,9 @@ const widths = [640, 960, 1440, 2160, 2880];
     right: 8px;
     bottom: 8px;
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
     padding: 14px;
     border-radius: calc(var(--radius) - 3px);
     background: var(--bg);
@@ -336,9 +337,10 @@ const widths = [640, 960, 1440, 2160, 2880];
       transform 550ms var(--ease-out);
   }
   .desc {
+    flex: 1;
     margin: 0;
-    max-width: 40ch;
-    font-size: 14px;
+    max-width: 44ch;
+    font-size: 13px;
     line-height: 1.4;
     text-wrap: pretty;
     display: -webkit-box;
@@ -346,23 +348,27 @@ const widths = [640, 960, 1440, 2160, 2880];
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .info-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    min-height: 24px;
-  }
+  /* Service pills: top right, shown with the panel. */
   .facts {
+    position: absolute;
+    top: 12px;
+    right: 12px;
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 4px;
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      transform 550ms var(--ease-out);
   }
   /* Service tag: same pill as the command palette categories. */
   .tag {
     padding: 3px 7px;
     border-radius: 999px;
-    /* The panel is --bg, so --line alone would disappear: a touch of --muted. */
+    /* --line alone is too faint here: a touch of --muted. */
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 35%, transparent);
     font-family: var(--font-mono);
     font-size: 9px;
@@ -394,7 +400,9 @@ const widths = [640, 960, 1440, 2160, 2880];
     transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
   }
   .client[data-open] .client-info,
-  .client:has(:focus-visible) .client-info {
+  .client:has(:focus-visible) .client-info,
+  .client[data-open] .facts,
+  .client:has(:focus-visible) .facts {
     opacity: 1;
     transform: none;
   }
@@ -406,7 +414,8 @@ const widths = [640, 960, 1440, 2160, 2880];
     .client:hover .logo {
       transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
     }
-    .client:hover .client-info {
+    .client:hover .client-info,
+    .client:hover .facts {
       opacity: 1;
       transform: none;
     }
@@ -431,6 +440,9 @@ const widths = [640, 960, 1440, 2160, 2880];
   }
   .viewer::backdrop {
     background: transparent;
+  }
+  .viewer:focus {
+    outline: none;
   }
   .viewer[open] {
     animation: fade-in 250ms ease both;
@@ -662,6 +674,8 @@ const widths = [640, 960, 1440, 2160, 2880];
       const clone = slide.cloneNode(true) as HTMLElement;
       clone.removeAttribute('data-slide');
       clone.setAttribute('aria-label', 'Close');
+      // Never focusable: it is replaced on every step, and focus would fall to <body>.
+      clone.tabIndex = -1;
       clone.onclick = () => viewer.close();
       // The card-sized file (already loaded) shows at once; the sharp one fades in on top.
       const low = clone.querySelector('img');
@@ -697,6 +711,8 @@ const widths = [640, 960, 1440, 2160, 2880];
     function open(k: number) {
       show(k);
       if (!viewer.open) viewer.showModal();
+      // Focus the dialog itself: a stable target for ← / →.
+      viewer.focus({ preventScroll: true });
       play('shutter');
     }
     const step = (dir: number) => show(current + dir, dir);
@@ -708,10 +724,16 @@ const widths = [640, 960, 1440, 2160, 2880];
     viewer.onclick = (e) => {
       if (e.target === viewer || e.target === media) viewer.close();
     };
-    viewer.onkeydown = (e) => {
-      if (e.key === 'ArrowRight') (e.preventDefault(), play('tick'), step(1));
-      if (e.key === 'ArrowLeft') (e.preventDefault(), play('tick'), step(-1));
+    // ← / → while the viewer is open, wherever focus is. Captured and cancelled so
+    // the card slider behind it never scrolls.
+    const viewerKeys = (e: KeyboardEvent) => {
+      if (!viewer.open || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      play('tick');
+      step(e.key === 'ArrowRight' ? 1 : -1);
     };
+    document.addEventListener('keydown', viewerKeys, true);
     viewer.onclose = () => {
       history.replaceState(history.state, '', `${location.pathname}${location.search}`);
       // Leave the card on the variant that was last seen.
@@ -761,6 +783,7 @@ const widths = [640, 960, 1440, 2160, 2880];
       () => {
         document.removeEventListener('click', closeClients);
         document.removeEventListener('keydown', escClients);
+        document.removeEventListener('keydown', viewerKeys, true);
       },
       { once: true },
     );

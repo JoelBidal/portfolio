@@ -1,0 +1,305 @@
+---
+/**
+ * Transaction Detail: a swap card that shows a pending transaction (coins, a
+ * charging glow), then turns to success (check, a gold pulse, the buttons).
+ * Close plays it again. Rebuilt from the Webflow version (jQuery + GSAP).
+ * The status line now really scrambles: the original asked for it but passed the
+ * option to TextPlugin, which ignores it; ScrambleTextPlugin does it here.
+ */
+import '@fontsource/inter/400.css';
+import Project from '../../layouts/Project.astro';
+import pol from '../../assets/playground/transaction-detail/pol.svg?raw';
+import dai from '../../assets/playground/transaction-detail/dai.svg?raw';
+import check from '../../assets/playground/transaction-detail/check.svg?raw';
+---
+
+<Project title="Transaction Detail" description="A swap card that goes from pending to success, with a charging glow and a scrambled status line.">
+  <section class="td">
+    <div class="card" data-card>
+      <div class="row">
+        <div class="coins" aria-hidden="true">
+          <div class="pulse"></div>
+          <div class="coin is-pol" data-pol set:html={pol} />
+          <div class="coin is-dai" data-dai set:html={dai} />
+          <div class="coin is-check" data-check set:html={check} />
+        </div>
+        <div class="content">
+          <p class="status" data-status aria-live="polite">Transaction pending...</p>
+          <p class="amount">87.84 POL to 30.10 DAI</p>
+        </div>
+      </div>
+      <div class="actions" data-actions>
+        <a href="/contact" class="button" data-sound="soft">Trade Detail</a>
+        <button type="button" class="button is-secondary" data-close data-sound="tick">Close</button>
+      </div>
+      <div class="charge" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="glow is-violet"></div>
+      </div>
+    </div>
+  </section>
+</Project>
+
+<style>
+  .td {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 16px;
+    background: #f8f8f8;
+    color: #000;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .td p {
+    margin: 0;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 350px;
+    padding: 20px 25px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #f7f7f7;
+    box-shadow:
+      0 0 0 1px #fff9,
+      inset 0 0 0 1px #ececec,
+      0 15px 40px #00000008;
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  .row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  .coins {
+    position: relative;
+    z-index: 1;
+    width: 15%;
+    min-height: 35px;
+  }
+  .coin {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: #803bdf;
+    pointer-events: none;
+  }
+  .coin :global(svg) {
+    display: block;
+  }
+  .coin.is-pol {
+    bottom: 0;
+    left: 0;
+  }
+  .coin.is-dai {
+    top: 0;
+    right: 0;
+    background: #f5ac37;
+  }
+  .coin.is-check {
+    top: 50%;
+    left: 50%;
+    background: #eab662;
+    opacity: 0;
+    translate: -50% -50%;
+  }
+  .content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+  }
+  .status {
+    opacity: 0.3;
+  }
+  .amount {
+    margin-top: 10px !important;
+    font-size: 16px;
+  }
+
+  /* Buttons slide open on success. */
+  .actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 0;
+    overflow: hidden;
+    transition: height 0.4s ease-in-out;
+  }
+  .card.is-success .actions {
+    height: 55px;
+  }
+  .button {
+    display: inline-block;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 3px;
+    background: #f8f8f8;
+    box-shadow:
+      inset 0 0 0 1px #fffc,
+      inset 0 0 0 2px #ececec;
+    color: #000;
+    font: inherit;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity 0.3s ease-in-out,
+      background-color 0.3s ease-in-out,
+      box-shadow 0.3s ease-in-out;
+  }
+  .card.is-success .button {
+    opacity: 1;
+    transition-delay: 0.2s, 0s, 0s;
+  }
+  .button:hover {
+    background: #add7ff;
+    box-shadow:
+      inset 0 0 0 1px #f7f9fc,
+      inset 0 0 0 2px #99ccfd;
+  }
+  .button.is-secondary {
+    background: #ececec;
+    box-shadow:
+      inset 0 0 0 1px #fffc,
+      inset 0 0 0 2px #e6e6e6;
+  }
+  .button.is-secondary:hover {
+    background: #d1d0d0;
+  }
+  .button:focus-visible {
+    outline: 2px solid #99ccfd;
+    outline-offset: 2px;
+  }
+
+  /* Pending: a violet and gold glow fills the card in steps. */
+  .charge {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .glow {
+    width: 100%;
+    height: 50%;
+    background-image: linear-gradient(90deg, #fff0, #f5ac37);
+    opacity: 0.2;
+    filter: blur(25px);
+  }
+  .glow.is-violet {
+    background-image: linear-gradient(90deg, #fff0, #803bdf);
+  }
+  .card.is-charging .charge {
+    animation: charge 4s ease-in-out;
+  }
+  @keyframes charge {
+    0% { max-width: 0%; }
+    20%, 30% { max-width: 30%; }
+    50%, 60% { max-width: 75%; }
+    80% { max-width: 100%; opacity: 1; }
+    100% { max-width: 100%; opacity: 0; }
+  }
+
+  /* Success: a soft gold ring spreads from the coins. */
+  .pulse {
+    position: absolute;
+    top: -155px;
+    left: -155px;
+    width: 350px;
+    height: 350px;
+    border: 150px solid #eab662;
+    border-radius: 50%;
+    filter: blur(30px);
+    transform: scale(0);
+    pointer-events: none;
+  }
+  .card.is-success .pulse {
+    animation: pulse 3s ease-in-out;
+  }
+  @keyframes pulse {
+    0% { opacity: 0.15; transform: scale(0.1); }
+    80%, 95% { opacity: 0; transform: scale(2.5); }
+    100% { opacity: 0; transform: scale(0.1); }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+
+  gsap.registerPlugin(ScrambleTextPlugin);
+
+  function init() {
+    const card = document.querySelector<HTMLElement>('[data-card]');
+    if (!card) return;
+    const status = card.querySelector<HTMLElement>('[data-status]')!;
+    const coins = card.querySelectorAll('[data-pol], [data-dai]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const set = (name: string, on: boolean) => card.classList.toggle(name, on);
+    const reset = () => {
+      set('is-success', false);
+      set('is-charging', false);
+      status.textContent = 'Transaction pending...';
+      gsap.set(card.querySelector('[data-check]'), { opacity: 0 });
+      gsap.set(coins, { opacity: 1, x: 0, y: 0 });
+      // Reflow, so the charge and pulse CSS animations replay when their class comes back.
+      void card.offsetWidth;
+    };
+
+    const tl = gsap.timeline({ paused: true });
+    tl
+      // Show, then charge.
+      .fromTo(
+        card,
+        { y: 50, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, delay: 0.4, onComplete: () => set('is-charging', true) },
+      )
+      .from(card.querySelector('[data-pol]'), { y: -5, x: 10, opacity: 0, duration: 0.3 }, '<+.3')
+      .from(card.querySelector('[data-dai]'), { y: 5, x: -10, opacity: 0, duration: 0.3 }, '<')
+      // Success, after the charge has run.
+      .to({}, { duration: 0.5, delay: 2.7 })
+      .call(() => {
+        set('is-charging', false);
+        set('is-success', true);
+      })
+      .to(status, {
+        duration: reduced ? 0 : 0.8,
+        scrambleText: { text: 'Transaction success!', chars: 'abcdefghijklmnopqrstuvwxyz', speed: 0.6 },
+      })
+      .to(coins, { opacity: 0, duration: 0.2 }, '<')
+      .to(card.querySelector('[data-check]'), { opacity: 1, duration: 1 }, '<');
+
+    reset();
+    tl.play();
+
+    // Close plays the whole thing again.
+    card.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => {
+      reset();
+      tl.restart();
+    };
+
+    document.addEventListener('astro:before-swap', () => tl.kill(), { once: true });
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

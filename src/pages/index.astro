@@ -96,7 +96,7 @@ const widths = [640, 960, 1440, 2160, 2880];
               <div class="client-info" id={`${item.slug}-info`}>
                 <p class="desc">{item.description}</p>
                 <div class="info-row">
-                  <span class="facts">{item.services?.join(' · ')}</span>
+                  <span class="facts">{item.services?.map((service) => <span class="tag">{service}</span>)}</span>
                   {item.url && (
                     <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
                       Visit site
@@ -324,7 +324,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     bottom: 8px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     padding: 14px;
     border-radius: calc(var(--radius) - 3px);
     background: var(--bg);
@@ -342,7 +342,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     line-height: 1.4;
     text-wrap: pretty;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -354,8 +354,19 @@ const widths = [640, 960, 1440, 2160, 2880];
     min-height: 24px;
   }
   .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  /* Service tag: same pill as the command palette categories. */
+  .tag {
+    padding: 3px 7px;
+    border-radius: 999px;
+    /* The panel is --bg, so --line alone would disappear: a touch of --muted. */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 35%, transparent);
     font-family: var(--font-mono);
     font-size: 9px;
+    line-height: 1.2;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
@@ -376,10 +387,11 @@ const widths = [640, 960, 1440, 2160, 2880];
   .visit:active {
     transform: scale(0.96);
   }
-  /* Open: the logo settles in the space above the panel. */
+  /* Open: the logo settles in the middle of the space above the panel.
+     --lift is half the panel's height plus its inset, measured in JS. */
   .client[data-open] .logo,
   .client:has(:focus-visible) .logo {
-    transform: translateY(-22cqh) scale(0.85);
+    transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
   }
   .client[data-open] .client-info,
   .client:has(:focus-visible) .client-info {
@@ -392,7 +404,7 @@ const widths = [640, 960, 1440, 2160, 2880];
   }
   @media (hover: hover) {
     .client:hover .logo {
-      transform: translateY(-22cqh) scale(0.85);
+      transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
     }
     .client:hover .client-info {
       opacity: 1;
@@ -715,6 +727,17 @@ const widths = [640, 960, 1440, 2160, 2880];
       client.toggleAttribute('data-open', open);
       client.querySelector('.client-face')?.setAttribute('aria-expanded', String(open));
     }
+    // Half the info panel's height (plus its 8px inset) is how far the logo rises,
+    // so it sits centred in the space left above the panel.
+    const lift = new ResizeObserver((items) => {
+      for (const { target } of items) {
+        const panel = target as HTMLElement;
+        panel.closest<HTMLElement>('[data-client]')?.style.setProperty('--lift', `${(panel.offsetHeight + 8) / 2}px`);
+      }
+    });
+    clients.forEach((client) => lift.observe(client.querySelector('.client-info')!));
+    document.addEventListener('astro:before-swap', () => lift.disconnect(), { once: true });
+
     clients.forEach((client) => {
       const face = client.querySelector<HTMLButtonElement>('.client-face')!;
       face.onclick = () => {

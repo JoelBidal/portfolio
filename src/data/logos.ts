@@ -94,6 +94,6 @@ export function clientLogo(file: string, slug: string, ink: Ink = 'all', scale =
  * marks more height, so the area stays about constant. Returns the logo width
  * as a percentage of the card width.
  */
-export function logoWidth(ratio: number, area = 230, max = 40): number {
+export function logoWidth(ratio: number, area = 278, max = 44): number {
   return Math.min(max, Math.sqrt(area * ratio));
 }

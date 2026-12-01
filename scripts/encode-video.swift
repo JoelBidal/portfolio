@@ -1,8 +1,10 @@
 // Web version of a design video, with no extra tools (macOS only, uses AVFoundation).
 //
-//   swift scripts/encode-video.swift <source> <out.mp4> <poster.jpg> <maxHeight> <bitrate>
+//   swift scripts/encode-video.swift <source> <out.mp4> <poster.jpg> <maxSide> <bitrate>
 //   swift scripts/encode-video.swift originals/thermal.mp4 \
-//     src/assets/designs/thermal/thermal-01.mp4 src/assets/designs/thermal/thermal-01.jpg 1350 4000000
+//     src/assets/designs/thermal/thermal-01.mp4 src/assets/designs/thermal/thermal-01.jpg 1600 4500000
+//
+// maxSide caps the longest side in pixels (never upscales).
 //
 // Re-encodes to H.264 (no audio, fast start) at a set bitrate and writes the first
 // frame as a JPEG, used as the poster. Keep the full-quality source in originals/.
@@ -13,7 +15,7 @@ let args = CommandLine.arguments
 let input = URL(fileURLWithPath: args[1])
 let output = URL(fileURLWithPath: args[2])
 let posterURL = URL(fileURLWithPath: args[3])
-let maxHeight = Double(args[4])!
+let maxSide = Double(args[4])!
 let bitrate = Int(args[5])!
 
 let asset = AVURLAsset(url: input)
@@ -26,16 +28,16 @@ Task {
   let fps = try await track.load(.nominalFrameRate)
   let size = natural.applying(transform)
   let srcW = abs(size.width), srcH = abs(size.height)
-  let scale = min(1, maxHeight / srcH)
+  let scale = min(1, maxSide / max(srcW, srcH))
   // Even dimensions for H.264.
   let w = Int((srcW * scale / 2).rounded()) * 2
   let h = Int((srcH * scale / 2).rounded()) * 2
   print("source \(Int(srcW))x\(Int(srcH)) @ \(fps)fps -> \(w)x\(h)")
 
-  // Poster: the first frame.
+  // Poster: the first frame, at the size of the encoded video.
   let gen = AVAssetImageGenerator(asset: asset)
   gen.appliesPreferredTrackTransform = true
-  gen.maximumSize = CGSize(width: srcW, height: srcH)
+  gen.maximumSize = CGSize(width: w, height: h)
   gen.requestedTimeToleranceBefore = .zero
   gen.requestedTimeToleranceAfter = .zero
   let (cg, _) = try await gen.image(at: .zero)

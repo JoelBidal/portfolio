@@ -7,7 +7,7 @@ import { work, clientList, designList } from '../data/work';
 const clientCount = clientList.length;
 const designCount = designList.length;
 
-// Justified rows: about 3 cards per row, 2 under 960px, 1 under 600px.
+// Masonry: 3 columns, 2 under 960px, 1 under 600px.
 const cardSizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 33vw';
 const widths = [640, 960, 1440, 2160, 2880];
 // Client tiles have no media of their own: they take the most common design shape.
@@ -186,24 +186,27 @@ const posters = new Map(
     text-wrap: balance;
   }
 
-  /* Justified rows: every card keeps its own shape, and the cards of a row share one
-     height. Width grows in proportion to the aspect ratio (--card-ar), from a target
-     row height (--row), so a row always fills the width without cropping anything. */
+  /* Masonry: every card keeps its own shape (--card-ar), nothing is cropped.
+     Without JS it is a plain grid; the script then places each card, in order, at the
+     top of the shortest column. The first row is the same in both, so nothing jumps. */
   .grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    --cols: 3;
+    --gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gap);
     padding: 0 var(--gutter);
-    container-type: inline-size;
   }
-  /* The last row keeps the target height instead of stretching. */
-  .grid::after {
-    content: '';
-    flex: 999 1 0;
+  .grid[data-masonry] {
+    display: block;
+    position: relative;
+  }
+  .grid[data-masonry] .card {
+    position: absolute;
+    width: calc((100% - 2 * var(--gutter) - (var(--cols) - 1) * var(--gap)) / var(--cols));
   }
   .card {
-    --row: calc(100cqw / 5.2);
-    flex: var(--card-ar) 1 calc(var(--card-ar) * var(--row));
     min-width: 0;
     transform-origin: 0 0;
     animation: card-in 500ms var(--ease-out) both;
@@ -390,7 +393,6 @@ const posters = new Map(
   .desc {
     flex: 1;
     margin: 0;
-    max-width: 44ch;
     font-size: 12px;
     line-height: 1.4;
     text-wrap: pretty;
@@ -594,8 +596,8 @@ const posters = new Map(
   }
 
   @media (max-width: 960px) {
-    .card {
-      --row: calc(100cqw / 3.6);
+    .grid {
+      --cols: 2;
     }
   }
   @media (max-width: 600px) {
@@ -603,8 +605,8 @@ const posters = new Map(
       padding-top: 48px;
       padding-bottom: 40px;
     }
-    .card {
-      --row: calc(100cqw / 1.2);
+    .grid {
+      --cols: 1;
     }
   }
 </style>
@@ -621,12 +623,41 @@ const posters = new Map(
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /** Show the cards for a filter, animating the ones that stay (FLIP: rows reflow,
-        so cards move and resize; the scale is uniform because each keeps its ratio). */
+    /** Masonry: each visible card, in order, goes to the top of the shortest column. */
+    function layout() {
+      grid!.setAttribute('data-masonry', '');
+      const style = getComputedStyle(grid!);
+      const cols = Number(style.getPropertyValue('--cols')) || 1;
+      const gap = parseFloat(style.getPropertyValue('--gap')) || 0;
+      const left = parseFloat(style.paddingLeft);
+      const visible = cards.filter((c) => !c.hidden);
+      // Width comes from CSS; read every height first, then write every position.
+      const sizes = visible.map((c) => [c.offsetWidth, c.offsetHeight]);
+      const heights: number[] = Array(cols).fill(0);
+      visible.forEach((c, i) => {
+        const col = heights.indexOf(Math.min(...heights));
+        c.style.left = `${left + col * (sizes[i][0] + gap)}px`;
+        c.style.top = `${heights[col]}px`;
+        heights[col] += sizes[i][1] + gap;
+      });
+      grid!.style.height = `${Math.max(0, Math.max(...heights) - gap)}px`;
+    }
+    // Re-place on width changes only (layout() itself changes the height).
+    let width = 0;
+    const relayout = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      layout();
+    });
+    relayout.observe(grid);
+    document.addEventListener('astro:before-swap', () => relayout.disconnect(), { once: true });
+
+    /** Show the cards for a filter, animating the ones that stay (FLIP). */
     function apply(filter: Filter, animate: boolean) {
       const before = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
       cards.forEach((c) => (c.hidden = filter !== 'all' && c.dataset.kind !== filter));
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      layout();
       if (!animate || reduced) return;
       cards.forEach((c, i) => {
         if (c.hidden) return;

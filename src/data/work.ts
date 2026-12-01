@@ -75,6 +75,8 @@ const designMeta: Array<{ slug: string; title: string; year: number }> = [
   { slug: 'lino', title: 'Lino', year: 2026 },
   { slug: 'brightloop', title: 'Brightloop', year: 2026 },
   { slug: 'thermal', title: 'Thermal', year: 2026 },
+  { slug: 'posters-mora', title: 'Posters Mora', year: 2026 },
+  { slug: 'studioloom', title: 'StudioLoom', year: 2026 },
   { slug: 'posters-the-photographers-gallery', title: 'Posters The Photographers’ Gallery', year: 2026 },
   { slug: 'poster-marathon', title: 'Poster Marathon', year: 2026 },
   { slug: 'flyer', title: 'Flyer', year: 2025 },

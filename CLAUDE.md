@@ -21,7 +21,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 
 | Route          | Page        | Notes |
 | -------------- | ----------- | ----- |
-| `/`            | Index       | Explorations + Clients in one grid, filter via `?filter=explorations\|clients` (FLIP animation). No counts, no superscripts, no role label. |
+| `/`            | Index       | Clients + Explorations in one grid (spread evenly), filter via `?filter=explorations\|clients` (FLIP animation). No counts, no superscripts, no role label. |
 | `/playground`  | Playground  | 5 featured (video cards) + archive list. No label, no hint, no archive header or status column, no row hover. |
 | `/photography` | Photography | Field of photos/videos with camera zoom. `?format=digital\|analog`. |
 | `/about`       | About       | Bio, experience, clients (hover preview), capabilities. |
@@ -61,7 +61,7 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 ## Key interactions
 
 - **Explorations**: 15 cards (Joel regrouped and pruned them on Dec 1, 2026), images copied from the Webflow `/explorations` page (the caption named the group) into `src/assets/explorations/<slug>/<slug>-NN.ext`, optimized with `astro:assets`. Cards are **16:10**; the viewer shows each image whole at its own ratio: the card-sized file shows at once and the sharp one fades in on top once decoded (prefetched on hover and for neighbours). **No detail pages**. A design can have **several variants in one card** (`images[]`), with an inner scroll-snap slider (arrows on hover, dots, swipe on touch). Clicking opens a large viewer (dialog); ←/→ walks every image, variants included, then the next design. Esc closes. Deep link `/?filter=explorations#slug`.
-- **Clients**: old and current, **logo + info, no screenshots**. White tile (`--surface`) with the logo (SVG, tinted with `--ink` via CSS mask; logos in `src/assets/clients`, imported with `?url` and quoted with `JSON.stringify` inside `url()` because small SVGs are inlined as data URIs with single quotes); hover/focus/tap reveals what the company does, industry · services · years (mono 9px) and an optional "Visit site" **button** (sans, ink background; older clients may have no live site). Deep link `/?filter=clients#slug` opens the info.
+- **Clients**: old and current, **brand-colour logos, no screenshots, no industry**. White tile (`--surface`). Logos are inlined SVGs prepared in `src/data/logos.ts`: brand colours kept, only solid black/white/near-black parts switch to `currentColor` (`--ink`) so they read on both themes; single solid-colour logos switch entirely (except brand-coloured ones like Nazca). Classes/ids are prefixed per logo. Size is normalized by area (`logoWidth`) plus a per-logo optical `scale`. Hover/focus/tap reveals an inset info panel (`--bg`): description, `Website development`, and a "Visit site" button only for Federato, Work-Bench, Ledgebrook, Goose, De-Ice and OpenZeppelin. Filter order: All, Clients, Explorations.
 - **Photography**: ~100 photos + short videos (<30 s), no categories, only a **Digital / Analog** filter. Frames are scattered on a 12×6 grid (deterministic seed, sideways 6-col on phones). Click = camera zoom onto the frame (transform on the stage); **Prev/Next pans to the neighbour while staying zoomed**; Esc / 0 / click outside exits; swipe on touch. Filter keeps zoom if the current frame still matches. Joel approved this pattern.
 
 ## Playground list (final, confirmed Nov 30, 2026)
@@ -93,7 +93,7 @@ Commands: `npm run dev`, `npm run build`, `npm run check` (must stay at 0 errors
 
 ## Open TODOs
 
-- Real content: client descriptions/industries marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), brand-colour logos, photos/videos with camera/lens/film/place/year, About experience and personal lines.
+- Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), colour versions of the white-only logos, photos/videos with camera/lens/film/place/year, About experience and personal lines.
 - Download the CV PDF and all other Webflow assets.
 - Bluehue Netlify URL; confirm archived sideproject slugs.
 - Connect the repo to Netlify for deploy previews.

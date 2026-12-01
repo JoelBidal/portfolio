@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ClientLogo from '../components/ClientLogo.astro';
 import { clientList } from '../data/work';
 
 // Placeholders: Joel fills these in.
@@ -51,11 +52,10 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
           <ul class="clients">
             {
               clientList.map((c) => {
-                // Hover preview: the logo and what the company does.
+                // Hover preview: the client's logo.
                 const preview = (
                   <span class="preview" aria-hidden="true">
-                    {c.logo ? <span class="logo" style={`--logo: url(${JSON.stringify(c.logo)})`} /> : <span class="logo-ph">{c.name}</span>}
-                    <span class="industry mono">{c.industry}</span>
+                    {c.logo ? <ClientLogo logo={c.logo} area={700} max={70} /> : <span class="logo-ph">{c.name}</span>}
                   </span>
                 );
                 return (
@@ -218,23 +218,11 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
       opacity 200ms ease,
       transform 300ms var(--ease-out);
   }
-  .preview .logo {
-    width: 60%;
-    height: 36px;
-    background: var(--ink);
-    -webkit-mask: var(--logo) center / contain no-repeat;
-    mask: var(--logo) center / contain no-repeat;
-  }
   .preview .logo-ph {
     font-size: 16px;
     font-weight: 600;
     letter-spacing: -0.03em;
     color: var(--ink);
-  }
-  .preview .industry {
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
   }
   .client:hover .preview {
     opacity: 1;

@@ -5,6 +5,7 @@
  * Client logos live in src/assets/clients.
  */
 import type { ImageMetadata } from 'astro';
+import { clientLogo, type ClientLogo } from './logos';
 
 export interface ExplorationImage {
   src: ImageMetadata;
@@ -26,16 +27,13 @@ export interface Client {
   kind: 'client';
   slug: string;
   name: string;
-  /** Monochrome-friendly logo (SVG preferred), tinted with the theme ink. Empty = name as text. */
-  logo?: string;
-  industry: string;
+  /** Prepared by clientLogo(): brand colours kept, solid parts follow the theme. */
+  logo?: ClientLogo;
   /** What the company does, in one or two lines. */
   description: string;
   /** What Joel did for them. */
   services?: string[];
-  /** e.g. "2024" or "2021–2023". Not shown on the card. */
-  years?: string;
-  /** Live site. Optional: older clients may not have one anymore. */
+  /** Live site. Only for clients whose current site is still Joel's work. */
   url?: string;
 }
 
@@ -83,40 +81,31 @@ const explorations: Exploration[] = explorationMeta.map((e) => ({
   images: imagesOf(e.slug, e.title),
 }));
 
-// Logos in src/assets/clients, served as URLs for the CSS mask (tinted with --ink).
-const logos = import.meta.glob<string>('../assets/clients/*.{svg,png}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-const logo = (file: string) => {
-  const url = logos[`../assets/clients/${file}`];
-  if (!url) throw new Error(`Missing client logo "${file}"`);
-  return url;
-};
-
-// Recent Webflow work first (links and services from the Webflow /works page), then older clients.
-// Text in [brackets] is a placeholder for Joel to fill in; descriptions of older clients are drafts to check.
+// Recent clients first, then older ones. Every engagement so far was building the company website.
+// Text in [brackets] is a placeholder for Joel; older-client descriptions are drafts to check.
+// The third argument of clientLogo says which colours follow the theme ('all' = solid logo).
 const TBD = '[What the company does, in one or two lines.]';
+const WEBSITE = ['Website development'];
 const clients: Client[] = [
-  { slug: 'federato', name: 'Federato', logo: logo('federato.svg'), industry: 'Insurtech', description: 'AI-native underwriting platform for insurance carriers.', services: ['Webflow Development'], url: 'https://www.federato.ai/' },
-  { slug: 'ledgebrook', name: 'Ledgebrook', logo: logo('ledgebrook.svg'), industry: 'Insurance', description: TBD, services: ['Webflow Development'], url: 'https://www.ledgebrook.com/' },
-  { slug: 'patented', name: 'Patented.ai', logo: logo('patented.svg'), industry: '[Industry]', description: TBD, services: ['Webflow Development'], url: 'https://www.patented.ai/' },
-  { slug: 'goose', name: 'Goose', logo: logo('goose-pet.svg'), industry: '[Industry]', description: TBD, services: ['Webflow Development'], url: 'https://www.goose.pet/' },
-  { slug: 'work-bench', name: 'Work-Bench', logo: logo('work-bench.svg'), industry: 'Venture capital', description: 'Enterprise software venture fund based in New York.', services: ['Webflow Development'], url: 'https://www.work-bench.com/' },
-  { slug: 'de-ice', name: 'De-Ice', logo: logo('de-ice.svg'), industry: '[Industry]', description: TBD, services: ['Webflow Development'], url: 'https://www.deice.com/' },
-  { slug: 'onaroll', name: 'Onaroll', logo: logo('onaroll.svg'), industry: 'Hospitality', description: 'Rewards and engagement for hourly restaurant teams.', services: ['Webflow Development'], url: 'https://www.onaroll.co/' },
-  { slug: 'agentsync', name: 'AgentSync', logo: logo('agentsync.svg'), industry: 'Insurtech', description: 'Licensing and compliance infrastructure for insurance distribution.' },
-  { slug: 'arthur', name: 'Arthur', logo: logo('arthur.svg'), industry: 'AI', description: 'Monitoring and performance for machine learning models.' },
-  { slug: 'digits', name: 'Digits', logo: logo('digits.svg'), industry: 'Fintech', description: 'AI-powered accounting for startups and small businesses.' },
-  { slug: 'elation-health', name: 'Elation Health', logo: logo('elation-health.png'), industry: 'Healthtech', description: 'Clinical-first EHR and billing for primary care.' },
-  { slug: 'lucra', name: 'Lucra', logo: logo('lucrasports.svg'), industry: 'Sports & gaming', description: TBD },
-  { slug: 'openzeppelin', name: 'OpenZeppelin', logo: logo('openzeppelin.svg'), industry: 'Web3 security', description: 'Security audits and open-source tools for smart contracts.' },
-  { slug: 'spekit', name: 'Spekit', logo: logo('spekit.svg'), industry: 'Sales enablement', description: 'Just-in-time enablement for revenue teams.' },
-  { slug: 'momentum', name: 'Momentum', logo: logo('momentum.svg'), industry: '[Industry]', description: TBD },
-  { slug: 'nazca', name: 'Nazca', logo: logo('nazca.svg'), industry: '[Industry]', description: TBD },
-  { slug: '535-west', name: '535 West', logo: logo('535west.svg'), industry: '[Industry]', description: TBD },
-].map((c) => ({ kind: 'client' as const, ...c }));
+  { slug: 'federato', name: 'Federato', logo: clientLogo('federato.svg', 'federato', 'all', 0.88), description: 'AI-native underwriting platform for insurance carriers.', url: 'https://www.federato.ai/' },
+  { slug: 'ledgebrook', name: 'Ledgebrook', logo: clientLogo('ledgebrook.svg', 'ledgebrook', ['#263030']), description: TBD, url: 'https://www.ledgebrook.com/' },
+  { slug: 'patented', name: 'Patented.ai', logo: clientLogo('patented.svg', 'patented', 'all', 1.12), description: TBD },
+  { slug: 'goose', name: 'Goose', logo: clientLogo('goose-pet.svg', 'goose', ['#1a1818', 'black']), description: TBD, url: 'https://www.goose.pet/' },
+  { slug: 'work-bench', name: 'Work-Bench', logo: clientLogo('work-bench.svg', 'work-bench', 'all', 0.9), description: 'Enterprise software venture fund based in New York.', url: 'https://www.work-bench.com/' },
+  { slug: 'de-ice', name: 'De-Ice', logo: clientLogo('de-ice.svg', 'de-ice', 'all', 1.15), description: TBD, url: 'https://www.deice.com/' },
+  { slug: 'onaroll', name: 'Onaroll', logo: clientLogo('onaroll.svg', 'onaroll'), description: 'Rewards and engagement for hourly restaurant teams.' },
+  { slug: 'agentsync', name: 'AgentSync', logo: clientLogo('agentsync.svg', 'agentsync', ['white']), description: 'Licensing and compliance infrastructure for insurance distribution.' },
+  { slug: 'arthur', name: 'Arthur', logo: clientLogo('arthur.svg', 'arthur'), description: 'Monitoring and performance for machine learning models.' },
+  { slug: 'digits', name: 'Digits', logo: clientLogo('digits.svg', 'digits', ['#212529']), description: 'AI-powered accounting for startups and small businesses.' },
+  { slug: 'elation-health', name: 'Elation Health', logo: clientLogo('elation-health.png', 'elation-health', 'all', 0.92), description: 'Clinical-first EHR and billing for primary care.' },
+  { slug: 'lucra', name: 'Lucra', logo: clientLogo('lucrasports.svg', 'lucra', 'all', 0.82), description: TBD },
+  { slug: 'openzeppelin', name: 'OpenZeppelin', logo: clientLogo('openzeppelin.svg', 'openzeppelin'), description: 'Security audits and open-source tools for smart contracts.', url: 'https://www.openzeppelin.com/' },
+  { slug: 'spekit', name: 'Spekit', logo: clientLogo('spekit.svg', 'spekit', ['#333e52']), description: 'Just-in-time enablement for revenue teams.' },
+  { slug: 'momentum', name: 'Momentum', logo: clientLogo('momentum.svg', 'momentum', ['#252729']), description: TBD },
+  // Nazca is a single solid colour, but a brand purple that reads on both themes: kept as is.
+  { slug: 'nazca', name: 'Nazca', logo: clientLogo('nazca.svg', 'nazca', []), description: TBD },
+  { slug: '535-west', name: '535 West', logo: clientLogo('535west.svg', '535-west', 'all', 1.08), description: TBD },
+].map((c) => ({ kind: 'client' as const, services: WEBSITE, ...c }));
 
 /**
  * Spread both kinds evenly over the grid, whatever their counts:

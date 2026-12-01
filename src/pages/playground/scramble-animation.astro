@@ -1,0 +1,352 @@
+---
+/**
+ * Scramble Animation: a card with a field of random characters that keep
+ * scrambling and glowing one by one; on hover a rotating light runs round the
+ * border and a hidden message ("The AI code editor") scrambles into view.
+ * Rebuilt from the Webflow version (jQuery + SplitType + GSAP ScrambleText, as .txt
+ * files). SplitType → GSAP SplitText. The always-invisible "Rive for Game UI" tag
+ * of the original is dropped. Type: the browser's sans-serif, as in the original.
+ */
+import Project from '../../layouts/Project.astro';
+import noise from '../../assets/playground/noise.png';
+
+const field =
+  'LBYH3QKZTY05C8Q9XS6XD4XNG9RSFIK7BTFFH6CRC1HTLS0E46U0086F9RLVD29RXLVD259CNZ7F2UZ2DWLZARIFEWGSCLAM616YPLBYH3QK7XSUIK8449PROYVVIXLU6ZQEGN8724PLWZTFFH6CRC1HTLS0E46U0086F9RLVD29RXLVD259CNZ7F2UZ2DWLZARIFEWGSCLAM616YPLBYH3QK7XSUIK8449PROYVVIXLU6ZQEGN8724PLWZLLYP5XV48NQGEPMT1A5T9J6I4BQCI82B4MF6QZ3LWJIXVX9DIOYHG2UZ2DWLZARIF5K6VIFI81EKLNRM3O50OKA6QIHYCY1F9RLVD259CNZ7FUUWAIHEURCRIQTZ4FOYHG2UZ2DWLZARIF5K6VIFIUIK8LBYH3QKZTY05C8Q9XS6XD4XNG9RSFIK7BTFFH6CRC1HTLS0E46U0086F9RLVD29RXLVD259CNZ7F2UZ2DWLZARIFEWGSCLAM616Y449PROYVVIXLU6ZQEGN8724PLWZLLYP5XV48NQGEPMT1A5T1U1KVXWZMED97WYY897JLI73JSNVTRCHN8H3YJ';
+// The hidden message sits on the same character grid; "x" cells stay empty.
+const hidden = ['xxThe', 'xxAI', 'xxCode', 'xxEditor'];
+---
+
+<Project title="Scramble Animation" description="A field of scrambling characters; hover the card and a hidden message scrambles into view.">
+  <section class="sa" style={`--noise: url(${noise.src})`}>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="frame" data-frame>
+      <div class="ring" aria-hidden="true"><div class="beam"></div></div>
+      <div class="ring is-blurry" aria-hidden="true"><div class="beam"></div></div>
+      <article class="card" data-card>
+        <div class="canvas" aria-hidden="true">
+          <div class="vignette"></div>
+          <div class="text-area">
+            <p class="hidden-msg" data-hidden>
+              {hidden.map((line, i) => (
+                <>
+                  {line}
+                  {i < hidden.length - 1 && <br />}
+                </>
+              ))}
+            </p>
+            <p class="field" data-field>{field}</p>
+          </div>
+        </div>
+        <div class="content">
+          <h1>Knows your codebase</h1>
+          <p>
+            Get the best answers from your codebase — or refer to specific files or docs.{' '}
+            <strong>Use the model’s code in one click.</strong>
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+</Project>
+
+<style>
+  .sa {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100dvh;
+    padding: 16px;
+    overflow: hidden;
+    background: #0d0d16;
+    font-family: sans-serif;
+  }
+  .sa :is(h1, p) {
+    margin: 0;
+  }
+  .noise {
+    position: absolute;
+    inset: -10% 0 0 -10%;
+    z-index: 999;
+    width: 120%;
+    height: 120%;
+    background-image: var(--noise);
+    opacity: 0.2;
+    pointer-events: none;
+    animation: grain 2s steps(2) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate3d(0, 2rem, 0); }
+    10% { transform: translate3d(-1rem, -2rem, 0); }
+    20% { transform: translate3d(-4rem, 1rem, 0); }
+    30% { transform: translate3d(4.5rem, -4.5rem, 0); }
+    40% { transform: translate3d(-1rem, 3.5rem, 0); }
+    50% { transform: translate3d(-4.5rem, -2rem, 0); }
+    60% { transform: translate3d(1rem, 3rem, 0); }
+    70% { transform: translate3d(3.5rem, -4rem, 0); }
+    80% { transform: translate3d(-4.5rem, 0.5rem, 0); }
+    90% { transform: translate3d(3rem, -2.5rem, 0); }
+    100% { transform: translate3d(-3.5rem, 0, 0); }
+  }
+
+  /* 1px frame; on hover a light beam turns round it. */
+  .frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 500px;
+    padding: 1px;
+    border-radius: 8px;
+    background: #ffffff12;
+    touch-action: manipulation;
+  }
+  .ring {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .ring.is-blurry {
+    filter: blur(5px);
+  }
+  .beam {
+    position: absolute;
+    width: 250%;
+    height: 250%;
+    background: linear-gradient(90deg, #fff 0%, #fff0 50%);
+    opacity: 0;
+    animation: turn 4s linear infinite;
+    transition: opacity 0.4s ease-in-out;
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .frame[data-active] .beam {
+    opacity: 0.1;
+  }
+  .frame[data-active] .is-blurry .beam {
+    opacity: 0.2;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-height: 300px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #10111f;
+    cursor: pointer;
+  }
+  .canvas {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: radial-gradient(circle, rgb(16 17 31 / 0) 0%, rgb(16 17 31) 100%);
+    opacity: 0.9;
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+  }
+  .canvas::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    background:
+      linear-gradient(0deg, #10111f 0%, #fff0 40%),
+      linear-gradient(180deg, #10111f 0%, #fff0 20%);
+    pointer-events: none;
+  }
+  .text-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .text-area p {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .text-area p :global(.char) {
+    display: inline-block;
+    width: 12px;
+    margin: 2px;
+    color: rgb(255 255 255 / 0.05);
+    text-align: center;
+    transition:
+      color 0.4s ease-in-out,
+      text-shadow 0.4s ease-in-out,
+      filter 0.4s ease-in-out;
+  }
+  .text-area p :global(.char.is-lit) {
+    color: rgb(255 255 255 / 0.9);
+    text-shadow: 0 0 2px #ffffff80;
+  }
+  .hidden-msg {
+    position: absolute;
+    top: 32px;
+    left: 0;
+    z-index: 10;
+  }
+  /* .text-area first: Astro scopes every part of `.text-area p .char`, so these need the weight. */
+  .text-area .hidden-msg :global(.char:not(.is-blank)) {
+    color: rgb(255 255 255 / 0);
+    text-shadow: 0 0 2px #fff0;
+    filter: blur(4px);
+    transition-delay: 1s;
+  }
+  .frame[data-active] .text-area .hidden-msg :global(.char:not(.is-blank)) {
+    background-color: #10111f;
+    color: rgb(255 255 255 / 0.5);
+    text-shadow: 0 0 2px #ffffff80;
+    filter: blur(0);
+    transition-delay: 0s;
+  }
+  .text-area .hidden-msg :global(.char.is-blank) {
+    color: transparent;
+    text-shadow: none;
+  }
+
+  .content {
+    position: absolute;
+    bottom: 0;
+    z-index: 11;
+    width: 100%;
+    padding: 0 30px 30px;
+    color: #fff;
+  }
+  h1 {
+    margin-bottom: 5px !important;
+    font-size: 35px;
+    font-weight: 500;
+    line-height: 40px;
+    letter-spacing: -0.03em;
+  }
+  .content p {
+    max-width: 380px;
+    color: #ffffff50;
+    font-size: 14px;
+    font-weight: 100;
+    line-height: 18px;
+    letter-spacing: -0.01em;
+  }
+  .content strong {
+    color: #ffffffc9;
+    font-weight: 100;
+  }
+
+  @media (max-width: 479px) {
+    h1 {
+      font-size: 28px;
+      line-height: 32px;
+    }
+    .content {
+      padding: 0 22px 22px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .noise,
+    .beam {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+
+  gsap.registerPlugin(SplitText, ScrambleTextPlugin);
+  const CHARS = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+  function init() {
+    const frame = document.querySelector<HTMLElement>('[data-frame]');
+    if (!frame) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const splits = [
+      SplitText.create(frame.querySelector('[data-hidden]')!, { type: 'words,chars', charsClass: 'char' }),
+      SplitText.create(frame.querySelector('[data-field]')!, { type: 'chars', charsClass: 'char' }),
+    ];
+    const [hiddenSplit, fieldSplit] = splits;
+    // "x" cells of the message are placeholders: kept for the grid, never shown.
+    hiddenSplit.chars.forEach((c) => c.textContent === 'x' && c.classList.add('is-blank'));
+    const message = hiddenSplit.chars.filter((c) => !c.classList.contains('is-blank'));
+    const field = fieldSplit.chars as HTMLElement[];
+
+    // The message scrambles in on hover (and back out on leave).
+    const reveal = gsap.timeline({ paused: true });
+    reveal.to(message, { duration: reduced ? 0 : 3, scrambleText: { text: '{original}', revealDelay: 0, chars: CHARS } });
+
+    // The field: every character scrambles once, in random order over ~30 s, lighting up as it goes. Loops.
+    const drift = gsap.timeline({ repeat: -1, paused: reduced });
+    drift.to(field, {
+      duration: 1,
+      scrambleText: { text: '{original}', revealDelay: 0, chars: CHARS, speed: 2 },
+      stagger: {
+        amount: 30,
+        from: 'random',
+        onStart(this: gsap.core.Tween) {
+          (this.targets() as HTMLElement[]).forEach((c) => c.classList.add('is-lit'));
+        },
+        onComplete(this: gsap.core.Tween) {
+          (this.targets() as HTMLElement[]).forEach((c) => c.classList.remove('is-lit'));
+        },
+      },
+    });
+
+    let dim = 0;
+    const enter = () => {
+      frame.setAttribute('data-active', '');
+      reveal.play();
+      if (!reduced) drift.reverse();
+      // Lit characters fade out so the message reads clearly.
+      dim = window.setTimeout(() => field.forEach((c) => c.classList.remove('is-lit')), 500);
+    };
+    const leave = () => {
+      frame.removeAttribute('data-active');
+      clearTimeout(dim);
+      reveal.reverse();
+      if (!reduced) drift.play();
+    };
+    // Mouse and pen: hover. Touch: tap to toggle.
+    frame.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && enter());
+    frame.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && leave());
+    frame.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'touch') return;
+      (frame.hasAttribute('data-active') ? leave : enter)();
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        clearTimeout(dim);
+        reveal.kill();
+        drift.kill();
+        splits.forEach((s) => s.revert());
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

@@ -82,6 +82,7 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 - **Done**:
   - Cursor Coordinates (Dec 1, 2026). Same look as Webflow; guides use `gsap.quickTo` on transforms, stay hidden until the first pointer move; the instructions are buttons too (touch).
   - Frames Archive (Dec 1, 2026). 120 cells (110 stills in `src/assets/playground/frames-archive/`, 10 quotes) as data in `src/data/playground/frames-archive.ts`. Intro rebuilt from the IX3 timeline in GSAP + SplitText (same timings and eases); 5 columns (10 in the small grid), random recommendation, about panel. `nav={false}`: its home icon goes back to `/playground`.
+  - Flip Animation (Dec 1, 2026). Inline script ported 1:1 (GSAP Flip in five steps, then a scrubbed ScrollTrigger slider over 10 fixed, stacked slides); the Slater script it also loaded was already a 404 and split-type was unused, both dropped. The site nav stays hidden through the intro and fades in at the end, like the original's nav. Paper grain from `src/assets/playground/noise.png` (shared by other demos).
 - **Rebuild rules**: one branch + PR per project. Libraries from npm (`gsap` includes every plugin, SplitText, Flip, MotionPath, for free; `split-type`), never script tags. jQuery code is rewritten in vanilla TS. Assets downloaded from the Webflow CDN into the repo (images through `astro:assets`). Keep credits shown on the original page.
 
 ### Inventory of the featured projects (Dec 1, 2026), easiest first

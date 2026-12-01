@@ -31,8 +31,8 @@ const logoKeyframes = Array.from({ length: 8 }, (_, i) => {
   }).join('');
   return `@keyframes logo-float-${i}{${frames}}.site-header .logo .dot:nth-child(${i + 1}){animation-name:logo-float-${i}}`;
 }).join('') +
-  // Hover lines the dots up in the ring (at 26px the drift is about a pixel). Still with reduced motion.
-  '.site-header .logo:hover .dot,.site-header .logo:focus-visible .dot{animation-name:none}' +
+  // Hover lines the dots up in the ring: the script below eases them home, then this holds them.
+  '.site-header .logo .dot.is-home{animation-name:none}' +
   '@media (prefers-reduced-motion: reduce){.site-header .logo .dot{animation-name:none}}';
 ---
 
@@ -90,6 +90,36 @@ const logoKeyframes = Array.from({ length: 8 }, (_, i) => {
   </div>
 </header>
 <Fragment set:html={`<style>${logoKeyframes}</style>`} />
+
+<script>
+  // Hover / focus: each dot glides back to its place in the ring from wherever it
+  // drifted (instead of snapping when the animation stops). On leave the cycle
+  // restarts at its rest phase, where every dot is already home: no jump either way.
+  const HOME_MS = 700;
+  function bindLogo() {
+    const logo = document.querySelector<HTMLElement>('.site-header .logo');
+    if (!logo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const dots = [...logo.querySelectorAll<SVGPathElement>('.dot')];
+    const home = () => {
+      dots.forEach((dot) => {
+        const from = getComputedStyle(dot).transform;
+        dot.classList.add('is-home');
+        if (from && from !== 'none') {
+          dot.animate([{ transform: from }, { transform: 'none' }], {
+            duration: HOME_MS,
+            easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)',
+          });
+        }
+      });
+    };
+    const release = () => dots.forEach((dot) => dot.classList.remove('is-home'));
+    logo.addEventListener('pointerenter', home);
+    logo.addEventListener('pointerleave', release);
+    logo.addEventListener('focus', home);
+    logo.addEventListener('blur', release);
+  }
+  document.addEventListener('astro:page-load', bindLogo);
+</script>
 
 <style>
   .site-header {

@@ -18,5 +18,5 @@ npm-debug.log*
 # Full-quality source media (too heavy for git), see scripts/encode-video.swift
 originals/
 
-# Vercel build output
+# Vercel
 .vercel/

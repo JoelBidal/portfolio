@@ -11,7 +11,7 @@ Context for working on Joel Bidal's portfolio (joelbidal.com.ar). Read this befo
 
 ## Goal and positioning
 
-Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webflow subdomain kept) with this fully coded Astro site on free hosting (Netlify assumed, because of Netlify Forms; Vercel is the fallback).
+Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webflow subdomain kept) with this fully coded Astro site on **Vercel** (free Hobby plan). Deploys are previews for now; Vercel becomes the production host at launch.
 
 - **Designs** (Joel's own design work; called "Explorations" on Webflow, renamed Dec 1, 2026) get the **same prominence as client work**.
 - Positioning: building websites is Joel's core skill and design is growing fast. Hero: "I build websites, and lately I design them too. Client sites and my own designs, side by side." Don't call him a designer first.
@@ -28,7 +28,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 | `/about`       | About       | Bio, experience, clients (hover preview), capabilities. |
 | `/contact`     | Contact     | Working form, email copy, CV download, socials. |
 
-Redirects (in `astro.config.mjs`, recreate on the host too): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=designs`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
+Redirects (in `astro.config.mjs`; must be real 301s on Vercel, not meta-refresh pages): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=designs`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
 
 Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, a clock sentence in the header (`It’s 1:12 PM in Rosario, Argentina`, sans 12px; on hover the sentence blurs out and the difference with the visitor's time focuses in letter by letter, e.g. `4 hours behind you`; no movement), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
 
@@ -80,7 +80,7 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 - **Download every asset** from the Webflow CDN (`cdn.prod.website-files.com`) into this repo (`public/` or `src/assets/`). No CDN links in the new site. This includes the CV PDF and scripts Webflow hosted as `.txt` (three.js, TweenMax, hover-effect, ScrambleText, etc.).
 - **Libraries are installed as npm packages** (e.g. `gsap`, `three`), not script tags.
-- **Only the personal contact form must really send** (Netlify Forms, `name="contact"`). Forms inside sideprojects are decorative practice; they don't need a backend.
+- **Only the personal contact form must really send** (`name="contact"`). It posts to `src/pages/api/contact.ts` (Resend), the only on-demand route; every page stays prerendered. Sends from `contact@joelbidal.com.ar` (domain verified in Resend, DNS at Hostmar) to `site.email` (`CONTACT_TO` overrides it, comma-separated). Only `RESEND_API_KEY` is required; see `.env.example`. Known issue (Dec 1, 2026): Hostmar/DonWeb's MX refuses connections from Resend (`421 4.4.1`), so `hello@` doesn't receive yet; Gmail is added to `CONTACT_TO` meanwhile and a ticket with Hostmar may be needed. Forms inside sideprojects are decorative practice; they don't need a backend.
 - Current site uses Hotjar + GA; decide with Joel before adding any analytics.
 
 ## Code layout
@@ -93,14 +93,13 @@ src/pages/      One file per route; page scripts bind on `astro:page-load` (clie
 src/scripts/    theme.ts, sound.ts
 ```
 
-Commands: `npm run dev`, `npm run build`, `npm run check` (must stay at 0 errors).
+Node 24 (`.nvmrc`, `engines`; Astro 7 needs >= 22.23.4). Commands: `npm run dev`, `npm run build`, `npm run check` (must stay at 0 errors).
 
 ## Open TODOs
 
 - Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), colour versions of the white-only logos, photos/videos with camera/lens/film/place/year, About experience and personal lines.
 - Download the CV PDF and all other Webflow assets.
 - Bluehue Netlify URL; confirm archived sideproject slugs.
-- Connect the repo to Netlify for deploy previews.
 
 ## Reference links
 

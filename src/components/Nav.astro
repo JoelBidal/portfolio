@@ -62,15 +62,16 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   .key {
     display: inline-grid;
     place-items: center;
-    min-width: 16px;
-    height: 16px;
-    margin-left: 8px;
-    padding: 0 4px;
+    min-width: 14px;
+    height: 14px;
+    margin-left: 7px;
+    padding: 0 3px;
     border-radius: calc(var(--radius-sm) - 2px);
     box-shadow:
       inset 0 0 0 1px var(--line),
       inset 0 -1px 0 var(--line);
-    font-size: 10px;
+    /* Same size as the filter counts (<sup>, 8px). */
+    font-size: 8px;
     line-height: 1;
     color: var(--muted);
     vertical-align: 1px;

@@ -222,7 +222,8 @@ const posters = new Map(
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
+    /* A step quieter than --line elsewhere. */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
   }
 
   /* ----- Design: slider of variants ----- */
@@ -342,6 +343,7 @@ const posters = new Map(
   .client {
     /* cqh units below are a share of the card height. */
     container-type: size;
+    background: var(--tile);
   }
   .client-face {
     position: absolute;
@@ -415,14 +417,17 @@ const posters = new Map(
       opacity 250ms ease,
       transform 550ms var(--ease-out);
   }
-  /* Service: plain mono uppercase, like the other labels. */
+  /* Service: mono uppercase on a faint accent wash, no border (Joel, Dec 1, 2026). */
   .tag {
+    padding: 4px 6px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
     font-family: var(--font-mono);
     font-size: 9px;
     line-height: 1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--muted);
   }
   .visit {
     position: absolute;
@@ -712,7 +717,11 @@ const posters = new Map(
     function apply(filter: Filter, animate: boolean) {
       const before = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
       cards.forEach((c) => (c.hidden = filter !== 'all' && c.dataset.kind !== filter));
+      // The pressed state snaps (see .segmented[data-switching] in global.css).
+      const group = buttons[0]?.parentElement;
+      group?.setAttribute('data-switching', '');
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      requestAnimationFrame(() => requestAnimationFrame(() => group?.removeAttribute('data-switching')));
       layout();
       if (!animate || reduced) return;
       cards.forEach((c, i) => {

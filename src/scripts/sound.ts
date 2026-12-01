@@ -1,6 +1,8 @@
 /**
  * Very subtle UI sounds, synthesized with Web Audio (no audio files).
- * Off by default; the choice is remembered per visitor.
+ * On by default (Joel, Dec 1, 2026), but browsers only allow audio after the
+ * visitor's first interaction, so nothing can play before that. Turning it off
+ * is remembered per visitor.
  */
 
 const STORAGE_KEY = 'sound';
@@ -8,9 +10,20 @@ let ctx: AudioContext | null = null;
 
 export function isSoundOn(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'on';
+    return localStorage.getItem(STORAGE_KEY) !== 'off';
   } catch {
-    return false;
+    return true;
+  }
+}
+
+/** Create and resume the audio context inside a user gesture, as browsers require. */
+function unlock(): AudioContext | null {
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === 'suspended') void ctx.resume();
+    return ctx;
+  } catch {
+    return null;
   }
 }
 
@@ -34,8 +47,9 @@ const presets: Record<Kind, { freq: number; to: number; ms: number; gain: number
 
 export function play(kind: Kind = 'tick'): void {
   if (!isSoundOn()) return;
+  const ctx = unlock();
+  if (!ctx) return;
   try {
-    ctx ??= new AudioContext();
     const p = presets[kind];
     const t = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -58,6 +72,12 @@ let bound = false;
 export function bindSoundClicks(): void {
   if (bound) return;
   bound = true;
+  // The first interaction unlocks audio, so the very first click can already sound.
+  const first = () => {
+    if (isSoundOn()) unlock();
+  };
+  document.addEventListener('pointerdown', first, { once: true, capture: true });
+  document.addEventListener('keydown', first, { once: true, capture: true });
   document.addEventListener('click', (e) => {
     const el = (e.target as Element | null)?.closest<HTMLElement>('[data-sound]');
     if (el) play((el.dataset.sound as Kind) || 'tick');

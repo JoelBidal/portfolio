@@ -1,6 +1,6 @@
 export const site = {
   name: 'Joel Bidal',
-  role: 'Designer & developer',
+  role: 'Web developer & designer',
   location: 'Rosario, Argentina',
   timeZone: 'America/Argentina/Cordoba',
   email: 'hello@joelbidal.com.ar',

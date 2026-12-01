@@ -89,7 +89,7 @@ const widths = [640, 960, 1440, 2160, 2880];
                 data-sound="soft"
               >
                 {item.logo ? (
-                  <span class="logo" style={`--logo: url('${item.logo}')`} aria-hidden="true" />
+                  <span class="logo" style={`--logo: url(${JSON.stringify(item.logo)})`} aria-hidden="true" />
                 ) : (
                   <span class="logo-ph" aria-hidden="true">
                     {item.name}
@@ -278,7 +278,7 @@ const widths = [640, 960, 1440, 2160, 2880];
   }
   .dots i.on {
     width: 12px;
-    background: var(--accent);
+    background: var(--ink);
     opacity: 1;
   }
   @media (hover: none) {
@@ -310,8 +310,8 @@ const widths = [640, 960, 1440, 2160, 2880];
       opacity 300ms ease;
   }
   .logo {
-    width: 40%;
-    height: 24%;
+    width: 46%;
+    height: 22%;
     background: var(--ink);
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
@@ -450,8 +450,18 @@ const widths = [640, 960, 1440, 2160, 2880];
     animation: zoom-in 450ms var(--ease-out) both;
   }
   .viewer-media .slide img {
+    position: absolute;
+    inset: 0;
     object-fit: contain;
     transform: none;
+  }
+  /* The sharp file fades in over the card-sized one once it is decoded: no flash, no pop. */
+  .viewer-media .slide img.hi {
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .viewer-media .slide img.hi.ready {
+    opacity: 1;
   }
   .viewer-media .slide[data-step-anim] {
     animation: slide-in 350ms var(--ease-out) both;
@@ -615,6 +625,24 @@ const widths = [640, 960, 1440, 2160, 2880];
     });
     let current = -1;
 
+    // ----- Sharp images for the viewer -----
+    const VIEWER_SIZES = '(max-width: 1800px) 100vw, 1800px';
+    const warmed = new WeakSet<HTMLElement>();
+    /** Start downloading the viewer-sized file early (hover, focus, neighbours). */
+    function warm(slide?: HTMLElement) {
+      const img = slide?.querySelector('img');
+      if (!slide || !img || warmed.has(slide)) return;
+      warmed.add(slide);
+      const pre = new Image();
+      pre.sizes = VIEWER_SIZES;
+      pre.srcset = img.srcset;
+      pre.src = img.src;
+    }
+    entries.forEach(({ slide }) => {
+      slide.addEventListener('pointerenter', () => warm(slide), { passive: true });
+      slide.addEventListener('focus', () => warm(slide));
+    });
+
     function show(k: number, dir = 0) {
       current = (k + entries.length) % entries.length;
       const { box, slide, e, v, count } = entries[current];
@@ -622,17 +650,29 @@ const widths = [640, 960, 1440, 2160, 2880];
       clone.removeAttribute('data-slide');
       clone.setAttribute('aria-label', 'Close');
       clone.onclick = () => viewer.close();
-      // Large in the viewer: let the browser pick a bigger file from the srcset.
-      const img = clone.querySelector('img');
-      if (img) {
-        img.loading = 'eager';
-        img.sizes = '(max-width: 1800px) 100vw, 1800px';
+      // The card-sized file (already loaded) shows at once; the sharp one fades in on top.
+      const low = clone.querySelector('img');
+      if (low) {
+        low.loading = 'eager';
+        const hi = low.cloneNode() as HTMLImageElement;
+        hi.classList.add('hi');
+        hi.alt = '';
+        hi.setAttribute('aria-hidden', 'true');
+        hi.sizes = VIEWER_SIZES;
+        hi.decode().then(
+          () => hi.classList.add('ready'),
+          () => {},
+        );
+        clone.append(hi);
       }
       if (dir) {
         clone.setAttribute('data-step-anim', '');
         clone.style.setProperty('--dir', String(dir));
       }
       media.replaceChildren(clone);
+      // Neighbours next, so ← / → land on sharp images too.
+      warm(entries[(current + 1) % entries.length].slide);
+      warm(entries[(current - 1 + entries.length) % entries.length].slide);
       viewer.querySelector('[data-viewer-title]')!.textContent = box.dataset.title ?? '';
       const label = slide.dataset.label;
       viewer.querySelector('[data-viewer-variant]')!.textContent =

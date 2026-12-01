@@ -5,7 +5,7 @@ import { site } from '../data/site';
 <header class="site-header">
   <a href="/" class="name" data-sound="tick">{site.name}</a>
   <div class="tools">
-    <!-- A sentence, not a widget. Hover swaps it for how far ahead or behind the visitor it is. -->
+    <!-- A sentence, not a widget. On hover it blurs out and the difference with the visitor's time types itself in. -->
     <span class="time" data-clock>
       <span class="line">
         It’s <span class="now" data-local-time data-tz={site.timeZone}>--:--</span> in {site.location}
@@ -68,24 +68,35 @@ import { site } from '../data/site';
   .line {
     grid-area: 1 / 1;
     white-space: nowrap;
-    transition:
-      transform 450ms var(--ease-out),
-      opacity 300ms ease;
   }
   .now {
     color: var(--ink);
   }
-  .diff {
-    transform: translateY(100%);
-    opacity: 0;
+  /* Main sentence: blurs out on hover, comes back a beat after the diff has gone. */
+  .line:not(.diff) {
+    transition:
+      opacity 350ms ease 120ms,
+      filter 350ms ease 120ms;
   }
   .time:hover .line:not(.diff) {
-    transform: translateY(-100%);
     opacity: 0;
+    filter: blur(4px);
+    transition-delay: 0ms;
   }
-  .time:hover .diff:not(:empty) {
-    transform: none;
+  /* Diff: one span per character, focusing in from left to right. */
+  .diff :global(span) {
+    display: inline-block;
+    white-space: pre;
+    opacity: 0;
+    filter: blur(4px);
+    transition:
+      opacity 260ms ease,
+      filter 260ms ease;
+  }
+  .time:hover .diff :global(span) {
     opacity: 1;
+    filter: none;
+    transition-delay: calc(60ms + var(--i) * 14ms);
   }
   [data-sound-toggle] .on {
     display: none;

@@ -96,8 +96,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             timeZone: el.dataset.tz,
           }).format(new Date());
         });
+        // One span per character so the hover can reveal them in sequence.
         document.querySelectorAll<HTMLElement>('[data-clock-diff]').forEach((el) => {
-          el.textContent = relativeToVisitor(el.dataset.tz);
+          const text = relativeToVisitor(el.dataset.tz);
+          if (el.dataset.text === text) return;
+          el.dataset.text = text;
+          el.replaceChildren(
+            ...[...text].map((char, i) => {
+              const span = document.createElement('span');
+              span.textContent = char;
+              span.style.setProperty('--i', String(i));
+              return span;
+            }),
+          );
         });
       };
       setInterval(tick, 15000);
@@ -122,10 +133,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       function visibleOptions() {
         return [...(palette()?.querySelectorAll<HTMLLIElement>('[role=option]') ?? [])].filter((li) => !li.hidden);
       }
-      function select(index: number) {
+      function select(index: number, scroll = true) {
         const opts = visibleOptions();
         opts.forEach((li, i) => li.setAttribute('aria-selected', String(i === index)));
-        opts[index]?.scrollIntoView({ block: 'nearest' });
+        if (scroll) opts[index]?.scrollIntoView({ block: 'nearest' });
       }
       function filterPalette(q: string) {
         const query = q.trim().toLowerCase();
@@ -198,6 +209,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         document.querySelectorAll<HTMLElement>('[data-open-palette]').forEach((b) => (b.onclick = openPalette));
         const input = palette()?.querySelector<HTMLInputElement>('[data-palette-input]');
         if (input) input.oninput = () => filterPalette(input.value);
+        // Hover selects, so mouse and arrow keys never show two highlights.
+        const list = palette()?.querySelector<HTMLElement>('[data-palette-list]');
+        if (list) {
+          list.onpointermove = (e) => {
+            const li = (e.target as HTMLElement).closest<HTMLLIElement>('[role=option]');
+            if (li && li.getAttribute('aria-selected') !== 'true') select(visibleOptions().indexOf(li), false);
+          };
+        }
         palette()
           ?.querySelectorAll('a')
           .forEach((a) => a.addEventListener('click', () => palette()?.close()));

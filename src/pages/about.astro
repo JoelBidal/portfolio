@@ -54,7 +54,7 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
                 // Hover preview: the logo and what the company does.
                 const preview = (
                   <span class="preview" aria-hidden="true">
-                    {c.logo ? <span class="logo" style={`--logo: url('${c.logo}')`} /> : <span class="logo-ph">{c.name}</span>}
+                    {c.logo ? <span class="logo" style={`--logo: url(${JSON.stringify(c.logo)})`} /> : <span class="logo-ph">{c.name}</span>}
                     <span class="industry mono">{c.industry}</span>
                   </span>
                 );

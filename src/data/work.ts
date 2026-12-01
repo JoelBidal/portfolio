@@ -2,7 +2,7 @@
  * Index content: explorations (own visual designs) and clients (what the
  * company does). Exploration images were copied from the Webflow site into
  * src/assets/explorations/<slug>/ and are optimized at build time.
- * Clients are still placeholders.
+ * Client logos live in src/assets/clients.
  */
 import type { ImageMetadata } from 'astro';
 
@@ -33,8 +33,8 @@ export interface Client {
   description: string;
   /** What Joel did for them. */
   services?: string[];
-  /** e.g. "2024" or "2021–2023". */
-  years: string;
+  /** e.g. "2024" or "2021–2023". Not shown on the card. */
+  years?: string;
   /** Live site. Optional: older clients may not have one anymore. */
   url?: string;
 }
@@ -75,8 +75,6 @@ const explorationMeta: Array<{ slug: string; title: string; year: number }> = [
   { slug: 'evenfall', title: 'Evenfall', year: 2025 },
   { slug: 'evenfall-app', title: 'Evenfall App', year: 2025 },
   { slug: 'eventrack-card', title: 'Eventrack Card', year: 2025 },
-  { slug: 'eventrack-table', title: 'Eventrack Table', year: 2025 },
-  { slug: 'eventrack-grid', title: 'Eventrack Grid', year: 2025 },
 ];
 
 const explorations: Exploration[] = explorationMeta.map((e) => ({
@@ -85,40 +83,51 @@ const explorations: Exploration[] = explorationMeta.map((e) => ({
   images: imagesOf(e.slug, e.title),
 }));
 
-const placeholderClients: Array<Pick<Client, 'industry' | 'years' | 'services'> & { url?: string }> = [
-  { industry: 'Fintech', years: '2025', services: ['Website', 'Design system'], url: 'https://example.com' },
-  { industry: 'Hospitality', years: '2024', services: ['Website'], url: 'https://example.com' },
-  { industry: 'E-commerce', years: '2023–2024', services: ['Product design'] },
-  { industry: 'Architecture', years: '2022', services: ['Website', 'Branding'], url: 'https://example.com' },
-  { industry: 'Healthcare', years: '2021', services: ['Web app'] },
-  { industry: 'Education', years: '2019–2020', services: ['Website'] },
-];
-
-const clients: Client[] = placeholderClients.map((c, i) => {
-  const letter = String.fromCharCode(65 + i);
-  return {
-    kind: 'client',
-    slug: `client-${letter.toLowerCase()}`,
-    name: `[Client ${letter}]`,
-    description: '[What the company does, in one or two lines.]',
-    ...c,
-  };
+// Logos in src/assets/clients, served as URLs for the CSS mask (tinted with --ink).
+const logos = import.meta.glob<string>('../assets/clients/*.{svg,png}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
 });
+const logo = (file: string) => {
+  const url = logos[`../assets/clients/${file}`];
+  if (!url) throw new Error(`Missing client logo "${file}"`);
+  return url;
+};
 
-/** Interleave so both kinds share the grid with the same weight. */
-export const work: WorkItem[] = (() => {
-  const out: WorkItem[] = [];
-  let e = 0;
-  let c = 0;
-  const pattern = ['e', 'c', 'e', 'e'];
-  while (e < explorations.length || c < clients.length) {
-    for (const p of pattern) {
-      if (p === 'e' && e < explorations.length) out.push(explorations[e++]);
-      if (p === 'c' && c < clients.length) out.push(clients[c++]);
-    }
-  }
-  return out;
-})();
+// Recent Webflow work first (links and services from the Webflow /works page), then older clients.
+// Text in [brackets] is a placeholder for Joel to fill in; descriptions of older clients are drafts to check.
+const TBD = '[What the company does, in one or two lines.]';
+const clients: Client[] = [
+  { slug: 'federato', name: 'Federato', logo: logo('federato.svg'), industry: 'Insurtech', description: 'AI-native underwriting platform for insurance carriers.', services: ['Webflow Development'], url: 'https://www.federato.ai/' },
+  { slug: 'ledgebrook', name: 'Ledgebrook', logo: logo('ledgebrook.svg'), industry: 'Insurance', description: TBD, services: ['Webflow Development'], url: 'https://www.ledgebrook.com/' },
+  { slug: 'patented', name: 'Patented.ai', logo: logo('patented.svg'), industry: '[Industry]', description: TBD, services: ['Webflow Development'], url: 'https://www.patented.ai/' },
+  { slug: 'goose', name: 'Goose', logo: logo('goose-pet.svg'), industry: '[Industry]', description: TBD, services: ['Webflow Development'], url: 'https://www.goose.pet/' },
+  { slug: 'work-bench', name: 'Work-Bench', logo: logo('work-bench.svg'), industry: 'Venture capital', description: 'Enterprise software venture fund based in New York.', services: ['Webflow Development'], url: 'https://www.work-bench.com/' },
+  { slug: 'de-ice', name: 'De-Ice', logo: logo('de-ice.svg'), industry: '[Industry]', description: TBD, services: ['Webflow Development'], url: 'https://www.deice.com/' },
+  { slug: 'onaroll', name: 'Onaroll', logo: logo('onaroll.svg'), industry: 'Hospitality', description: 'Rewards and engagement for hourly restaurant teams.', services: ['Webflow Development'], url: 'https://www.onaroll.co/' },
+  { slug: 'agentsync', name: 'AgentSync', logo: logo('agentsync.svg'), industry: 'Insurtech', description: 'Licensing and compliance infrastructure for insurance distribution.' },
+  { slug: 'arthur', name: 'Arthur', logo: logo('arthur.svg'), industry: 'AI', description: 'Monitoring and performance for machine learning models.' },
+  { slug: 'digits', name: 'Digits', logo: logo('digits.svg'), industry: 'Fintech', description: 'AI-powered accounting for startups and small businesses.' },
+  { slug: 'elation-health', name: 'Elation Health', logo: logo('elation-health.png'), industry: 'Healthtech', description: 'Clinical-first EHR and billing for primary care.' },
+  { slug: 'lucra', name: 'Lucra', logo: logo('lucrasports.svg'), industry: 'Sports & gaming', description: TBD },
+  { slug: 'openzeppelin', name: 'OpenZeppelin', logo: logo('openzeppelin.svg'), industry: 'Web3 security', description: 'Security audits and open-source tools for smart contracts.' },
+  { slug: 'spekit', name: 'Spekit', logo: logo('spekit.svg'), industry: 'Sales enablement', description: 'Just-in-time enablement for revenue teams.' },
+  { slug: 'momentum', name: 'Momentum', logo: logo('momentum.svg'), industry: '[Industry]', description: TBD },
+  { slug: 'nazca', name: 'Nazca', logo: logo('nazca.svg'), industry: '[Industry]', description: TBD },
+  { slug: '535-west', name: '535 West', logo: logo('535west.svg'), industry: '[Industry]', description: TBD },
+].map((c) => ({ kind: 'client' as const, ...c }));
+
+/**
+ * Spread both kinds evenly over the grid, whatever their counts:
+ * each item gets a position in [0, 1) and the two lists are merged by it.
+ */
+export const work: WorkItem[] = [
+  ...explorations.map((item, i) => ({ item, at: i / explorations.length })),
+  ...clients.map((item, i) => ({ item, at: (i + 0.5) / clients.length })),
+]
+  .sort((a, b) => a.at - b.at)
+  .map(({ item }) => item);
 
 export const explorationList = explorations;
 export const clientList = clients;

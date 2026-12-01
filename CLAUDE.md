@@ -29,7 +29,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 
 Redirects (in `astro.config.mjs`, recreate on the host too): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=explorations`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
 
-Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, a clock sentence in the header (`It’s 1:12 PM in Rosario, Argentina`, sans 12px; on hover it slides to the difference with the visitor's time, e.g. `4 hours behind you`), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
+Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, a clock sentence in the header (`It’s 1:12 PM in Rosario, Argentina`, sans 12px; on hover the sentence blurs out and the difference with the visitor's time focuses in letter by letter, e.g. `4 hours behind you`; no movement), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
 
 ## Design system: "Terminal calm"
 
@@ -42,13 +42,14 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 | `--ink`     | `#111111` | `#EDEDEA` |
 | `--muted`   | `#6B6B6B` | `#9A9A96` |
 | `--line`    | `#EBEBE7` | `#222222` |
-| `--accent`  | `#2B50E8` | `#7C95FF` |
+| `--accent`  | `#2B50E8` | `#FF6B3D` (warm orange-red) |
 
 - Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; gutter 32px (16px ≤720px).
 - **Radii**: `--radius` 9px (cards, panels, inputs), `--radius-sm` 6px (buttons, chips). Only dots/pills use 999px. Never hardcode radii. Borders are 1px `--line` (kept light).
 - **Mono uppercase is always ~9px** (`.label`, header time, facts), letter-spacing 0.08em, muted.
 - Segmented controls for filters (`.segmented`, `aria-pressed`) use **sans 13px**, like the nav. **No counts** in any filter.
-- **Every active state and every button uses `--accent`** (bg) with `--on-accent` (text): filters, nav current page, chips, Esc, Visit site, Send.
+- **Every active state and every button uses `--accent`** (bg) with `--on-accent` (text): filters, nav current page, chips, Esc, Visit site, Send. Exception: the exploration slider (arrows, dots) stays neutral/dark.
+- Command palette: category hints are 9px mono uppercase pills (`Page`, no shortcut number); hover moves the selection.
 - **No arrows (↗ →) on links or buttons.** Arrow icons only where they are the control itself (slider/viewer prev-next).
 - Nav shortcuts are drawn as small keycaps (`.key`), separated from the label.
 - **No text under cards** (no title/year captions). Names live in the viewer, in aria-labels and in the command palette.
@@ -59,8 +60,8 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 ## Key interactions
 
-- **Explorations**: 39 images in 12 groups, copied from the Webflow `/explorations` page (the caption named the group) into `src/assets/explorations/<slug>/<slug>-NN.ext`, optimized with `astro:assets`. Cards are **16:10**; the viewer shows each image whole at its own ratio. **No detail pages**. A design can have **several variants in one card** (`images[]`), with an inner scroll-snap slider (arrows on hover, dots, swipe on touch). Clicking opens a large viewer (dialog); ←/→ walks every image, variants included, then the next design. Esc closes. Deep link `/?filter=explorations#slug`.
-- **Clients**: old and current, **logo + info, no screenshots**. White tile (`--surface`) with the logo (SVG, tinted with `--ink` via CSS mask; **no logos yet**, the name is shown as text); hover/focus/tap reveals what the company does, industry · services · years (mono 9px) and an optional "Visit site" **button** (sans, ink background; older clients may have no live site). Deep link `/?filter=clients#slug` opens the info.
+- **Explorations**: 15 cards (Joel regrouped and pruned them on Dec 1, 2026), images copied from the Webflow `/explorations` page (the caption named the group) into `src/assets/explorations/<slug>/<slug>-NN.ext`, optimized with `astro:assets`. Cards are **16:10**; the viewer shows each image whole at its own ratio: the card-sized file shows at once and the sharp one fades in on top once decoded (prefetched on hover and for neighbours). **No detail pages**. A design can have **several variants in one card** (`images[]`), with an inner scroll-snap slider (arrows on hover, dots, swipe on touch). Clicking opens a large viewer (dialog); ←/→ walks every image, variants included, then the next design. Esc closes. Deep link `/?filter=explorations#slug`.
+- **Clients**: old and current, **logo + info, no screenshots**. White tile (`--surface`) with the logo (SVG, tinted with `--ink` via CSS mask; logos in `src/assets/clients`, imported with `?url` and quoted with `JSON.stringify` inside `url()` because small SVGs are inlined as data URIs with single quotes); hover/focus/tap reveals what the company does, industry · services · years (mono 9px) and an optional "Visit site" **button** (sans, ink background; older clients may have no live site). Deep link `/?filter=clients#slug` opens the info.
 - **Photography**: ~100 photos + short videos (<30 s), no categories, only a **Digital / Analog** filter. Frames are scattered on a 12×6 grid (deterministic seed, sideways 6-col on phones). Click = camera zoom onto the frame (transform on the stage); **Prev/Next pans to the neighbour while staying zoomed**; Esc / 0 / click outside exits; swipe on touch. Filter keeps zoom if the current frame still matches. Joel approved this pattern.
 
 ## Playground list (final, confirmed Nov 30, 2026)
@@ -92,7 +93,7 @@ Commands: `npm run dev`, `npm run build`, `npm run check` (must stay at 0 errors
 
 ## Open TODOs
 
-- Real content: explorations, client list + screenshots, photos/videos with camera/lens/film/place/year, About experience and personal lines.
+- Real content: client descriptions/industries marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), brand-colour logos, photos/videos with camera/lens/film/place/year, About experience and personal lines.
 - Download the CV PDF and all other Webflow assets.
 - Bluehue Netlify URL; confirm archived sideproject slugs.
 - Connect the repo to Netlify for deploy previews.

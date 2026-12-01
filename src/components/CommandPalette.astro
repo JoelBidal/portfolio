@@ -4,7 +4,7 @@ import { explorationList, clientList } from '../data/work';
 import { experiments } from '../data/playground';
 
 const entries = [
-  ...nav.map((n) => ({ label: n.label, hint: `Page · ${n.key}`, href: n.href })),
+  ...nav.map((n) => ({ label: n.label, hint: 'Page', href: n.href })),
   ...explorationList.map((e) => ({ label: e.title, hint: 'Exploration', href: `/?filter=explorations#${e.slug}` })),
   // Clients with a live site open it; the rest open their info card on the index.
   ...clientList.map((c) => ({
@@ -21,7 +21,7 @@ const entries = [
     <input
       type="text"
       data-palette-input
-      placeholder="Jump to a page, exploration or experiment…"
+      placeholder="Jump to a page, exploration or experiment"
       aria-label="Search"
       autocomplete="off"
       spellcheck="false"
@@ -74,8 +74,11 @@ const entries = [
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 15px;
+    font-size: 14px;
     outline: none;
+  }
+  input::placeholder {
+    color: var(--muted);
   }
   ul {
     list-style: none;
@@ -87,17 +90,31 @@ const entries = [
   li a {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border-radius: var(--radius-sm);
     font-size: 14px;
+    transition: background-color 120ms ease;
   }
+  /* Mouse and keyboard share one highlight (hover moves the selection). */
   li[aria-selected='true'] a {
     background: var(--ph);
   }
+  /* Category pill. */
   .hint {
-    font-size: 11px;
+    flex-shrink: 0;
+    padding: 3px 7px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.2;
     color: var(--muted);
+  }
+  li[aria-selected='true'] .hint {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, transparent);
   }
   .empty {
     margin: 0;

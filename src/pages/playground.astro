@@ -16,7 +16,14 @@ const layout = ['wide', 'wide', 'tall', 'tall', 'tall'];
   <section class="featured" aria-label="Featured experiments">
     {
       featured.map((x, i) => (
-        <a class:list={['feat', layout[i] ?? 'tall']} href={x.href} data-feat data-sound="tick" style={`animation-delay: ${i * 60}ms`}>
+        <a
+          class:list={['feat', layout[i] ?? 'tall']}
+          href={x.href}
+          aria-label={`${x.title}, open the demo`}
+          data-feat
+          data-sound="tick"
+          style={`animation-delay: ${i * 60}ms`}
+        >
           <span class="frame" style={`--tone: var(--tone-${(i % 3) + 1})`}>
             {x.video ? (
               <video src={x.video} muted loop playsinline preload="none" />
@@ -27,10 +34,6 @@ const layout = ['wide', 'wide', 'tall', 'tall', 'tall'];
               <span />
             </span>
             <span class="open">Open demo</span>
-          </span>
-          <span class="caption">
-            <span class="title">{x.title}</span>
-            <span class="meta mono">Interaction · Astro</span>
           </span>
         </a>
       ))
@@ -159,21 +162,6 @@ const layout = ['wide', 'wide', 'tall', 'tall', 'tall'];
   .feat:focus-visible .open {
     opacity: 1;
     transform: none;
-  }
-  .caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding: 0 2px;
-  }
-  .title {
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .meta {
-    font-size: 11px;
-    color: var(--muted);
   }
   @keyframes sweep {
     to {

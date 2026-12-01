@@ -1,0 +1,154 @@
+/**
+ * Frames Archive: film stills and lines, in the order of the Webflow page.
+ * Images live in src/assets/playground/frames-archive/ (copied from the Webflow CDN).
+ */
+
+export type Cell =
+  | { kind: 'frame'; file: string; title: string; year: number; director: string; cinematography: string }
+  | { kind: 'quote'; title: string; year: number; quote: string };
+
+export const cells: Cell[] = [
+  { kind: 'frame', file: "the-iron-claw.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'frame', file: "the-zone-of-interest.webp", title: "The Zone of Interest", year: 2023, director: "Jonathan Glazer", cinematography: "Łukasz Żal" },
+  { kind: 'frame', file: "the-iron-claw-2.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'quote', title: "Her", year: 2013, quote: "— Dear Catherine. I’ve been sitting here thinking about all the things I wanted to apologize to you for." },
+  { kind: 'frame', file: "saltburn.webp", title: "Saltburn", year: 2023, director: "Emerald Fennell", cinematography: "Linus Sandgren" },
+  { kind: 'frame', file: "nitram-1.webp", title: "Nitram", year: 2023, director: "Justin Kurzel", cinematography: "Germain McMicking" },
+  { kind: 'frame', file: "the-iron-claw-8.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'frame', file: "waves-3.webp", title: "Waves", year: 2019, director: "Trey Edward Shults", cinematography: "Drew Daniels" },
+  { kind: 'frame', file: "the-zone-of-interest-3.webp", title: "The Zone of Interest", year: 2023, director: "Jonathan Glazer", cinematography: "Łukasz Żal" },
+  { kind: 'frame', file: "the-iron-claw-5.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'frame', file: "the-zone-of-interest-2.webp", title: "The Zone of Interest", year: 2023, director: "Jonathan Glazer", cinematography: "Łukasz Żal" },
+  { kind: 'quote', title: "The Iron Claw", year: 2023, quote: "— Oh. Well, we’ll be your brothers, Dad." },
+  { kind: 'frame', file: "the-zone-of-interest-4.webp", title: "The Zone of Interest", year: 2023, director: "Jonathan Glazer", cinematography: "Łukasz Żal" },
+  { kind: 'frame', file: "saltburn-2.webp", title: "Saltburn", year: 2023, director: "Emerald Fennell", cinematography: "Linus Sandgren" },
+  { kind: 'frame', file: "nitram-3.webp", title: "Nitram", year: 2023, director: "Justin Kurzel", cinematography: "Germain McMicking" },
+  { kind: 'frame', file: "saltburn-4.webp", title: "Saltburn", year: 2023, director: "Emerald Fennell", cinematography: "Linus Sandgren" },
+  { kind: 'frame', file: "the-iron-claw-3.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'frame', file: "the-zone-of-interest-5.webp", title: "The Zone of Interest", year: 2023, director: "Jonathan Glazer", cinematography: "Łukasz Żal" },
+  { kind: 'frame', file: "saltburn-5.webp", title: "Saltburn", year: 2023, director: "Emerald Fennell", cinematography: "Linus Sandgren" },
+  { kind: 'frame', file: "nitram.webp", title: "Nitram", year: 2023, director: "Justin Kurzel", cinematography: "Germain McMicking" },
+  { kind: 'frame', file: "past-lives-2.webp", title: "Past Lives", year: 2023, director: "Celine Song", cinematography: "Shabier Kirchner" },
+  { kind: 'frame', file: "saltburn-3.webp", title: "Saltburn", year: 2023, director: "Emerald Fennell", cinematography: "Linus Sandgren" },
+  { kind: 'frame', file: "past-lives-5.webp", title: "Past Lives", year: 2023, director: "Celine Song", cinematography: "Shabier Kirchner" },
+  { kind: 'frame', file: "the-zone-of-interest-6.webp", title: "The Zone of Interest", year: 2023, director: "Jonathan Glazer", cinematography: "Łukasz Żal" },
+  { kind: 'frame', file: "syk-pike.webp", title: "Syk Pike", year: 2022, director: "Kristoffer Borgli", cinematography: "Benjamin Loeb" },
+  { kind: 'frame', file: "past-lives-6.webp", title: "Past Lives", year: 2023, director: "Celine Song", cinematography: "Shabier Kirchner" },
+  { kind: 'frame', file: "nitram-2.webp", title: "Nitram", year: 2023, director: "Justin Kurzel", cinematography: "Germain McMicking" },
+  { kind: 'frame', file: "the-iron-claw-6.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'quote', title: "Past Lives", year: 2023, quote: "— You dream in a language that I can't understand. There's this whole place inside of you where I can't go." },
+  { kind: 'frame', file: "syk-pike-2.webp", title: "Syk Pike", year: 2022, director: "Kristoffer Borgli", cinematography: "Benjamin Loeb" },
+  { kind: 'frame', file: "past-lives.webp", title: "Past Lives", year: 2023, director: "Celine Song", cinematography: "Shabier Kirchner" },
+  { kind: 'frame', file: "the-iron-claw-4.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'frame', file: "causeway-3.webp", title: "Causeway", year: 2022, director: "Lila Neugebauer", cinematography: "Diego García" },
+  { kind: 'frame', file: "past-lives-3.webp", title: "Past Lives", year: 2023, director: "Celine Song", cinematography: "Shabier Kirchner" },
+  { kind: 'frame', file: "causeway-2.webp", title: "Causeway", year: 2022, director: "Lila Neugebauer", cinematography: "Diego García" },
+  { kind: 'frame', file: "the-iron-claw-7.webp", title: "The Iron Claw", year: 2023, director: "Sean Durkin", cinematography: "Mátyás Erdély" },
+  { kind: 'frame', file: "whiplash.webp", title: "Whiplash", year: 2014, director: "Damien Chazelle", cinematography: "Sharone Meir" },
+  { kind: 'frame', file: "whiplash-3.webp", title: "Whiplash", year: 2014, director: "Damien Chazelle", cinematography: "Sharone Meir" },
+  { kind: 'frame', file: "past-lives-4.webp", title: "Past Lives", year: 2023, director: "Celine Song", cinematography: "Shabier Kirchner" },
+  { kind: 'frame', file: "air.webp", title: "Air", year: 2023, director: "Ben Affleck", cinematography: "Robert Richardson" },
+  { kind: 'frame', file: "whiplash-2.webp", title: "Whiplash", year: 2014, director: "Damien Chazelle", cinematography: "Sharone Meir" },
+  { kind: 'frame', file: "after-yang.webp", title: "After Yang", year: 2021, director: "Kogonada", cinematography: "Benjamin Loeb" },
+  { kind: 'frame', file: "stutz-2.webp", title: "Stutz", year: 2022, director: "Jonah Hill", cinematography: "Christopher Blauvelt" },
+  { kind: 'frame', file: "after-yang-2.webp", title: "After Yang", year: 2021, director: "Kogonada", cinematography: "Benjamin Loeb" },
+  { kind: 'frame', file: "aftersun.webp", title: "Aftersun", year: 2022, director: "Charlotte Wells", cinematography: "Gregory Oke" },
+  { kind: 'frame', file: "moonlight-4.webp", title: "Moonlight", year: 2016, director: "Barry Jenkins", cinematography: "James Laxton" },
+  { kind: 'quote', title: "Joker", year: 2019, quote: "— For my whole life, I didn't know if I even really existed. But I do, and people are starting to notice." },
+  { kind: 'frame', file: "aftersun-2.webp", title: "Aftersun", year: 2022, director: "Charlotte Wells", cinematography: "Gregory Oke" },
+  { kind: 'frame', file: "close.webp", title: "Close", year: 2022, director: "Lukas Dhont", cinematography: "Frank van den Eeden" },
+  { kind: 'frame', file: "causeway.webp", title: "Causeway", year: 2022, director: "Lila Neugebauer", cinematography: "Diego García" },
+  { kind: 'frame', file: "stutz-3.webp", title: "Stutz", year: 2022, director: "Jonah Hill", cinematography: "Christopher Blauvelt" },
+  { kind: 'frame', file: "stutz.webp", title: "Stutz", year: 2022, director: "Jonah Hill", cinematography: "Christopher Blauvelt" },
+  { kind: 'frame', file: "the-lost-daughter-2.webp", title: "The Lost Daughter", year: 2021, director: "Maggie Gyllenhaal", cinematography: "Hélène Louvart" },
+  { kind: 'frame', file: "after-yang-3.webp", title: "After Yang", year: 2021, director: "Kogonada", cinematography: "Benjamin Loeb" },
+  { kind: 'frame', file: "the-lost-daughter.webp", title: "The Lost Daughter", year: 2021, director: "Maggie Gyllenhaal", cinematography: "Hélène Louvart" },
+  { kind: 'frame', file: "close-2.webp", title: "Close", year: 2022, director: "Lukas Dhont", cinematography: "Frank van den Eeden" },
+  { kind: 'frame', file: "aftersun-3.webp", title: "Aftersun", year: 2022, director: "Charlotte Wells", cinematography: "Gregory Oke" },
+  { kind: 'frame', file: "waves-4.webp", title: "Waves", year: 2019, director: "Trey Edward Shults", cinematography: "Drew Daniels" },
+  { kind: 'frame', file: "a-ghost-story-3.webp", title: "A Ghost Story", year: 2017, director: "David Lowery", cinematography: "Andrew Droz Palermo" },
+  { kind: 'frame', file: "mommy-2.webp", title: "Mommy", year: 2014, director: "Xavier Dolan", cinematography: "André Turpin" },
+  { kind: 'frame', file: "waves.webp", title: "Waves", year: 2019, director: "Trey Edward Shults", cinematography: "Drew Daniels" },
+  { kind: 'frame', file: "waves-2.webp", title: "Waves", year: 2019, director: "Trey Edward Shults", cinematography: "Drew Daniels" },
+  { kind: 'quote', title: "J'ai tué ma mère", year: 2011, quote: "— What would you do if I died today?" },
+  { kind: 'frame', file: "moonlight-3.webp", title: "Moonlight", year: 2016, director: "Barry Jenkins", cinematography: "James Laxton" },
+  { kind: 'frame', file: "her-2.webp", title: "Her", year: 2013, director: "Spike Jonze", cinematography: "Hoyte van Hoytema" },
+  { kind: 'frame', file: "her-4.webp", title: "Her", year: 2013, director: "Spike Jonze", cinematography: "Hoyte van Hoytema" },
+  { kind: 'frame', file: "her-3.webp", title: "Her", year: 2013, director: "Spike Jonze", cinematography: "Hoyte van Hoytema" },
+  { kind: 'frame', file: "her.webp", title: "Her", year: 2013, director: "Spike Jonze", cinematography: "Hoyte van Hoytema" },
+  { kind: 'frame', file: "mommy-3.webp", title: "Mommy", year: 2014, director: "Xavier Dolan", cinematography: "André Turpin" },
+  { kind: 'frame', file: "moonlight-2.webp", title: "Moonlight", year: 2016, director: "Barry Jenkins", cinematography: "James Laxton" },
+  { kind: 'frame', file: "mommy.webp", title: "Mommy", year: 2014, director: "Xavier Dolan", cinematography: "André Turpin" },
+  { kind: 'frame', file: "a-ghost-story-4.webp", title: "A Ghost Story", year: 2017, director: "David Lowery", cinematography: "Andrew Droz Palermo" },
+  { kind: 'frame', file: "moonlight.webp", title: "Moonlight", year: 2016, director: "Barry Jenkins", cinematography: "James Laxton" },
+  { kind: 'frame', file: "a-ghost-story.webp", title: "A Ghost Story", year: 2017, director: "David Lowery", cinematography: "Andrew Droz Palermo" },
+  { kind: 'frame', file: "a-ghost-story-2.webp", title: "A Ghost Story", year: 2017, director: "David Lowery", cinematography: "Andrew Droz Palermo" },
+  { kind: 'frame', file: "i-killed-my-mother.webp", title: "J'ai tué ma mère", year: 2011, director: "Xavier Dolan", cinematography: "Stéphanie Weber Biron and Nicolas Canniccioni" },
+  { kind: 'frame', file: "i-killed-my-mother-3.webp", title: "J'ai tué ma mère", year: 2011, director: "Xavier Dolan", cinematography: "Stéphanie Weber Biron and Nicolas Canniccioni" },
+  { kind: 'frame', file: "i-killed-my-mother-2.webp", title: "J'ai tué ma mère", year: 2011, director: "Xavier Dolan", cinematography: "Stéphanie Weber Biron and Nicolas Canniccioni" },
+  { kind: 'quote', title: "Moonlight", year: 2016, quote: "— At some point, you gotta decide for yourself who you gonna be. Can't let nobody make that decision for you." },
+  { kind: 'frame', file: "the-florida-project.webp", title: "The Florida Project", year: 2017, director: "Sean Baker", cinematography: "Alexis Zabé" },
+  { kind: 'frame', file: "midsommar-3.webp", title: "Midsommar", year: 2019, director: "Ari Aster", cinematography: "Pawel Pogorzelski" },
+  { kind: 'frame', file: "a-ghost-story-5.webp", title: "A Ghost Story", year: 2017, director: "David Lowery", cinematography: "Andrew Droz Palermo" },
+  { kind: 'frame', file: "the-florida-project-3.webp", title: "The Florida Project", year: 2017, director: "Sean Baker", cinematography: "Alexis Zabé" },
+  { kind: 'frame', file: "kynodontas-3.webp", title: "Kynódontas", year: 2009, director: "Yorgos Lanthimos", cinematography: "Thimios Bakatakis" },
+  { kind: 'frame', file: "fences.webp", title: "Fences", year: 2016, director: "Denzel Washington", cinematography: "Charlotte Bruus Christensen" },
+  { kind: 'frame', file: "a-hidden-life-2.webp", title: "A Hidden Life", year: 2019, director: "Terrence Malick", cinematography: "Jörg Widmer" },
+  { kind: 'quote', title: "Saltburn", year: 2023, quote: "— I don't know what you are but I do know you. You make my fucking blood run cold." },
+  { kind: 'frame', file: "fences-2.webp", title: "Fences", year: 2016, director: "Denzel Washington", cinematography: "Charlotte Bruus Christensen" },
+  { kind: 'frame', file: "native-son.webp", title: "Native Son", year: 2019, director: "Rashid Johnson", cinematography: "Matthew Libatique" },
+  { kind: 'frame', file: "midsommar-4.webp", title: "Midsommar", year: 2019, director: "Ari Aster", cinematography: "Pawel Pogorzelski" },
+  { kind: 'frame', file: "midsommar-2.webp", title: "Midsommar", year: 2019, director: "Ari Aster", cinematography: "Pawel Pogorzelski" },
+  { kind: 'frame', file: "midsommar.webp", title: "Midsommar", year: 2019, director: "Ari Aster", cinematography: "Pawel Pogorzelski" },
+  { kind: 'frame', file: "the-florida-project-2.webp", title: "The Florida Project", year: 2017, director: "Sean Baker", cinematography: "Alexis Zabé" },
+  { kind: 'frame', file: "native-son-2.webp", title: "Native Son", year: 2019, director: "Rashid Johnson", cinematography: "Matthew Libatique" },
+  { kind: 'frame', file: "kynodontas.webp", title: "Kynódontas", year: 2009, director: "Yorgos Lanthimos", cinematography: "Thimios Bakatakis" },
+  { kind: 'frame', file: "kynodontas-2.webp", title: "Kynódontas", year: 2009, director: "Yorgos Lanthimos", cinematography: "Thimios Bakatakis" },
+  { kind: 'frame', file: "mid90s.webp", title: "Mid90s", year: 2018, director: "Jonah Hill", cinematography: "Christopher Blauvelt" },
+  { kind: 'frame', file: "mid90s-2.webp", title: "Mid90s", year: 2018, director: "Jonah Hill", cinematography: "Christopher Blauvelt" },
+  { kind: 'frame', file: "joker.webp", title: "Joker", year: 2019, director: "Todd Phillips", cinematography: "Lawrence Sher" },
+  { kind: 'quote', title: "Fences", year: 2016, quote: "— Some people build fences to keep people out, and other people build fences to keep people in." },
+  { kind: 'frame', file: "mid90s-3.webp", title: "Mid90s", year: 2018, director: "Jonah Hill", cinematography: "Christopher Blauvelt" },
+  { kind: 'frame', file: "a-hidden-life.webp", title: "A Hidden Life", year: 2019, director: "Terrence Malick", cinematography: "Jörg Widmer" },
+  { kind: 'frame', file: "gummo.webp", title: "Gummo", year: 1997, director: "Harmony Korine", cinematography: "Jean-Yves Escoffier" },
+  { kind: 'frame', file: "gummo-4.webp", title: "Gummo", year: 1997, director: "Harmony Korine", cinematography: "Jean-Yves Escoffier" },
+  { kind: 'frame', file: "the-killing-of-a-sacred-deer-4.webp", title: "The Killing of a Sacred Deer", year: 2017, director: "Yorgos Lanthimos", cinematography: "Thimios Bakatakis" },
+  { kind: 'frame', file: "gummo-3.webp", title: "Gummo", year: 1997, director: "Harmony Korine", cinematography: "Jean-Yves Escoffier" },
+  { kind: 'frame', file: "the-killing-of-a-sacred-deer-2.webp", title: "The Killing of a Sacred Deer", year: 2017, director: "Yorgos Lanthimos", cinematography: "Thimios Bakatakis" },
+  { kind: 'frame', file: "joker-3.webp", title: "Joker", year: 2019, director: "Todd Phillips", cinematography: "Lawrence Sher" },
+  { kind: 'quote', title: "A Hidden Life", year: 2019, quote: "— There's a difference between the kind of suffering we can't avoid and a suffering we choose." },
+  { kind: 'frame', file: "joker-2.webp", title: "Joker", year: 2019, director: "Todd Phillips", cinematography: "Lawrence Sher" },
+  { kind: 'frame', file: "the-place-2.webp", title: "The Place Beyond the Pines", year: 2012, director: "Derek Cianfrance", cinematography: "Sean Bobbitt" },
+  { kind: 'quote', title: "Aftersun", year: 2022, quote: "— And there's this feeling, once you leave where you're from, like, where you grew up, that, um, you don't totally belong there again." },
+  { kind: 'frame', file: "the-place.webp", title: "The Place Beyond the Pines", year: 2012, director: "Derek Cianfrance", cinematography: "Sean Bobbitt" },
+  { kind: 'frame', file: "wij.webp", title: "WIJ", year: 2018, director: "Rene Eller", cinematography: "Maxime Desmet" },
+  { kind: 'frame', file: "the-place-3.webp", title: "The Place Beyond the Pines", year: 2012, director: "Derek Cianfrance", cinematography: "Sean Bobbitt" },
+  { kind: 'frame', file: "the-killing-of-a-sacred-deer.webp", title: "The Killing of a Sacred Deer", year: 2017, director: "Yorgos Lanthimos", cinematography: "Thimios Bakatakis" },
+  { kind: 'frame', file: "gummo-2.webp", title: "Gummo", year: 1997, director: "Harmony Korine", cinematography: "Jean-Yves Escoffier" },
+  { kind: 'frame', file: "the-killing-of-a-sacred-deer-3.webp", title: "The Killing of a Sacred Deer", year: 2017, director: "Yorgos Lanthimos", cinematography: "Thimios Bakatakis" },
+  { kind: 'frame', file: "a-hidden-life-3.webp", title: "A Hidden Life", year: 2019, director: "Terrence Malick", cinematography: "Jörg Widmer" },
+  { kind: 'frame', file: "the-killing-of-a-sacred-deer-5.webp", title: "WIJ", year: 2018, director: "Rene Eller", cinematography: "Maxime Desmet" },
+];
+
+/** Stills that flash between "Frames" and "Archive" while the page loads. */
+export const loaderFiles = ["a-hidden-life-2.webp", "the-florida-project.webp", "waves-4.webp", "joker-2.webp", "a-ghost-story.webp", "the-killing-of-a-sacred-deer-4.webp", "kynodontas-2.webp", "syk-pike-2.webp", "the-iron-claw.webp"];
+
+/** One is picked at random for the bottom bar. */
+export const recommendations: Array<{ title: string; synopsis: string }> = [
+  { title: "Fences", synopsis: "A man struggles with family, responsibility, and unrealised dreams in 1950s America." },
+  { title: "Parasite", synopsis: "A poor family slowly infiltrates a wealthy household, leading to unexpected and dark consequences." },
+  { title: "Her", synopsis: "A lonely writer forms an unexpected emotional bond with an AI operating system." },
+  { title: "Moonlight", synopsis: "A young man grows up searching for identity, love, and belonging." },
+  { title: "Saltburn", synopsis: "An obsession with wealth and privilege leads to dark and unexpected consequences." },
+  { title: "The Iron Claw", synopsis: "The tragic rise of a wrestling family bound by ambition and pressure." },
+  { title: "Past Lives", synopsis: "Two childhood friends reconnect years later, questioning fate and love." },
+  { title: "The Zone of Interest", synopsis: "A family lives an ordinary life next to the horrors of Auschwitz." },
+  { title: "Gummo", synopsis: "Fragments of life in a bleak, chaotic small American town." },
+  { title: "Close", synopsis: "A deep childhood friendship is shaken by social pressure and distance." },
+  { title: "Aftersun", synopsis: "A daughter reflects on a bittersweet holiday with her father." },
+  { title: "Mommy", synopsis: "A turbulent relationship between a widowed mother and her troubled son." },
+  { title: "Mid90s", synopsis: "A teenager finds belonging in a group of skaters in 1990s Los Angeles." },
+  { title: "Joker", synopsis: "A failed comedian slowly descends into madness and violence." },
+  { title: "Midsommar", synopsis: "A couple visits a remote festival that hides disturbing rituals." },
+  { title: "Native Son", synopsis: "A young Black man faces systemic injustice in 1930s Chicago." },
+];

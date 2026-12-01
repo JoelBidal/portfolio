@@ -16,11 +16,14 @@ interface Props {
   description?: string;
   /** Full-screen pages (playground projects): no header, no room kept for the nav. */
   bare?: boolean;
+  /** Hide the floating nav (a demo with its own bottom bar). Keys 1–5 still work. */
+  nav?: boolean;
 }
 
 const {
   title,
   bare = false,
+  nav: showNav = true,
   description = 'Joel Bidal builds websites, and lately designs them too. Client sites, his own designs, experiments and photography, from Rosario, Argentina.',
 } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
@@ -64,7 +67,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
-    <Nav />
+    {showNav && <Nav />}
     <CommandPalette />
 
     <script>

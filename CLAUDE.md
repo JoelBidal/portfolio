@@ -98,6 +98,8 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 All of them also carry Webflow boilerplate to drop: jQuery, WebFont (Google Fonts), GA, the clock and copy-sound scripts, `copyclip.js.txt`.
 
+- Archive project done: Text Reveal (Dec 1, 2026). SplitType → GSAP SplitText; Migra Extralight → Fraunces 300; touch added. (The archive inventory lands with the Scanner Text PR.)
+
 ## Open TODOs
 
 - Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), colour versions of the white-only logos, photos/videos with camera/lens/film/place/year, About experience and personal lines.

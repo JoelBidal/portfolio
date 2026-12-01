@@ -200,6 +200,12 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
   .chip span:active {
     transform: scale(0.95);
   }
+  .chip:hover span {
+    background: var(--ph);
+  }
+  .chip:hover input:checked + span {
+    background: var(--accent-hover);
+  }
   .chip input:checked + span {
     background: var(--accent);
     color: var(--on-accent);
@@ -231,8 +237,12 @@ const types = ['Website', 'Design', 'Development', 'Photography', 'Other'];
     font-size: 14px;
     white-space: nowrap;
     transition:
+      background-color 150ms ease,
       transform 150ms var(--ease-out),
       opacity 150ms ease;
+  }
+  .send:hover:not([disabled]) {
+    background: var(--accent-hover);
   }
   .send:active {
     transform: scale(0.97);

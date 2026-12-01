@@ -246,6 +246,9 @@ const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
     background: var(--accent);
     color: var(--on-accent);
   }
+  .controls .esc:hover {
+    background: var(--accent-hover);
+  }
 
   @media (max-width: 720px) {
     .toolbar {

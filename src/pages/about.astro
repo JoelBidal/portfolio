@@ -250,7 +250,12 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     background: var(--accent);
     color: var(--on-accent);
     font-size: 14px;
-    transition: transform 150ms var(--ease-out);
+    transition:
+      background-color 150ms ease,
+      transform 150ms var(--ease-out);
+  }
+  .cta:hover {
+    background: var(--accent-hover);
   }
   .cta:active {
     transform: scale(0.97);

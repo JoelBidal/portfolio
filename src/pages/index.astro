@@ -2,7 +2,10 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ClientLogo from '../components/ClientLogo.astro';
-import { work } from '../data/work';
+import { work, clientList, explorationList } from '../data/work';
+
+const clientCount = clientList.length;
+const explorationCount = explorationList.length;
 
 // Card sizes in the grid: 3 columns, 2 under 960px, 1 under 600px.
 const cardSizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 33vw';
@@ -14,8 +17,12 @@ const widths = [640, 960, 1440, 2160, 2880];
     <h1>I design interfaces and build them. Explorations and client work, side by side.</h1>
     <div class="segmented" role="group" aria-label="Filter work" data-filters>
       <button type="button" data-filter="all" aria-pressed="true" data-sound="tick">All</button>
-      <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick">Clients</button>
-      <button type="button" data-filter="explorations" aria-pressed="false" data-sound="tick">Explorations</button>
+      <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick">
+        Clients<sup aria-hidden="true">{clientCount}</sup>
+      </button>
+      <button type="button" data-filter="explorations" aria-pressed="false" data-sound="tick">
+        Explorations<sup aria-hidden="true">{explorationCount}</sup>
+      </button>
     </div>
   </section>
 
@@ -93,14 +100,15 @@ const widths = [640, 960, 1440, 2160, 2880];
                   {item.logo ? <ClientLogo logo={item.logo} /> : <span class="logo-ph">{item.name}</span>}
                 </span>
               </button>
+              {/* Top row: what Joel did (left) and the live site (right). */}
               <span class="facts">{item.services?.map((service) => <span class="tag">{service}</span>)}</span>
+              {item.url && (
+                <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
+                  Visit site
+                </a>
+              )}
               <div class="client-info" id={`${item.slug}-info`}>
                 <p class="desc">{item.description}</p>
-                {item.url && (
-                  <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
-                    Visit site
-                  </a>
-                )}
               </div>
             </div>
           )}
@@ -323,10 +331,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     right: 8px;
     bottom: 8px;
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px;
+    padding: 12px 14px;
     border-radius: calc(var(--radius) - 3px);
     background: var(--bg);
     opacity: 0;
@@ -348,14 +353,13 @@ const widths = [640, 960, 1440, 2160, 2880];
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  /* Service pills: top right, shown with the panel. */
+  /* Top row, shown with the panel: service pills left, Visit site right. */
   .facts {
     position: absolute;
     top: 12px;
-    right: 12px;
+    left: 12px;
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
     gap: 4px;
     opacity: 0;
     transform: translateY(-4px);
@@ -378,9 +382,11 @@ const widths = [640, 960, 1440, 2160, 2880];
     color: var(--muted);
   }
   .visit {
+    position: absolute;
+    top: 10px;
+    right: 10px;
     display: inline-flex;
     align-items: center;
-    flex-shrink: 0;
     padding: 6px 10px;
     border-radius: var(--radius-sm);
     background: var(--accent);
@@ -388,9 +394,19 @@ const widths = [640, 960, 1440, 2160, 2880];
     font-size: 12px;
     line-height: 1;
     white-space: nowrap;
-    transition: transform 150ms var(--ease-out);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      background-color 150ms ease,
+      transform 550ms var(--ease-out);
   }
-  .visit:active {
+  .visit:hover {
+    background: var(--accent-hover);
+  }
+  /* More specific than the open/hover rules below, which reset transform. */
+  .client[data-client] .visit:active {
     transform: scale(0.96);
   }
   /* Open: the logo settles in the middle of the space above the panel.
@@ -399,10 +415,8 @@ const widths = [640, 960, 1440, 2160, 2880];
   .client:has(:focus-visible) .logo {
     transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
   }
-  .client[data-open] .client-info,
-  .client:has(:focus-visible) .client-info,
-  .client[data-open] .facts,
-  .client:has(:focus-visible) .facts {
+  .client[data-open] :is(.client-info, .facts, .visit),
+  .client:has(:focus-visible) :is(.client-info, .facts, .visit) {
     opacity: 1;
     transform: none;
   }
@@ -414,8 +428,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     .client:hover .logo {
       transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
     }
-    .client:hover .client-info,
-    .client:hover .facts {
+    .client:hover :is(.client-info, .facts, .visit) {
       opacity: 1;
       transform: none;
     }
@@ -515,6 +528,9 @@ const widths = [640, 960, 1440, 2160, 2880];
   .viewer-bar .esc {
     background: var(--accent);
     color: var(--on-accent);
+  }
+  .viewer-bar .esc:hover {
+    background: var(--accent-hover);
   }
   @keyframes fade-in {
     from {
@@ -749,12 +765,13 @@ const widths = [640, 960, 1440, 2160, 2880];
       client.toggleAttribute('data-open', open);
       client.querySelector('.client-face')?.setAttribute('aria-expanded', String(open));
     }
-    // Half the info panel's height (plus its 8px inset) is how far the logo rises,
-    // so it sits centred in the space left above the panel.
+    // How far the logo rises so it sits centred between the top row (pill, Visit site)
+    // and the info panel: half of (panel + its 8px inset − top row).
+    const TOP_ROW = 36;
     const lift = new ResizeObserver((items) => {
       for (const { target } of items) {
         const panel = target as HTMLElement;
-        panel.closest<HTMLElement>('[data-client]')?.style.setProperty('--lift', `${(panel.offsetHeight + 8) / 2}px`);
+        panel.closest<HTMLElement>('[data-client]')?.style.setProperty('--lift', `${(panel.offsetHeight + 8 - TOP_ROW) / 2}px`);
       }
     });
     clients.forEach((client) => lift.observe(client.querySelector('.client-info')!));

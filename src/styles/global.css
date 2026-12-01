@@ -9,6 +9,8 @@
   --line: #ebebe7;
   --accent: #2b50e8;
   --on-accent: #ffffff;
+  /* Hover for accent buttons: a step towards the ink (darker in light, lighter in dark). */
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, var(--ink));
   --ph: #e8e8e4;
   --ph-2: #deded9;
   --nav-bg: rgb(255 255 255 / 0.85);
@@ -187,22 +189,22 @@ video {
   transform: scale(0.9);
 }
 
-/* Segmented control (filters). Sans, like the nav. */
+/* Segmented control (filters). Sans, a step smaller than the nav so they don't compete. */
 .segmented {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .segmented button {
   border: 0;
   border-radius: var(--radius-sm);
-  padding: 7px 13px;
+  padding: 5px 11px;
   background: transparent;
   white-space: nowrap;
   transition:
@@ -210,9 +212,27 @@ video {
     color 200ms ease;
 }
 
+.segmented button:hover {
+  background: var(--ph);
+}
+
 .segmented button[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+.segmented button[aria-pressed='true']:hover {
+  background: var(--accent-hover);
+}
+
+/* Item count next to a filter label: as quiet as it gets. */
+.segmented sup {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  vertical-align: 0.6em;
+  line-height: 0;
+  opacity: 0.45;
 }
 
 /* Entry animation for lists of cards. */

@@ -1,11 +1,10 @@
 /**
  * Client logos, prepared at build time.
  *
- * SVGs are inlined so they keep their brand colours. Only the solid parts that
- * would vanish on one of the themes (black, near-black, white) are switched to
- * `currentColor`, which follows `--ink`. Logos that are a single solid colour
- * are switched entirely. Classes and ids are prefixed per logo, because inlined
- * <style> blocks and gradient ids are global to the page.
+ * Every logo is one solid colour that follows the theme (Joel, Dec 1, 2026): all
+ * fills, strokes and gradients become `currentColor`, which is `--ink` (dark on the
+ * light theme, near-white on the dark one). SVGs are inlined; classes and ids are
+ * prefixed per logo, because inlined <style> blocks and ids are global to the page.
  */
 import type { ImageMetadata } from 'astro';
 
@@ -18,18 +17,7 @@ export type ClientLogo =
   /** Raster logos can't be recoloured: shown as a mask tinted with --ink. */
   | { kind: 'mask'; src: string; ratio: number; scale: number };
 
-/** 'all' = single solid colour, follows the theme. A list = only those colours follow it. */
-export type Ink = 'all' | string[];
-
-const NAMED: Record<string, string> = { white: '#ffffff', black: '#000000' };
-const normalize = (c: string) => {
-  const v = c.trim().toLowerCase();
-  if (NAMED[v]) return NAMED[v];
-  if (/^#[0-9a-f]{3}$/.test(v)) return `#${[...v.slice(1)].map((x) => x + x).join('')}`;
-  return v;
-};
-
-function prepareSvg(raw: string, prefix: string, ink: Ink): { markup: string; ratio: number } {
+function prepareSvg(raw: string, prefix: string): { markup: string; ratio: number } {
   let svg = raw
     .replace(/<\?xml[^>]*>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -63,26 +51,22 @@ function prepareSvg(raw: string, prefix: string, ink: Ink): { markup: string; ra
     )
     .replace(/\sclass="([^"]+)"/g, (_, list: string) => ` class="${list.split(/\s+/).map((c) => `${prefix}-${c}`).join(' ')}"`);
 
-  // Recolour: attribute form (fill="…") and CSS form (fill: …).
-  const targets = ink === 'all' ? null : new Set(ink.map(normalize));
-  const swap = (value: string) => {
-    const v = value.trim();
-    if (v === 'none' || v.startsWith('url(') || v === 'currentColor') return v;
-    return !targets || targets.has(normalize(v)) ? 'currentColor' : v;
-  };
+  // One colour: every paint (solid or gradient) becomes currentColor; "none" stays.
+  // Attribute form (fill="…") and CSS form (fill: …); gradient stops too.
+  const swap = (value: string) => (value.trim() === 'none' ? 'none' : 'currentColor');
   svg = svg
-    .replace(/\b(fill|stroke)="([^"]+)"/g, (_, prop: string, value: string) => `${prop}="${swap(value)}"`)
-    .replace(/\b(fill|stroke)\s*:\s*([^;}"]+)/g, (_, prop: string, value: string) => `${prop}:${swap(value)}`);
+    .replace(/\b(fill|stroke|stop-color)="([^"]+)"/g, (_, prop: string, value: string) => `${prop}="${swap(value)}"`)
+    .replace(/\b(fill|stroke|stop-color)\s*:\s*([^;}"]+)/g, (_, prop: string, value: string) => `${prop}:${swap(value)}`);
 
   return { markup: svg, ratio: w / h };
 }
 
-export function clientLogo(file: string, slug: string, ink: Ink = 'all', scale = 1): ClientLogo {
+export function clientLogo(file: string, slug: string, scale = 1): ClientLogo {
   const path = `../assets/clients/${file}`;
   if (file.endsWith('.svg')) {
     const raw = svgs[path];
     if (!raw) throw new Error(`Missing client logo "${file}"`);
-    return { kind: 'svg', ...prepareSvg(raw, `logo-${slug}`, ink), scale };
+    return { kind: 'svg', ...prepareSvg(raw, `logo-${slug}`), scale };
   }
   const png = pngs[path]?.default;
   if (!png) throw new Error(`Missing client logo "${file}"`);

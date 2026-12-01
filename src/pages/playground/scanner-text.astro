@@ -1,0 +1,166 @@
+---
+/**
+ * Scanner Text: a scan line follows the pointer over a quote; below it the text
+ * turns into a blue outline with a glow. Rebuilt from the Webflow version (a few
+ * lines of vanilla JS). Additions: touch works too, and the text has a minimum
+ * size on phones. The type is the browser's sans-serif, as in the original.
+ */
+import Project from '../../layouts/Project.astro';
+import noise from '../../assets/playground/noise.png';
+---
+
+<Project title="Scanner Text" description="A scan line follows your cursor and turns a quote into a glowing outline below it.">
+  <section class="st" style={`--noise: url(${noise.src})`}>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="box" data-box>
+      <p class="quote">To succeed you have to be<br />obsessed and a <em>little crazy</em>.</p>
+      <div class="line" data-line aria-hidden="true"></div>
+      <div class="scanner" data-scanner aria-hidden="true">
+        <div class="grad"></div>
+        <p class="quote outline">To succeed you have to be<br />obsessed and a <em>little crazy</em>.</p>
+      </div>
+    </div>
+  </section>
+</Project>
+
+<style>
+  .st {
+    --text-size: max(3vw, 22px);
+    --pad: 65px;
+    --black: #000;
+    --blue: #006efe;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 100px 16px;
+    overflow: hidden;
+    background: var(--black);
+    /* Plain sans-serif, as in the original (Helvetica on Mac, Arial on Windows). */
+    font-family: sans-serif;
+  }
+  /* Violet and blue light from the corners. */
+  .glow {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 50% 200%, #000, #0000),
+      radial-gradient(circle at -300% -400%, #4c00ff, #0000),
+      radial-gradient(circle at 450% -150%, #006efecc, #0000);
+    pointer-events: none;
+  }
+  .noise {
+    position: fixed;
+    inset: -10% 0 0 -10%;
+    z-index: 9;
+    width: 120%;
+    height: 120%;
+    background-image: var(--noise);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .box {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--pad);
+    overflow: hidden;
+    border: 1px solid var(--blue);
+    border-radius: 4px;
+    background: var(--black);
+    cursor: pointer;
+    /* Touch drags move the line instead of scrolling (the page doesn't scroll). */
+    touch-action: none;
+  }
+  .quote {
+    margin: 0;
+    color: #fff;
+    font-size: var(--text-size);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+  .outline {
+    color: var(--black);
+    text-shadow:
+      -0.5px -0.5px 0 var(--blue),
+      0.5px -0.5px 0 var(--blue),
+      -0.5px 0.5px 0 var(--blue),
+      0.5px 0.5px 0 var(--blue);
+  }
+
+  .scanner {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--pad);
+    clip-path: inset(145px 0 0);
+  }
+  .grad {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #006efe60, transparent 100%);
+  }
+  .line {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    width: 100%;
+    border-top: 1px solid var(--blue);
+    transform: translateY(145px);
+  }
+  /* The line eases back to rest when the pointer leaves; it follows instantly inside. */
+  .box:not([data-tracking]) :is(.line, .scanner) {
+    transition:
+      transform 0.5s ease,
+      clip-path 0.5s ease;
+  }
+
+  @media (max-width: 600px) {
+    .st {
+      --pad: 32px;
+    }
+  }
+</style>
+
+<script>
+  function init() {
+    const box = document.querySelector<HTMLElement>('[data-box]');
+    if (!box) return;
+    const line = box.querySelector<HTMLElement>('[data-line]')!;
+    const scanner = box.querySelector<HTMLElement>('[data-scanner]')!;
+
+    const set = (y: number) => {
+      line.style.transform = `translateY(${y}px)`;
+      scanner.style.clipPath = `inset(${y}px 0 0)`;
+    };
+    // At rest the line sits about 60% down, like the original's 145px on its box.
+    const rest = () => set(Math.round(box.offsetHeight * 0.62));
+    rest();
+
+    box.onpointerenter = () => box.setAttribute('data-tracking', '');
+    box.onpointermove = (e) => set(e.clientY - box.getBoundingClientRect().top);
+    box.onpointerleave = () => {
+      box.removeAttribute('data-tracking');
+      rest();
+    };
+    // Touch: there is no "leave", so let go = back to rest.
+    box.onpointerup = (e) => {
+      if (e.pointerType !== 'mouse') box.onpointerleave?.(e);
+    };
+    window.addEventListener('resize', rest);
+    document.addEventListener('astro:before-swap', () => window.removeEventListener('resize', rest), { once: true });
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

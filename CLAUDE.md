@@ -99,6 +99,26 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 All of them also carry Webflow boilerplate to drop: jQuery, WebFont (Google Fonts), GA, the clock and copy-sound scripts, `copyclip.js.txt`.
 
+### Inventory of the archive projects (Dec 1, 2026), easiest first
+
+Rebuilt directly (no mirror step), one PR each. Pages saved in `originals/webflow/`.
+
+| Project | Old path | Original code | Libraries | Assets |
+| ------- | -------- | ------------- | --------- | ------ |
+| Scanner Text | `/works/scanner-text` | 0.9 KB vanilla | none | none (CSS gradients) |
+| Text Reveal | `/works/text-reveal` | 1.5 KB | GSAP + SplitType (both as `.txt`) | 2 |
+| Transaction Detail | `/works/detail` | 1.7 KB | GSAP TextPlugin, ScrambleText (`.txt`) | 5 |
+| Scramble Animation | `/works/scramble` | 2.4 KB | GSAP, SplitType, ScrambleText (`.txt`) | 2 |
+| Perspective Cards | `/works/perspective-cards` | 4.1 KB | GSAP, ScrambleText | 5 |
+| Webflow Apps | `/works/webflow-apps` | 1.9 KB + 23 IX2 elements | GSAP Flip, an external `index.js` | 12 |
+| Rio | `/rio`, `/rio/gallery` | gallery 28 KB | GSAP ScrollToPlugin | ~75 |
+| Shoot By Me | `/shoot-by-me` | 25 IX2 elements | none | 74 |
+| Stack Videos | `/works/stack-videos` | 16 IX2 elements | `geo.js` | 15 videos + an mp3 (`.txt`) |
+
+IX2 = Webflow's older interactions: their config is the `Webflow.require('ix2').init({events, actionLists})` data in the page's chunks.
+
+**Done**: Scanner Text (Dec 1, 2026), touch added and a minimum text size on phones.
+
 ## Open TODOs
 
 - Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), photos/videos with camera/lens/film/place/year, About experience and personal lines.

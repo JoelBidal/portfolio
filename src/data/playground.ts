@@ -1,6 +1,7 @@
 /**
- * Playground: sideprojects. Featured ones are rebuilt in Astro for launch;
- * archived ones are mirrored at their current URLs and rebuilt one by one.
+ * Playground: sideprojects, grouped under /playground/<slug>. Featured ones are
+ * rebuilt in Astro for launch; archived ones are mirrored first and rebuilt one by
+ * one. Their old Webflow URLs redirect here (see `redirects` in astro.config.mjs).
  */
 
 export interface Experiment {
@@ -12,28 +13,29 @@ export interface Experiment {
   href: string;
 }
 
-const featured = ['Flip Animation', 'Cursor Coordinates', 'Frames Archive', 'Stamp Card', 'The Carpentry Slide'];
-const archived = [
-  'Transaction Detail',
-  'Perspective Cards',
-  'Scramble Animation',
-  'Text Reveal',
-  'Scanner Text',
-  'Webflow Apps',
-  'Shoot By Me',
-  'Rio',
-  'Stack Videos',
+// Slugs follow the titles; the old Webflow paths are in astro.config.mjs.
+const featured: Array<[title: string, slug: string]> = [
+  ['Flip Animation', 'flip-animation'],
+  ['Cursor Coordinates', 'cursor-coordinates'],
+  ['Frames Archive', 'frames-archive'],
+  ['Stamp Card', 'stamp-card'],
+  ['The Carpentry Slide', 'the-carpentry-slide'],
+];
+const archived: Array<[title: string, slug: string]> = [
+  ['Transaction Detail', 'transaction-detail'],
+  ['Perspective Cards', 'perspective-cards'],
+  ['Scramble Animation', 'scramble-animation'],
+  ['Text Reveal', 'text-reveal'],
+  ['Scanner Text', 'scanner-text'],
+  ['Webflow Apps', 'webflow-apps'],
+  ['Shoot By Me', 'shoot-by-me'],
+  ['Rio', 'rio'],
+  ['Stack Videos', 'stack-videos'],
 ];
 
-const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-
-// TODO: confirm each slug against the current Webflow URLs before launch.
 export const experiments: Experiment[] = [
-  ...featured.map((title) => ({ title, slug: slugify(title), status: 'featured' as const, href: `/${slugify(title)}` })),
-  ...archived.map((title) => ({ title, slug: slugify(title), status: 'archived' as const, href: `/${slugify(title)}` })),
+  ...featured.map(([title, slug]) => ({ title, slug, status: 'featured' as const, href: `/playground/${slug}` })),
+  ...archived.map(([title, slug]) => ({ title, slug, status: 'archived' as const, href: `/playground/${slug}` })),
+  // Lives on Netlify; /bluehue redirects there.
   { title: 'Bluehue', slug: 'bluehue', status: 'external', href: '/bluehue' },
 ];

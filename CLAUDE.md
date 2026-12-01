@@ -23,12 +23,12 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 | Route          | Page        | Notes |
 | -------------- | ----------- | ----- |
 | `/`            | Index       | Clients + Designs in one grid (spread evenly), filter via `?filter=designs\|clients` (FLIP animation). Quiet counts on Clients/Designs, no role label. |
-| `/playground`  | Playground  | 5 featured (video cards) + archive list. No label, no hint, no archive header or status column, no row hover. |
+| `/playground`  | Playground  | 5 featured (video cards) + archive list. No label, no hint, no archive header or status column, no row hover. Each project lives at `/playground/<slug>`. |
 | `/photography` | Photography | Field of photos/videos with camera zoom. `?format=digital\|analog`. |
 | `/about`       | About       | Bio, experience, clients (hover preview), capabilities. |
 | `/contact`     | Contact     | Working form, email copy, CV download, socials. |
 
-Redirects (in `astro.config.mjs`; must be real 301s on Vercel, not meta-refresh pages): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=designs`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
+Redirects (in `astro.config.mjs`; must be real 301s on Vercel, not meta-refresh pages): `/lets-talk` → `/contact`, `/works` (the Webflow sideproject list) → `/playground`, `/explorations` → `/?filter=designs`, every old sideproject URL → its `/playground/<slug>` (discarded ones → `/playground`), `/bluehue` → its Netlify URL. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
 
 Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, a clock sentence in the header (`It’s 1:12 PM in Rosario, Argentina`, sans 12px; on hover the sentence blurs out and the difference with the visitor's time focuses in letter by letter, e.g. `4 hours behind you`; no movement), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
 
@@ -71,35 +71,29 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 ## Playground list (final, confirmed Nov 30, 2026)
 
 - **Featured, rebuild in Astro for launch**: Flip Animation, Cursor Coordinates, Frames Archive, Stamp Card, The Carpentry Slide.
-- **Archive, mirror first (same URLs), then rebuild one by one** (Joel wants all in Astro eventually, easiest first): Transaction Detail, Perspective Cards, Scramble Animation, Text Reveal, Scanner Text, Webflow Apps, Shoot By Me, Rio, Stack Videos.
-- **Bluehue**: already on Netlify, needs a redirect.
+- **Archive, mirror first, then rebuild one by one** (Joel wants all in Astro eventually, easiest first): Transaction Detail, Perspective Cards, Scramble Animation, Text Reveal, Scanner Text, Webflow Apps, Shoot By Me, Rio (+ its `/rio/gallery` page), Stack Videos.
+- **Bluehue**: lives on Netlify, `https://comforting-palmier-7d8f71.netlify.app/`; `/bluehue` redirects there.
 - 9 others were discarded (Summer Camp, Nike Jordan, Dalmina, Crystallized Object, MacOS Switcher, Clip-path Buttons, Highlight Marker, Switch, Scroll Reveal).
-- Slugs in `src/data/playground.ts` must be checked against the current Webflow URLs.
+- **URLs** (Joel, Dec 1, 2026): every project at `/playground/<slug>`, old Webflow paths 301 there. Slugs in `src/data/playground.ts`, old→new map in `astro.config.mjs`. Old paths: `/works/flip`, `/works/cursor-coordinates`, `/archive/frames`, `/works/stamp-card`, `/works/the-carpentry-slide`, `/works/detail`, `/works/perspective-cards`, `/works/scramble`, `/works/text-reveal`, `/works/scanner-text`, `/works/webflow-apps`, `/works/stack-videos`, `/shoot-by-me`, `/rio`.
+- **Project pages**: the demo fills the screen, no header/clock; the floating nav stays (keys 1–5) and Esc goes back to `/playground`. To review with Joel on the first one.
+- **Rebuild rules**: one branch + PR per project. Libraries from npm (`gsap` includes every plugin, SplitText, Flip, MotionPath, for free; `split-type`), never script tags. jQuery code is rewritten in vanilla TS. Assets downloaded from the Webflow CDN into the repo (images through `astro:assets`). Keep credits shown on the original page.
 
-## Webflow migration rules
+### Inventory of the featured projects (Dec 1, 2026), easiest first
 
-- **Download every asset** from the Webflow CDN (`cdn.prod.website-files.com`) into this repo (`public/` or `src/assets/`). No CDN links in the new site. This includes the CV PDF and scripts Webflow hosted as `.txt` (three.js, TweenMax, hover-effect, ScrambleText, etc.).
-- **Libraries are installed as npm packages** (e.g. `gsap`, `three`), not script tags.
-- **Only the personal contact form must really send** (`name="contact"`). It posts to `src/pages/api/contact.ts` (Resend), the only on-demand route; every page stays prerendered. Sends from `contact@joelbidal.com.ar` (domain verified in Resend, DNS at Hostmar) to `site.email` (`CONTACT_TO` overrides it, comma-separated). Only `RESEND_API_KEY` is required; see `.env.example`. Known issue (Dec 1, 2026): Hostmar/DonWeb's MX refuses connections from Resend (`421 4.4.1`), so `hello@` doesn't receive yet; Gmail is added to `CONTACT_TO` meanwhile and a ticket with Hostmar may be needed. Forms inside sideprojects are decorative practice; they don't need a backend.
-- Current site uses Hotjar + GA; decide with Joel before adding any analytics.
+| Project | Original code | Libraries | Assets | Notes |
+| ------- | ------------- | --------- | ------ | ----- |
+| Cursor Coordinates | ~4.8 KB inline jQuery | GSAP | none | Crosshair guides follow the cursor, x/y readout, keys X/Y add rules, Z undo, R remove, I invert. |
+| Frames Archive | ~3.3 KB inline | GSAP, SplitText | 113 webp, ~4 MB | Image-heavy; good fit for `astro:assets`. |
+| Flip Animation | ~6.2 KB inline | GSAP Flip, ScrollTrigger, split-type | 12 webp, ~3 MB | |
+| The Carpentry Slide | `app.js` hosted on CodeSandbox (`rclx6m.csb.app`, 3.2 KB) + ~3.2 KB inline | GSAP ScrollTrigger, MotionPath, Flip | 19 jpg, ~9 MB | Copy `app.js` before CodeSandbox drops it. A circular wheel of cards. |
+| Stamp Card | none: built with Webflow Interactions (IX3, GSAP-based) | GSAP, ScrollTrigger | 11 webp, ~1.7 MB | The timelines live in Webflow's `webflow.achunk.*.js` (scroll-scrubbed, targets `[data-card]` in `.wrapper-stamps-sections`); translate them to GSAP. Credit: design by Dev Nath, recreated as practice with his permission. |
 
-## Code layout
-
-```
-src/data/       Content (site info, work, playground, photos). Placeholders until real assets arrive.
-src/components/ Header, Nav, Footer, CommandPalette
-src/layouts/    Base.astro: theme script, ClientRouter, global shortcuts, palette, sound/theme bindings
-src/pages/      One file per route; page scripts bind on `astro:page-load` (client-side navigation)
-src/scripts/    theme.ts, sound.ts
-```
-
-Node 24 (`.nvmrc`, `engines`; Astro 7 needs >= 22.23.4). Commands: `npm run dev`, `npm run build`, `npm run check` (must stay at 0 errors).
+All of them also carry Webflow boilerplate to drop: jQuery, WebFont (Google Fonts), GA, the clock and copy-sound scripts, `copyclip.js.txt`.
 
 ## Open TODOs
 
 - Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), colour versions of the white-only logos, photos/videos with camera/lens/film/place/year, About experience and personal lines.
 - Download the CV PDF and all other Webflow assets.
-- Bluehue Netlify URL; confirm archived sideproject slugs.
 
 ## Reference links
 

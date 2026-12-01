@@ -1,0 +1,675 @@
+---
+/**
+ * Frames Archive: a personal collection of film stills and lines.
+ * Rebuilt from the Webflow version. The intro was a Webflow Interactions (IX3)
+ * timeline; it is recreated here in GSAP with the same timings and eases.
+ * Type: SF Pro on Apple devices (system font; its licence doesn't allow self-hosting),
+ * Inter elsewhere.
+ */
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+import { cells, loaderFiles, recommendations } from '../../data/playground/frames-archive';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/frames-archive/*.webp', { eager: true });
+function still(file: string): ImageMetadata {
+  const mod = files[`../../assets/playground/frames-archive/${file}`];
+  if (!mod) throw new Error(`Missing still "${file}"`);
+  return mod.default;
+}
+// Replaced at random in the browser, long before the bar shows.
+const pick = recommendations[0];
+const cellSizes = '(max-width: 479px) 50vw, (max-width: 767px) 33vw, 20vw';
+---
+
+<Project
+  title="Frames Archive"
+  description="A personal collection of film stills and lines that stayed with me, chosen by mood, atmosphere and composition."
+  nav={false}
+>
+  <div class="fa" data-fa>
+    <section class="grid" data-grid aria-label="Film stills">
+      {
+        cells.map((c, i) =>
+          c.kind === 'frame' ? (
+            <figure class="cell" data-cell tabindex="0">
+              <Image
+                src={still(c.file)}
+                alt={`${c.title} (${c.year}), film still`}
+                widths={[280, 560]}
+                sizes={cellSizes}
+                loading={i < 25 ? 'eager' : 'lazy'}
+                class="still"
+              />
+              <figcaption class="info">
+                <span class="h2">
+                  {c.title} <span class="year">{c.year}</span>
+                </span>
+                <span>
+                  <span class="h3">Directed by {c.director}</span>
+                  <span class="h3">Cinematography by {c.cinematography}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ) : (
+            <blockquote class="cell is-quote" data-cell>
+              <span class="h2">
+                {c.title} <span class="year">{c.year}</span>
+              </span>
+              <span class="h3">{c.quote}</span>
+              <span class="tag">quote</span>
+            </blockquote>
+          ),
+        )
+      }
+    </section>
+
+    <div class="bar" data-bar>
+      <div class="recommendation">
+        <p class="h2">
+          If you’re watching something today, make it <span class="movie" data-movie>{pick.title}</span>
+        </p>
+        <p class="h3 synopsis" data-synopsis>{pick.synopsis}</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="icon" data-toggle-grid aria-pressed="false" aria-label="Smaller grid" data-sound="tick">
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9.143 4H4.857A.857.857 0 0 0 4 4.857v4.286c0 .473.384.857.857.857h4.286A.857.857 0 0 0 10 9.143V4.857A.857.857 0 0 0 9.143 4Zm10 0h-4.286a.857.857 0 0 0-.857.857v4.286c0 .473.384.857.857.857h4.286A.857.857 0 0 0 20 9.143V4.857A.857.857 0 0 0 19.143 4Zm-10 10H4.857a.857.857 0 0 0-.857.857v4.286c0 .473.384.857.857.857h4.286a.857.857 0 0 0 .857-.857v-4.286A.857.857 0 0 0 9.143 14Zm10 0h-4.286a.857.857 0 0 0-.857.857v4.286c0 .473.384.857.857.857h4.286a.857.857 0 0 0 .857-.857v-4.286a.857.857 0 0 0-.857-.857Z"
+            ></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon"
+          data-info-toggle
+          aria-expanded="false"
+          aria-controls="fa-about"
+          aria-label="About the project"
+          data-sound="soft"
+        >
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+          </svg>
+        </button>
+        <!-- The original went home; here it goes back to the Playground (so does Esc). -->
+        <a class="icon" href="/playground" aria-label="Back to Playground" data-sound="soft">
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m4 12 8-8 8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <aside class="about" id="fa-about" data-about aria-label="About the project" inert>
+      <p class="h2 about-title">About the project</p>
+      <p class="h3">
+        <strong>Frames Archive</strong> is a personal collection of film stills and lines that stayed with me.
+      </p>
+      <p class="h3">
+        Each frame is chosen intuitively, guided by mood, atmosphere, composition, or emotion rather than plot or genre.
+        Some films appear more than once, others only through a single image or line. Together, they form a subjective
+        way of remembering cinema.
+      </p>
+      <p class="h3">
+        This project exists as a space to slow down, revisit moments, and discover films through feeling rather than
+        recommendation algorithms. Just moments worth returning to.
+      </p>
+      <button type="button" class="close" data-about-close aria-label="Close" data-sound="soft">
+        <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m15 9-6 6m0-6 6 6m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Intro: "Frames [stills] Archive". Removed by the script when it ends. -->
+    <div class="loading" data-loading aria-hidden="true">
+      <div class="loading-row">
+        <div class="word is-left" data-word-left><span class="h1" data-h1>Frames</span></div>
+        <div class="flash" data-flash>
+          {
+            loaderFiles.map((file) => (
+              <Image src={still(file)} alt="" widths={[280, 560]} sizes="(max-width: 479px) 28vw, 13vw" loading="eager" class="flash-img" />
+            ))
+          }
+        </div>
+        <div class="word is-right" data-word-right><span class="h1" data-h1>Archive</span></div>
+      </div>
+    </div>
+    <noscript><style>.loading { display: none !important; }</style></noscript>
+  </div>
+</Project>
+
+<style>
+  .fa {
+    --ink: #0e0e0e;
+    --light-grey: #eeeeee;
+    --dark-grey: #373737;
+    --bar-h: 5.8rem;
+    min-height: 100dvh;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .fa :is(p, figure, blockquote) {
+    margin: 0;
+  }
+
+  /* ----- Type ----- */
+  .h1 {
+    display: block;
+    padding: 0 5px;
+    font-size: 4rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .h2 {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 22px;
+    letter-spacing: -0.02em;
+  }
+  .year {
+    font-size: 0.6rem;
+    font-weight: 400;
+  }
+  .h3 {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  /* ----- Grid ----- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.1vw;
+    padding: 0.1vw 0.1vw var(--bar-h);
+  }
+  .cell {
+    position: relative;
+    min-height: 12vw;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .info,
+  .is-quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.8vw;
+  }
+  .info {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #ffffff;
+    opacity: 0;
+    transition: opacity 400ms ease-in-out;
+  }
+  .cell:hover .info,
+  .cell:focus-visible .info {
+    opacity: 1;
+  }
+  .cell:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
+  }
+  .tag {
+    position: absolute;
+    top: 1.1vw;
+    right: 0.8vw;
+    padding: 3px 8px;
+    border-radius: 50px;
+    background: var(--light-grey);
+    color: var(--dark-grey);
+    font-size: 0.6rem;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+  }
+
+  /* Smaller grid (toggle): twice the columns, no quotes. */
+  .grid.is-small {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .is-small .cell {
+    min-height: 6vw;
+  }
+  .is-small .is-quote {
+    display: none;
+  }
+  .is-small .info {
+    padding: 0.5vw;
+  }
+  .is-small .h2 {
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+  .is-small .year {
+    font-size: 0.4rem;
+  }
+  .is-small .h3 {
+    font-size: 0.55rem;
+  }
+
+  /* ----- Bottom bar ----- */
+  .bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    border-top: 1px solid var(--light-grey);
+    background: #ffffff;
+  }
+  .recommendation {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    max-width: 55vw;
+    padding: 1.4rem;
+    border-right: 1px solid var(--light-grey);
+  }
+  .movie {
+    text-decoration: underline;
+  }
+  .synopsis {
+    color: #535252;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.4rem;
+    border-left: 1px solid var(--light-grey);
+  }
+  .icon,
+  .close {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink);
+    line-height: 0;
+    cursor: pointer;
+    transition:
+      background-color 400ms ease-in-out,
+      color 400ms ease-in-out;
+  }
+  .icon svg,
+  .close svg {
+    width: 1.8rem;
+    height: 1.8rem;
+    stroke-width: 1;
+  }
+  .icon:hover,
+  .icon[aria-pressed='true'],
+  .icon[aria-expanded='true'] {
+    background: var(--ink);
+    color: #ffffff;
+  }
+  .icon:focus-visible,
+  .close:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* ----- About panel, above the bar ----- */
+  .about {
+    position: fixed;
+    left: 0;
+    bottom: var(--bar-h);
+    z-index: 8;
+    width: 100%;
+    max-width: 55vw;
+    padding: 1.5rem;
+    border-top-right-radius: 4px;
+    background: #ffffff;
+    transform: translateY(calc(100% + var(--bar-h)));
+    transition: transform 400ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .about.is-open {
+    transform: none;
+  }
+  .about-title {
+    margin-bottom: 1rem;
+  }
+  .about .h3 + .h3,
+  .about-title + .h3 {
+    margin-top: 0.4rem;
+  }
+  .about strong {
+    font-weight: 500;
+  }
+  .close {
+    position: absolute;
+    top: 1.3rem;
+    right: 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+  .close:hover {
+    background: transparent;
+    color: #535252;
+  }
+
+  /* ----- Intro ----- */
+  .loading {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    pointer-events: none;
+  }
+  .loading-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    overflow: hidden;
+  }
+  .word {
+    overflow: hidden;
+  }
+  /* Hidden until the timeline starts (it sets them explicitly). */
+  .loading .h1,
+  .flash-img {
+    opacity: 0;
+  }
+  .flash {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 13vw;
+    height: 7vw;
+    overflow: hidden;
+    border-radius: 2px;
+    opacity: 0;
+    line-height: 0;
+  }
+  .flash-img {
+    position: absolute;
+    width: 13vw;
+    max-width: none;
+    height: auto;
+  }
+
+  /* ----- Breakpoints (same as the Webflow site) ----- */
+  @media (min-width: 1920px) {
+    .fa {
+      --bar-h: 6.1rem;
+    }
+    .h1 {
+      font-size: 7rem;
+    }
+    .year {
+      font-size: 0.8rem;
+    }
+    .tag {
+      top: 1.25rem;
+      font-size: 0.8rem;
+    }
+  }
+  @media (max-width: 991px) {
+    .tag {
+      display: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+    }
+    .grid.is-small {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .cell,
+    .is-small .cell {
+      min-height: 20vw;
+    }
+    .h1 {
+      font-size: 3rem;
+    }
+    .bar {
+      flex-direction: column;
+      text-align: center;
+    }
+    .recommendation {
+      align-items: center;
+      max-width: 100%;
+      padding: 0.5rem 1.4rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--light-grey);
+    }
+    .synopsis {
+      font-size: 0.7rem;
+    }
+    .actions {
+      gap: 0.4rem;
+      padding: 0.5rem 1.4rem;
+      border-left: 0;
+    }
+    .icon svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+    .about {
+      max-width: 100%;
+      border-radius: 0;
+    }
+  }
+  @media (max-width: 479px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cell {
+      min-height: 30vw;
+    }
+    .is-small .cell {
+      min-height: 12vw;
+    }
+    .info,
+    .is-quote {
+      padding: 0.3rem 0.5rem 0.5rem;
+    }
+    .is-small .info {
+      display: none;
+    }
+    .h1 {
+      font-size: 1.8rem;
+    }
+    .h2 {
+      font-size: 0.85rem;
+      line-height: 1.2;
+    }
+    .year {
+      font-size: 0.5rem;
+    }
+    .h3 {
+      font-size: 0.6rem;
+    }
+    .recommendation,
+    .actions,
+    .about {
+      padding: 0.8rem;
+    }
+    .close {
+      top: 0.8rem;
+      right: 0.8rem;
+    }
+    .tag {
+      display: block;
+      top: 0.6rem;
+      right: 0.5rem;
+      padding: 3px 6px;
+      font-size: 0.4rem;
+    }
+    .flash {
+      width: 28vw;
+      height: 16vw;
+    }
+    .flash-img {
+      width: 28vw;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { recommendations } from '../../data/playground/frames-archive';
+
+  gsap.registerPlugin(SplitText);
+
+  /** Resolves when the images have decoded, or after `ms`, whichever comes first. */
+  function decoded(imgs: HTMLImageElement[], ms: number) {
+    const all = Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+    return Promise.race([all, new Promise((r) => setTimeout(r, ms))]);
+  }
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-fa]');
+    if (!root) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const grid = root.querySelector<HTMLElement>('[data-grid]')!;
+    const cells = [...root.querySelectorAll<HTMLElement>('[data-cell]')];
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const about = root.querySelector<HTMLElement>('[data-about]')!;
+    const infoToggle = root.querySelector<HTMLButtonElement>('[data-info-toggle]')!;
+    const loading = root.querySelector<HTMLElement>('[data-loading]')!;
+
+    // ----- Recommendation, picked at random -----
+    const pick = recommendations[Math.floor(Math.random() * recommendations.length)];
+    root.querySelector('[data-movie]')!.textContent = pick.title;
+    root.querySelector('[data-synopsis]')!.textContent = pick.synopsis;
+
+    // The grid and the about panel keep clear of the bar, whatever its height.
+    const barSize = new ResizeObserver(() => root.style.setProperty('--bar-h', `${bar.offsetHeight}px`));
+    barSize.observe(bar);
+
+    // ----- Smaller grid -----
+    const gridToggle = root.querySelector<HTMLButtonElement>('[data-toggle-grid]')!;
+    gridToggle.onclick = () => {
+      const small = grid.classList.toggle('is-small');
+      gridToggle.setAttribute('aria-pressed', String(small));
+      gridToggle.setAttribute('aria-label', small ? 'Larger grid' : 'Smaller grid');
+    };
+
+    // ----- About panel -----
+    function setAbout(open: boolean) {
+      about.classList.toggle('is-open', open);
+      about.inert = !open;
+      infoToggle.setAttribute('aria-expanded', String(open));
+    }
+    infoToggle.onclick = () => setAbout(!about.classList.contains('is-open'));
+    root.querySelector<HTMLButtonElement>('[data-about-close]')!.onclick = () => setAbout(false);
+    // Esc closes the panel first; the project layout only leaves when nothing was handled.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && about.classList.contains('is-open')) {
+        e.preventDefault();
+        setAbout(false);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+
+    // ----- Intro -----
+    const html = document.documentElement;
+    let tl: gsap.core.Timeline | undefined;
+    let split: SplitText | undefined;
+    const finish = () => {
+      loading.remove();
+      html.style.removeProperty('overflow');
+    };
+
+    if (reduced) {
+      finish();
+    } else {
+      html.style.overflow = 'hidden';
+      const flash = root.querySelector<HTMLElement>('[data-flash]')!;
+      const flashImgs = [...flash.querySelectorAll<HTMLImageElement>('img')];
+      const words = [...loading.querySelectorAll<HTMLElement>('[data-h1]')];
+      const left = loading.querySelector<HTMLElement>('[data-word-left]')!;
+      const right = loading.querySelector<HTMLElement>('[data-word-right]')!;
+      const flashWidth = getComputedStyle(flash).width;
+      gsap.set(cells, { opacity: 0 });
+      gsap.set(bar, { opacity: 0, yPercent: 100 });
+
+      // Timings and eases from the Webflow timeline (expo.inOut unless noted).
+      decoded(flashImgs, 1500).then(() => {
+        if (!root.isConnected) return;
+        split = SplitText.create(words, { type: 'chars', mask: 'chars' });
+        tl = gsap.timeline({ defaults: { ease: 'expo.inOut' } });
+        tl.fromTo(words, { opacity: 0, yPercent: 100 }, { opacity: 1, yPercent: 0, duration: 1.25, stagger: 0.05 }, 0)
+          // The words part while the stills open between them…
+          .fromTo(left, { xPercent: 0 }, { xPercent: -5, duration: 1.25 }, 0.61)
+          .fromTo(right, { xPercent: 0 }, { xPercent: 5, duration: 1.25 }, 0.61)
+          .fromTo(flash, { opacity: 0, width: 0 }, { opacity: 1, width: flashWidth, duration: 1 }, 0.68)
+          .fromTo(flashImgs, { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: 0.2, ease: 'none' }, 0.9)
+          // …then close up again.
+          .to([left, right], { xPercent: 0, duration: 1.07 }, 2.45)
+          .to(flash, { opacity: 0, width: 0, duration: 1 }, 2.51)
+          // Letters drop out, last one first.
+          .to(split.chars, { yPercent: 100, opacity: 0, duration: 0.8, stagger: { each: 0.004, from: 'end' } }, 3.38)
+          .to(loading, { opacity: 0, duration: 0.5, ease: 'expo.out' }, 3.88)
+          .call(finish, [], 4.4)
+          .to(cells, { opacity: 1, duration: 0.4, stagger: 0.03, ease: 'power4.inOut' }, 4.16)
+          .to(bar, { opacity: 1, yPercent: 0, duration: 1 }, 5.25);
+      });
+    }
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        tl?.kill();
+        split?.revert();
+        barSize.disconnect();
+        window.removeEventListener('keydown', onKey, true);
+        html.style.removeProperty('overflow');
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

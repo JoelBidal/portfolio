@@ -8,12 +8,14 @@ import Base from './Base.astro';
 interface Props {
   title: string;
   description: string;
+  /** false for demos with their own bottom bar, which then needs a way back to /playground. */
+  nav?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, nav = true } = Astro.props;
 ---
 
-<Base title={title} description={description} bare>
+<Base title={title} description={description} bare nav={nav}>
   <slot />
 </Base>
 

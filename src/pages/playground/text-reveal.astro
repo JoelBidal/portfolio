@@ -1,0 +1,219 @@
+---
+/**
+ * Text Reveal: a quote fades in letter by letter; a lens that follows the pointer
+ * reveals a second quote underneath, while the first one blurs.
+ * Rebuilt from the Webflow version (jQuery + GSAP + SplitType, served as .txt files).
+ * SplitType → GSAP SplitText. Touch works too.
+ * Type: Migra Extralight (commercial) → Fraunces (free), set in --tr-display.
+ */
+import '@fontsource-variable/fraunces/full.css';
+import Project from '../../layouts/Project.astro';
+import noise from '../../assets/playground/noise.png';
+---
+
+<Project title="Text Reveal" description="A lens follows your cursor and reveals a second quote beneath the first.">
+  <section class="tr" style={`--noise: url(${noise.src})`}>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="stage" data-stage>
+      <div class="lens" data-lens aria-hidden="true"></div>
+      <h1 class="quote front" data-front>Simplicity is the<br />ultimate sophistication.</h1>
+      <p class="quote back">
+        To be truly simple,<br />you have to go really deep.
+      </p>
+    </div>
+  </section>
+</Project>
+
+<style>
+  .tr {
+    --red: #d43217;
+    --sand: #f1f0ea;
+    --tr-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100dvh;
+    overflow: hidden;
+    background-color: var(--sand);
+    background-image:
+      radial-gradient(circle at 10% 200%, var(--sand), transparent),
+      radial-gradient(circle at 50% -100%, var(--red), transparent),
+      radial-gradient(circle at 150% 250%, #d4331788, transparent);
+  }
+
+  /* Moving grain (steps, like film noise). */
+  .noise {
+    position: absolute;
+    inset: -10% 0 0 -10%;
+    z-index: 9;
+    width: 120%;
+    height: 120%;
+    background-image: var(--noise);
+    background-size: 50px 50px;
+    opacity: 0.7;
+    pointer-events: none;
+    animation: grain 2s steps(2) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate3d(0, 2rem, 0); }
+    10% { transform: translate3d(-1rem, -2rem, 0); }
+    20% { transform: translate3d(-4rem, 1rem, 0); }
+    30% { transform: translate3d(4.5rem, -4.5rem, 0); }
+    40% { transform: translate3d(-1rem, 3.5rem, 0); }
+    50% { transform: translate3d(-4.5rem, -2rem, 0); }
+    60% { transform: translate3d(1rem, 3rem, 0); }
+    70% { transform: translate3d(3.5rem, -4rem, 0); }
+    80% { transform: translate3d(-4.5rem, 0.5rem, 0); }
+    90% { transform: translate3d(3rem, -2.5rem, 0); }
+    100% { transform: translate3d(-3.5rem, 0, 0); }
+  }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 55vw;
+    padding: 0 20px;
+    /* No reveal until the intro has played. */
+    pointer-events: none;
+    touch-action: none;
+  }
+  .stage[data-ready] {
+    pointer-events: auto;
+  }
+
+  .quote {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 30px 0;
+    color: var(--red);
+    font-family: var(--tr-display);
+    font-size: 5.2vw;
+    /* Migra Extralight was 200; Fraunces needs a step more for the same stroke. */
+    font-weight: 300;
+    font-variation-settings: 'opsz' 144;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-align: center;
+    text-shadow: 0 0 3px #d432178a;
+  }
+  .front {
+    transition:
+      opacity 0.5s ease-in-out,
+      filter 0.5s ease-in-out;
+  }
+  .back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding-inline: 20px;
+    background-color: #eab2a6;
+    opacity: 0;
+    clip-path: circle(8vw at var(--x, 50%) var(--y, 50%));
+  }
+  .lens {
+    position: absolute;
+    top: var(--y, 50%);
+    left: var(--x, 50%);
+    z-index: -1;
+    width: calc(16vw + 4px);
+    height: calc(16vw + 4px);
+    border: 2px solid #d4331745;
+    border-radius: 50%;
+    background-color: #eab2a6;
+    box-shadow: 0 0 100px #d4321763;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .stage[data-active] .front {
+    opacity: 0.3;
+    filter: blur(5px);
+  }
+  .stage[data-active] :is(.back, .lens) {
+    opacity: 1;
+  }
+
+  @media (max-width: 575px) {
+    .stage {
+      max-width: none;
+    }
+  }
+  @media (max-width: 479px) {
+    .quote {
+      font-size: 8vw;
+      line-height: 1.2;
+    }
+    .noise {
+      inset: -25% 0 0 -25%;
+      width: 150%;
+      height: 150%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .noise {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+
+  gsap.registerPlugin(SplitText);
+
+  function init() {
+    const stage = document.querySelector<HTMLElement>('[data-stage]');
+    if (!stage) return;
+    const front = stage.querySelector<HTMLElement>('[data-front]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Intro: letters fade in from a blur. The reveal waits for it.
+    const ready = () => stage.setAttribute('data-ready', '');
+    let split: SplitText | undefined;
+    let intro: gsap.core.Tween | undefined;
+    if (reduced) ready();
+    else {
+      split = SplitText.create(front, { type: 'chars' });
+      intro = gsap.from(split.chars, {
+        opacity: 0,
+        filter: 'blur(10px)',
+        duration: 0.8,
+        stagger: 0.04,
+        ease: 'power3.out',
+        onComplete: ready,
+      });
+    }
+
+    // The lens follows the pointer (mouse, pen or a finger).
+    stage.onpointermove = (e) => {
+      const box = stage.getBoundingClientRect();
+      stage.style.setProperty('--x', `${e.clientX - box.left}px`);
+      stage.style.setProperty('--y', `${e.clientY - box.top}px`);
+    };
+    stage.onpointerenter = () => stage.setAttribute('data-active', '');
+    stage.onpointerdown = (e) => {
+      stage.setAttribute('data-active', '');
+      stage.onpointermove?.(e);
+    };
+    stage.onpointerleave = () => stage.removeAttribute('data-active');
+    stage.onpointerup = (e) => {
+      if (e.pointerType !== 'mouse') stage.removeAttribute('data-active');
+    };
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        intro?.kill();
+        split?.revert();
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

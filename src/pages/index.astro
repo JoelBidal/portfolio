@@ -628,23 +628,75 @@ const posters = new Map(
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /** Masonry: each visible card, in order, goes to the top of the shortest column. */
+    /**
+     * Masonry: each visible card, in order, goes to the top of the shortest column.
+     * Client tiles are short and alike, so they would pile up in whichever column is
+     * behind: a client pays a penalty (in px) for a spot right under another client or
+     * level with one in the next column, and goes there only if every other column is
+     * that much taller. If a design comes soon after, it takes the spot instead and the
+     * client waits a turn or two, so the order barely changes.
+     */
     function layout() {
       grid!.setAttribute('data-masonry', '');
       const style = getComputedStyle(grid!);
       const cols = Number(style.getPropertyValue('--cols')) || 1;
       const gap = parseFloat(style.getPropertyValue('--gap')) || 0;
       const left = parseFloat(style.paddingLeft);
-      const visible = cards.filter((c) => !c.hidden);
+      const queue = cards.filter((c) => !c.hidden);
       // Width comes from CSS; read every height first, then write every position.
-      const sizes = visible.map((c) => [c.offsetWidth, c.offsetHeight]);
+      const size = new Map(queue.map((c) => [c, [c.offsetWidth, c.offsetHeight]]));
       const heights: number[] = Array(cols).fill(0);
-      visible.forEach((c, i) => {
-        const col = heights.indexOf(Math.min(...heights));
-        c.style.left = `${left + col * (sizes[i][0] + gap)}px`;
+      // Last card of each column: its kind and where it starts.
+      const last: Array<{ kind?: string; top: number }> = Array.from({ length: cols }, () => ({ top: 0 }));
+      const isClient = (c: HTMLElement) => c.dataset.kind === 'clients';
+
+      /** Best column for a card, and the penalty paid there. */
+      function spot(c: HTMLElement) {
+        const [w, h] = size.get(c)!;
+        let best = 0;
+        let bestScore = Infinity;
+        let bestPenalty = 0;
+        for (let k = 0; k < cols; k++) {
+          let penalty = 0;
+          if (isClient(c) && cols > 1) {
+            if (last[k].kind === 'clients') penalty += w * 0.6;
+            for (const n of [k - 1, k + 1]) {
+              if (n < 0 || n >= cols || last[n].kind !== 'clients') continue;
+              const overlap = Math.min(heights[n] - gap, heights[k] + h) - Math.max(last[n].top, heights[k]);
+              if (overlap > h * 0.25) penalty += w * 0.35;
+            }
+          }
+          const score = heights[k] + penalty;
+          if (score < bestScore - 0.5) [best, bestScore, bestPenalty] = [k, score, penalty];
+        }
+        return { col: best, penalty: bestPenalty };
+      }
+
+      // Designs may only run a little ahead of clients (8% of the way, tuned by eye and by
+      // counting touching clients at 4, 3 and 2 columns), or the last rows would be all clients.
+      const LEAD = 0.08;
+      const total = { clients: queue.filter(isClient).length, designs: queue.filter((c) => !isClient(c)).length };
+      const placed = { clients: 0, designs: 0 };
+      const ahead = () => placed.designs / (total.designs || 1) - placed.clients / (total.clients || 1);
+      while (queue.length) {
+        let i = 0;
+        let { col, penalty } = spot(queue[0]);
+        // A client that would touch another: let one of the next two designs go first.
+        if (penalty > 0 && ahead() < LEAD) {
+          const j = queue.slice(1, 3).findIndex((c) => !isClient(c));
+          if (j >= 0) {
+            i = j + 1;
+            ({ col } = spot(queue[i]));
+          }
+        }
+        const [c] = queue.splice(i, 1);
+        placed[isClient(c) ? 'clients' : 'designs']++;
+        const [w, h] = size.get(c)!;
+        c.style.left = `${left + col * (w + gap)}px`;
         c.style.top = `${heights[col]}px`;
-        heights[col] += sizes[i][1] + gap;
-      });
+        last[col] = { kind: c.dataset.kind, top: heights[col] };
+        heights[col] += h + gap;
+      }
       grid!.style.height = `${Math.max(0, Math.max(...heights) - gap)}px`;
     }
     // Re-place on width changes only (layout() itself changes the height).

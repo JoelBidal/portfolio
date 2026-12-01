@@ -102,19 +102,15 @@ const entries = [
     background: var(--ph);
   }
   /* Category pill. */
+  /* Category: plain mono uppercase, like the client services. */
   .hint {
     flex-shrink: 0;
-    padding: 3px 7px;
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 1px var(--line);
+    font-family: var(--font-mono);
     font-size: 9px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    line-height: 1.2;
+    line-height: 1;
     color: var(--muted);
-  }
-  li[aria-selected='true'] .hint {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, transparent);
   }
   .empty {
     margin: 0;

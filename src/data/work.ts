@@ -30,7 +30,7 @@ export interface Client {
   kind: 'client';
   slug: string;
   name: string;
-  /** Prepared by clientLogo(): brand colours kept, solid parts follow the theme. */
+  /** Prepared by clientLogo(): one solid colour that follows the theme. */
   logo?: ClientLogo;
   /** What the company does, in one or two lines. */
   description: string;
@@ -102,28 +102,27 @@ const designs: Design[] = designMeta.map((d) => ({
 // Recent clients first, then older ones. Most engagements were building the company website;
 // StudioLoom also included the design.
 // Descriptions of AgentSync, Arthur, Digits, Elation, OpenZeppelin, Spekit, Federato and Onaroll are drafts to check.
-// The third argument of clientLogo says which colours follow the theme ('all' = solid logo).
+// The third argument of clientLogo is an optical size correction (see logos.ts).
 const WEBSITE = ['Website development'];
 const clients: Client[] = [
   { slug: 'studioloom', name: 'StudioLoom', logo: clientLogo('studioloom.svg', 'studioloom'), description: 'Small team of architects, designers, and makers based in Argentina.', services: ['Website development & design'] },
-  { slug: 'federato', name: 'Federato', logo: clientLogo('federato.svg', 'federato', 'all', 0.88), description: 'AI-native underwriting platform for insurance carriers.', url: 'https://www.federato.ai/' },
-  { slug: 'ledgebrook', name: 'Ledgebrook', logo: clientLogo('ledgebrook.svg', 'ledgebrook', ['#263030']), description: 'An AI-native specialty insurance platform built by insurance insiders.', url: 'https://www.ledgebrook.com/' },
-  { slug: 'goose', name: 'Goose', logo: clientLogo('goose-pet.svg', 'goose', ['#1a1818', 'black']), description: 'Helps multi-service pet care businesses attract more customers, simplify operations, and unlock revenue potential.', url: 'https://www.goose.pet/' },
-  { slug: 'work-bench', name: 'Work-Bench', logo: clientLogo('work-bench.svg', 'work-bench', 'all', 0.9), description: 'New York’s B2B software seed fund, backing the founders building the next generation of applied AI and infrastructure software.', url: 'https://www.work-bench.com/' },
-  { slug: 'de-ice', name: 'De-Ice', logo: clientLogo('de-ice.svg', 'de-ice', 'all', 1.15), description: 'Novel technology that melts ice using electricity.', url: 'https://www.deice.com/' },
+  { slug: 'federato', name: 'Federato', logo: clientLogo('federato.svg', 'federato', 0.88), description: 'AI-native underwriting platform for insurance carriers.', url: 'https://www.federato.ai/' },
+  { slug: 'ledgebrook', name: 'Ledgebrook', logo: clientLogo('ledgebrook.svg', 'ledgebrook'), description: 'An AI-native specialty insurance platform built by insurance insiders.', url: 'https://www.ledgebrook.com/' },
+  { slug: 'goose', name: 'Goose', logo: clientLogo('goose-pet.svg', 'goose', 0.86), description: 'Helps multi-service pet care businesses attract more customers, simplify operations, and unlock revenue potential.', url: 'https://www.goose.pet/' },
+  { slug: 'work-bench', name: 'Work-Bench', logo: clientLogo('work-bench.svg', 'work-bench', 0.9), description: 'New York’s B2B software seed fund, backing the founders building the next generation of applied AI and infrastructure software.', url: 'https://www.work-bench.com/' },
+  { slug: 'de-ice', name: 'De-Ice', logo: clientLogo('de-ice.svg', 'de-ice', 1.15), description: 'Novel technology that melts ice using electricity.', url: 'https://www.deice.com/' },
   { slug: 'onaroll', name: 'Onaroll', logo: clientLogo('onaroll.svg', 'onaroll'), description: 'Rewards and engagement for hourly restaurant teams.' },
-  { slug: 'agentsync', name: 'AgentSync', logo: clientLogo('agentsync.svg', 'agentsync', ['white']), description: 'Licensing and compliance infrastructure for insurance distribution.' },
+  { slug: 'agentsync', name: 'AgentSync', logo: clientLogo('agentsync.svg', 'agentsync'), description: 'Licensing and compliance infrastructure for insurance distribution.' },
   { slug: 'arthur', name: 'Arthur', logo: clientLogo('arthur.svg', 'arthur'), description: 'Monitoring and performance for machine learning models.' },
-  { slug: 'digits', name: 'Digits', logo: clientLogo('digits.svg', 'digits', ['#212529']), description: 'AI-powered accounting for startups and small businesses.' },
-  { slug: 'elation-health', name: 'Elation Health', logo: clientLogo('elation-health.png', 'elation-health', 'all', 0.92), description: 'Clinical-first EHR and billing for primary care.' },
-  { slug: 'patented', name: 'Patented.ai', logo: clientLogo('patented.svg', 'patented', 'all', 1.12), description: 'Powered by Reasoner, the reasoning engine for applications that demand the highest precision and accuracy.' },
-  { slug: 'lucra', name: 'Lucra', logo: clientLogo('lucrasports.svg', 'lucra', 'all', 0.82), description: 'A competitive loyalty platform that allows brands to easily integrate real-money skill games, tournaments, and peer-to-peer challenges into their apps.' },
+  { slug: 'digits', name: 'Digits', logo: clientLogo('digits.svg', 'digits'), description: 'AI-powered accounting for startups and small businesses.' },
+  { slug: 'elation-health', name: 'Elation Health', logo: clientLogo('elation-health.svg', 'elation-health', 0.92), description: 'Clinical-first EHR and billing for primary care.' },
+  { slug: 'patented', name: 'Patented.ai', logo: clientLogo('patented.svg', 'patented', 1.12), description: 'Powered by Reasoner, the reasoning engine for applications that demand the highest precision and accuracy.' },
+  { slug: 'lucra', name: 'Lucra', logo: clientLogo('lucrasports.svg', 'lucra', 0.82), description: 'A competitive loyalty platform that allows brands to easily integrate real-money skill games, tournaments, and peer-to-peer challenges into their apps.' },
   { slug: 'openzeppelin', name: 'OpenZeppelin', logo: clientLogo('openzeppelin.svg', 'openzeppelin'), description: 'Security audits and open-source tools for smart contracts.', url: 'https://www.openzeppelin.com/' },
-  { slug: 'spekit', name: 'Spekit', logo: clientLogo('spekit.svg', 'spekit', ['#333e52']), description: 'Just-in-time enablement for revenue teams.' },
-  { slug: 'momentum', name: 'Momentum', logo: clientLogo('momentum.svg', 'momentum', ['#252729']), description: 'AI agents work alongside your GTM team to close deals and expand business.' },
-  // Nazca is a single solid colour, but a brand purple that reads on both themes: kept as is.
-  { slug: 'nazca', name: 'Nazca', logo: clientLogo('nazca.svg', 'nazca', []), description: 'Revolutionary empowerment for founders and Latin Americans.' },
-  { slug: '535-west', name: '535 West', logo: clientLogo('535west.svg', '535-west', 'all', 1.08), description: 'A global private markets firm investing in the growth-stage leaders of frontier AI, defense, energy, robotics and more.' },
+  { slug: 'spekit', name: 'Spekit', logo: clientLogo('spekit.svg', 'spekit'), description: 'Just-in-time enablement for revenue teams.' },
+  { slug: 'momentum', name: 'Momentum', logo: clientLogo('momentum.svg', 'momentum'), description: 'AI agents work alongside your GTM team to close deals and expand business.' },
+  { slug: 'nazca', name: 'Nazca', logo: clientLogo('nazca.svg', 'nazca'), description: 'Revolutionary empowerment for founders and Latin Americans.' },
+  { slug: '535-west', name: '535 West', logo: clientLogo('535west.svg', '535-west', 1.08), description: 'A global private markets firm investing in the growth-stage leaders of frontier AI, defense, energy, robotics and more.' },
 ].map((c) => ({ kind: 'client' as const, services: WEBSITE, ...c }));
 
 /**

@@ -50,10 +50,16 @@ export const POST: APIRoute = async ({ request }) => {
     return json(503, { error: 'not_configured' });
   }
 
+  // CONTACT_TO may list several inboxes, comma-separated.
+  const to = (CONTACT_TO || site.email)
+    .split(',')
+    .map((address) => address.trim())
+    .filter(Boolean);
+
   const meta = [`${name} <${email}>`, type && `Project type: ${type}`].filter(Boolean);
   const { error } = await new Resend(RESEND_API_KEY).emails.send({
     from: CONTACT_FROM,
-    to: CONTACT_TO || site.email,
+    to,
     replyTo: email,
     subject: `New message from ${name}${type ? ` · ${type}` : ''}`,
     text: `${message}\n\n—\n${meta.join('\n')}`,

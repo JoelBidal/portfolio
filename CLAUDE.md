@@ -69,7 +69,7 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 - **Download every asset** from the Webflow CDN (`cdn.prod.website-files.com`) into this repo (`public/` or `src/assets/`). No CDN links in the new site. This includes the CV PDF and scripts Webflow hosted as `.txt` (three.js, TweenMax, hover-effect, ScrambleText, etc.).
 - **Libraries are installed as npm packages** (e.g. `gsap`, `three`), not script tags.
-- **Only the personal contact form must really send** (`name="contact"`). It posts to `src/pages/api/contact.ts` (Resend), the only on-demand route; every page stays prerendered. Sends from `contact@joelbidal.com.ar` (domain verified in Resend, DNS at Hostmar) to `site.email`. Only `RESEND_API_KEY` is required; see `.env.example`. Forms inside sideprojects are decorative practice; they don't need a backend.
+- **Only the personal contact form must really send** (`name="contact"`). It posts to `src/pages/api/contact.ts` (Resend), the only on-demand route; every page stays prerendered. Sends from `contact@joelbidal.com.ar` (domain verified in Resend, DNS at Hostmar) to `site.email` (`CONTACT_TO` overrides it, comma-separated). Only `RESEND_API_KEY` is required; see `.env.example`. Known issue (Dec 1, 2026): Hostmar/DonWeb's MX refuses connections from Resend (`421 4.4.1`), so `hello@` doesn't receive yet; Gmail is added to `CONTACT_TO` meanwhile and a ticket with Hostmar may be needed. Forms inside sideprojects are decorative practice; they don't need a backend.
 - Current site uses Hotjar + GA; decide with Joel before adding any analytics.
 
 ## Code layout

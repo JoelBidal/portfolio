@@ -26,7 +26,7 @@ export default defineConfig({
     schema: {
       // Set these in Vercel (Project → Settings → Environment Variables) and in a local .env.
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Inbox that receives the contact form. Defaults to site.email.
+      // Inbox(es) that receive the contact form, comma-separated. Defaults to site.email.
       CONTACT_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Sender. joelbidal.com.ar is verified in Resend; the address needs no real inbox.
       CONTACT_FROM: envField.string({

@@ -38,12 +38,13 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 | Token     | Light     | Dark      |
 | --------- | --------- | --------- |
-| `--bg`      | `#F3F3F1` | `#0F0F0F` |
+| `--bg`      | `#F5F5F3` | `#0F0F0F` |
 | `--surface` | `#FFFFFF` | `#1A1A1A` |
 | `--ink`     | `#111111` | `#EDEDEA` |
 | `--muted`   | `#6B6B6B` | `#9A9A96` |
 | `--line`    | `#EBEBE7` | `#222222` |
-| `--accent`  | `#2B50E8` | `#FF6B3D` (warm orange-red) |
+| `--accent`  | `#2B50E8` | `#7BFF92` (mint green) |
+| `--tile`    | `--surface` | `#161616` (client tiles, a touch darker than `--surface`) |
 
 - Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; gutter 32px (16px ≤720px).
 - **Radii**: `--radius` 9px (cards, panels, inputs), `--radius-sm` 6px (buttons, chips). Only dots/pills use 999px. Never hardcode radii. Borders are 1px `--line` (kept light).
@@ -52,11 +53,14 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 - **Every active state and every button uses `--accent`** (bg) with `--on-accent` (text), and `--accent-hover` on hover (a step towards `--ink`): filters, nav current page, chips, Esc, Visit site, Send. Exception: the design card slider (arrows, dots) stays neutral/dark.
 - Command palette: category hints are 9px mono uppercase plain text, no pill or border, like the client services (`Page`, no shortcut number); hover moves the selection.
 - **No arrows (↗ →) on links or buttons.** Arrow icons only where they are the control itself (slider/viewer prev-next).
-- Nav shortcuts are drawn as small keycaps (`.key`), separated from the label.
+- Nav shortcuts are drawn as small keycaps (`.key`, 14px, mono 8px like the filter counts), separated from the label.
+- Filter buttons: switching state snaps (`.segmented[data-switching]` disables transitions for two frames); only hover fades. A cross-fade between pressed states read as a flicker.
+- Index cards: border is `--line` at 60% (a step quieter than elsewhere).
 - **No text under cards** (no title/year captions). Names live in the viewer, in aria-labels and in the command palette.
 - **Theme** is **light by default**; dark only when the visitor picks it (`localStorage.theme`). The switch is instant: no reveal animation, transitions are suppressed during the swap.
-- **Sound**: very subtle, synthesized with Web Audio (`src/scripts/sound.ts`), **off by default**. Add `data-sound="tick|soft|shutter|confirm"` to any clickable element.
-- **Wordmark**: plain text "Joel Bidal" only. Joel will design his own logo later; don't propose new marks unless asked.
+- **Sound**: very subtle, synthesized with Web Audio (`src/scripts/sound.ts`), **on by default** (Dec 1, 2026); browsers only allow audio after the first interaction, which also unlocks the AudioContext. Turning it off is remembered (`localStorage.sound = 'off'`). Add `data-sound="tick|soft|shutter|confirm"` to any clickable element. Header icons use round caps and joins.
+- **Logo** (Joel's, Dec 1, 2026; source `src/assets/logo.svg`): eight dots in a ring, inlined in `Header.astro` at 22px in `--ink`, replacing the "Joel Bidal" text. Each dot breathes (scale 0.84, opacity 0.68, 4.8s, staggered) so a slow wave goes round; hover turns the ring 45°; still with reduced motion. Kept shallow on purpose so it never reads as a loading spinner. Favicon = the logo (`public/favicon.svg`, follows the OS colour scheme) + `public/apple-touch-icon.png`.
+- **Meta**: default title `Joel Bidal — Web developer & designer` (`site.role`); description echoes the hero.
 - Respect `prefers-reduced-motion`.
 - Write `backdrop-filter` **unprefixed only**. With both forms present, the production minifier keeps just `-webkit-backdrop-filter`, which Chrome ignores (no blur on Vercel, fine in dev).
 

@@ -646,6 +646,8 @@ const posters = new Map(
       // Last card of each column: its kind and where it starts.
       const last: Array<{ kind?: string; top: number }> = Array.from({ length: cols }, () => ({ top: 0 }));
       const isClient = (c: HTMLElement) => c.dataset.kind === 'clients';
+      // Only a mixed grid (the All filter) needs keeping clients apart.
+      const mixed = new Set(queue.map((c) => c.dataset.kind)).size > 1;
 
       /** Best column for a card, and the penalty paid there. */
       function spot(c: HTMLElement) {
@@ -655,7 +657,7 @@ const posters = new Map(
         let bestPenalty = 0;
         for (let k = 0; k < cols; k++) {
           let penalty = 0;
-          if (isClient(c) && cols > 1) {
+          if (mixed && isClient(c) && cols > 1) {
             if (last[k].kind === 'clients') penalty += w * 0.6;
             for (const n of [k - 1, k + 1]) {
               if (n < 0 || n >= cols || last[n].kind !== 'clients') continue;

@@ -99,11 +99,13 @@ const designs: Design[] = designMeta.map((d) => ({
   media: mediaOf(d.slug, d.title),
 }));
 
-// Recent clients first, then older ones. Every engagement so far was building the company website.
+// Recent clients first, then older ones. Most engagements were building the company website;
+// StudioLoom also included the design.
 // Descriptions of AgentSync, Arthur, Digits, Elation, OpenZeppelin, Spekit, Federato and Onaroll are drafts to check.
 // The third argument of clientLogo says which colours follow the theme ('all' = solid logo).
 const WEBSITE = ['Website development'];
 const clients: Client[] = [
+  { slug: 'studioloom', name: 'StudioLoom', logo: clientLogo('studioloom.svg', 'studioloom'), description: 'Small team of architects, designers, and makers based in Argentina.', services: ['Website development & design'] },
   { slug: 'federato', name: 'Federato', logo: clientLogo('federato.svg', 'federato', 'all', 0.88), description: 'AI-native underwriting platform for insurance carriers.', url: 'https://www.federato.ai/' },
   { slug: 'ledgebrook', name: 'Ledgebrook', logo: clientLogo('ledgebrook.svg', 'ledgebrook', ['#263030']), description: 'An AI-native specialty insurance platform built by insurance insiders.', url: 'https://www.ledgebrook.com/' },
   { slug: 'goose', name: 'Goose', logo: clientLogo('goose-pet.svg', 'goose', ['#1a1818', 'black']), description: 'Helps multi-service pet care businesses attract more customers, simplify operations, and unlock revenue potential.', url: 'https://www.goose.pet/' },

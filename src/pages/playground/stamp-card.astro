@@ -1,0 +1,404 @@
+---
+/**
+ * Stamp Card: four sets of stamp-like cards that tilt and slide through as you scroll.
+ * Rebuilt from the Webflow version, where the motion was a Webflow Interactions (IX3)
+ * scroll timeline; recreated in GSAP + ScrollTrigger with the same positions and ease.
+ * Design by Dev Nath, recreated by Joel as a practice exercise with his permission
+ * (the credit card at the end is part of the piece).
+ * Type: SF Pro on Apple devices (system font; never self-hosted), Inter elsewhere.
+ */
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+import noise from '../../assets/playground/noise.png';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/stamp-card/*.webp', { eager: true });
+const img = (name: string) => files[`../../assets/playground/stamp-card/${name}.webp`].default;
+const smallSizes = '(max-width: 479px) 90vw, 260px';
+const largeSizes = '(max-width: 767px) 90vw, 400px';
+---
+
+<Project
+  title="Stamp Card"
+  description="Stamp-like cards that tilt and slide through as you scroll. A practice recreation of a design by Dev Nath."
+>
+  <div class="sc" data-sc style={`--noise: url(${noise.src})`}>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="track" data-track>
+      <!-- 1. Square stamps: on screen at first, they leave first. -->
+      <section class="set" aria-label="Stamps, first set">
+        <div class="cards">
+          <article class="stamp is-edge" data-card="square">
+            <div class="media is-edge"><Image src={img('chinese-1')} alt="" widths={[300, 600]} sizes={smallSizes} loading="eager" /></div>
+            <div class="row is-edge">
+              <h2 class="h4">Life Pilot</h2>
+              <p class="h6">Est. 2025<br /><span class="tiny">Copyright</span></p>
+            </div>
+          </article>
+          <article class="stamp" data-card="square">
+            <div class="media"><Image src={img('chinese-7')} alt="" widths={[300, 600]} sizes={smallSizes} loading="eager" /></div>
+            <div class="row">
+              <h2 class="h4">Life Pilot</h2>
+              <p class="h6">Est. 2025<br /><span class="tiny">Copyright</span></p>
+            </div>
+          </article>
+          <article class="stamp is-edge is-reverse hide-mobile" data-card="square">
+            <div class="row is-edge">
+              <h2 class="h4">Life Pilot</h2>
+              <p class="h6">Est. 2025<br /><span class="tiny">Copyright</span></p>
+            </div>
+            <div class="media is-edge is-reverse">
+              <Image src={img('chinese-5')} alt="" widths={[300, 600]} sizes={smallSizes} loading="eager" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Horizontal pair. -->
+      <section class="set" aria-label="Stamps, second set">
+        <div class="cards">
+          <article class="stamp is-large" data-card="horizontal">
+            <div class="media is-large"><Image src={img('chinese-9')} alt="" widths={[400, 800]} sizes={largeSizes} /></div>
+            <div class="row is-large">
+              <h2 class="h5 gap">Taking care of the little things you forget</h2>
+              <p class="p">Helping you stay on track without the mental load.</p>
+            </div>
+          </article>
+          <article class="stamp is-large hide-mobile" data-card="horizontal">
+            <div class="row is-large">
+              <h2 class="h5 gap">Taking care of the little things you forget</h2>
+              <p class="p">Helping you stay on track without the mental load.</p>
+            </div>
+            <div class="media is-large"><Image src={img('chinese-8')} alt="" widths={[400, 800]} sizes={largeSizes} /></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. Vertical trio. -->
+      <section class="set" aria-label="Stamps, third set">
+        <div class="cards">
+          <article class="stamp is-large hide-mobile" data-card="vertical">
+            <div class="media is-vertical"><Image src={img('chinese-12')} alt="" widths={[300, 600]} sizes={smallSizes} /></div>
+            <div class="row is-large">
+              <h2 class="h4 gap">Your calm,<br />Personal co-pilot.</h2>
+              <p class="p">Helping you stay on track without the mental load.</p>
+            </div>
+          </article>
+          <article class="stamp is-large" data-card="vertical">
+            <div class="row is-large">
+              <h2 class="h4 gap">Making everyday Planning feel easier.</h2>
+              <p class="p">Organizes your day so nothing slips through.</p>
+            </div>
+            <div class="media is-vertical"><Image src={img('chinese-11')} alt="" widths={[300, 600]} sizes={smallSizes} /></div>
+          </article>
+          <article class="stamp is-large hide-mobile" data-card="vertical">
+            <div class="media is-vertical"><Image src={img('chinese-10')} alt="" widths={[300, 600]} sizes={smallSizes} /></div>
+            <div class="row is-large">
+              <h2 class="h4 gap">Taking care of the little things.</h2>
+              <p class="p">Keeps track of tasks and reminders so you don’t have to.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Credit. -->
+      <section class="set" aria-label="Credits">
+        <div class="cards is-single">
+          <article class="stamp is-large" data-card="close">
+            <div class="media is-large"><Image src={img('texture-card')} alt="" widths={[600, 1200]} sizes="(max-width: 767px) 90vw, 600px" /></div>
+            <div class="row is-large">
+              <h2 class="h5 gap">
+                Huge thanks to Dev Nath for giving me the opportunity to recreate the design of these cards on my
+                website as a practice exercise. Really grateful for the inspiration and trust.
+              </h2>
+              <p class="p">
+                Follow Dev on X <a href="https://x.com/devxnuj" target="_blank" rel="noopener noreferrer">@devxnuj</a> or check
+                his website: <a href="https://www.devanujnath.com/" target="_blank" rel="noopener noreferrer"
+                  >https://www.devanujnath.com/</a
+                >
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</Project>
+
+<style>
+  .sc {
+    --ink: #0e0e0e;
+    --paper: #f3f1e6;
+    min-height: 100dvh;
+    background: var(--ink);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+    text-wrap: pretty;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sc :is(h2, p) {
+    margin: 0;
+  }
+
+  /* Scroll length; the sets are fixed and stacked on top of each other. */
+  .track {
+    position: relative;
+    height: 500vh;
+  }
+  .set {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 50px 0;
+  }
+  .cards {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 812px;
+    perspective: 1000px;
+  }
+  .cards.is-single {
+    max-width: 600px;
+  }
+  /* Everything but the first set waits off screen (the script takes over). */
+  [data-card]:not([data-card='square']) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* ----- Stamp ----- */
+  .stamp {
+    position: relative;
+    width: 260px;
+    padding: 24px;
+    background: var(--paper);
+  }
+  /* Perforated edge: a dashed stroke in the page colour, half over the card. */
+  .stamp::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='0' ry='0' stroke='%230e0e0eFF' stroke-width='8' stroke-dasharray='10%2c 12' stroke-dashoffset='55' stroke-linecap='round'/%3e%3c/svg%3e");
+    pointer-events: none;
+  }
+  .stamp.is-edge {
+    padding: 0 0 24px;
+  }
+  .stamp.is-edge.is-reverse {
+    padding: 24px 0 0;
+  }
+  .stamp.is-large {
+    flex: 1;
+    padding: 0;
+  }
+
+  .media {
+    position: relative;
+    width: 100%;
+    min-height: 160px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+  .media.is-edge {
+    min-height: 184px;
+    border-radius: 0;
+  }
+  .media.is-edge.is-reverse {
+    margin: 24px 0 0;
+  }
+  .media.is-large {
+    min-height: 180px;
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+  .media.is-vertical {
+    min-height: 300px;
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+  .media :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .row.is-edge {
+    padding: 0 24px;
+  }
+  .row.is-large {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .h4 {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .h5 {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .gap {
+    margin-bottom: 5px !important;
+  }
+  .h6 {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .tiny {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+  .p {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .p a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .noise {
+    position: fixed;
+    inset: -10% 0 0 -10%;
+    z-index: 9;
+    width: 120%;
+    height: 120%;
+    background-image: var(--noise);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .noise {
+      inset: -15% 0 0 -15%;
+      width: 140%;
+      height: 140%;
+    }
+    .stamp.is-large {
+      flex: none;
+      width: 100%;
+      max-width: 400px;
+    }
+    .hide-mobile {
+      display: none;
+    }
+    .media.is-vertical {
+      min-height: 400px;
+    }
+    .cards {
+      flex-wrap: wrap;
+    }
+    .h5 {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 479px) {
+    .noise {
+      inset: -40% 0 0 -40%;
+      width: 200%;
+      height: 200%;
+    }
+    .set {
+      padding: 0 10px;
+    }
+    .stamp {
+      padding: 20px;
+    }
+    .media {
+      min-height: 140px;
+    }
+    .media.is-edge {
+      min-height: 164px;
+    }
+    .media.is-vertical {
+      min-height: 330px;
+    }
+    .row.is-edge {
+      padding: 0 20px;
+    }
+    .row.is-large {
+      padding: 20px;
+    }
+    .cards {
+      gap: 8px;
+    }
+    .sc {
+      text-wrap: balance;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-sc]');
+    if (!root) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cards = (kind: string) => [...root.querySelectorAll<HTMLElement>(`[data-card="${kind}"]`)];
+
+    // The Webflow timeline (IX3), scrubbed over the whole page. Positions are in
+    // timeline seconds, as in the original; ease 12 = power4.inOut. With reduced
+    // motion the sets only cross-fade.
+    const below = reduced ? {} : { rotationX: -25, y: () => innerHeight };
+    const above = reduced ? {} : { rotationX: 25, y: () => -innerHeight };
+    const rest = reduced ? {} : { rotationX: 0, y: 0 };
+    const vars = { duration: 1, ease: 'power4.inOut', stagger: 0.01 };
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: root.querySelector('[data-track]'),
+        start: 'clamp(top bottom)',
+        end: 'clamp(bottom top)',
+        scrub: 0.8,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.to(cards('square'), { autoAlpha: 0, ...above, ...vars }, 0.11)
+      .fromTo(cards('horizontal'), { autoAlpha: 0, ...below }, { autoAlpha: 1, ...rest, ...vars }, 0.24)
+      .to(cards('horizontal'), { autoAlpha: 0, ...above, ...vars }, 1.12)
+      .fromTo(cards('vertical'), { autoAlpha: 0, ...below }, { autoAlpha: 1, ...rest, ...vars }, 1.25)
+      .to(cards('vertical'), { autoAlpha: 0, ...above, ...vars }, 2.17)
+      .fromTo(cards('close'), { autoAlpha: 0, ...below }, { autoAlpha: 1, ...rest, ...vars, stagger: 0 }, 2.37);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

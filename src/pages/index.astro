@@ -1,27 +1,40 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ClientLogo from '../components/ClientLogo.astro';
-import { work, clientList, explorationList } from '../data/work';
+import { work, clientList, designList } from '../data/work';
 
 const clientCount = clientList.length;
-const explorationCount = explorationList.length;
+const designCount = designList.length;
 
-// Card sizes in the grid: 3 columns, 2 under 960px, 1 under 600px.
+// Justified rows: about 3 cards per row, 2 under 960px, 1 under 600px.
 const cardSizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 33vw';
 const widths = [640, 960, 1440, 2160, 2880];
+// Client tiles have no media of their own: they take the most common design shape.
+const CLIENT_RATIO = 16 / 10;
+const ratioOf = (src: { width: number; height: number }) => src.width / src.height;
+
+// Video posters: one optimized frame each.
+const posters = new Map(
+  await Promise.all(
+    designList
+      .flatMap((d) => d.media)
+      .filter((m) => m.video)
+      .map(async (m) => [m.video!, (await getImage({ src: m.src, width: 1080, format: 'webp' })).src] as const),
+  ),
+);
 ---
 
 <Base>
   <section class="hero">
-    <h1>I design interfaces and build them. Explorations and client work, side by side.</h1>
+    <h1>I build websites, and lately I design them too. Client sites and my own designs, side by side.</h1>
     <div class="segmented" role="group" aria-label="Filter work" data-filters>
       <button type="button" data-filter="all" aria-pressed="true" data-sound="tick">All</button>
       <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick">
         Clients<sup aria-hidden="true">{clientCount}</sup>
       </button>
-      <button type="button" data-filter="explorations" aria-pressed="false" data-sound="tick">
-        Explorations<sup aria-hidden="true">{explorationCount}</sup>
+      <button type="button" data-filter="designs" aria-pressed="false" data-sound="tick">
+        Designs<sup aria-hidden="true">{designCount}</sup>
       </button>
     </div>
   </section>
@@ -33,39 +46,56 @@ const widths = [640, 960, 1440, 2160, 2880];
           class="card"
           id={item.slug}
           data-card
-          data-kind={item.kind === 'exploration' ? 'explorations' : 'clients'}
-          aria-label={item.kind === 'exploration' ? item.title : item.name}
-          style={`animation-delay: ${Math.min(i, 8) * 50}ms`}
+          data-kind={item.kind === 'design' ? 'designs' : 'clients'}
+          aria-label={item.kind === 'design' ? item.title : item.name}
+          style={`--card-ar: ${(item.kind === 'design' ? ratioOf(item.media[0].src) : CLIENT_RATIO).toFixed(4)}; animation-delay: ${Math.min(i, 8) * 50}ms`}
         >
-          {item.kind === 'exploration' ? (
+          {item.kind === 'design' ? (
             /* One card per design. Variants live inside it, in a scroll-snap slider. */
-            <div class="media explo" data-explo={item.slug} data-title={item.title}>
+            <div class="media design" data-design={item.slug} data-title={item.title}>
               <div class="track" data-track>
-                {item.images.map((img, j) => (
+                {item.media.map((m, j) => (
                   <button
                     type="button"
                     class="slide"
                     data-slide
-                    data-label={img.label}
+                    data-label={m.label}
+                    /* The card takes the first variant's shape; others are shown whole inside it. */
+                    data-fit={Math.abs(ratioOf(m.src) - ratioOf(item.media[0].src)) < 0.005 ? undefined : 'contain'}
                     aria-label={
-                      item.images.length > 1
-                        ? `Look closer at ${item.title}, variant ${j + 1} of ${item.images.length}`
+                      item.media.length > 1
+                        ? `Look closer at ${item.title}, variant ${j + 1} of ${item.media.length}`
                         : `Look closer at ${item.title}`
                     }
-                    style={`--ar: ${img.src.width} / ${img.src.height}`}
+                    style={`--ar: ${m.src.width} / ${m.src.height}`}
                   >
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      widths={widths}
-                      sizes={cardSizes}
-                      loading={i < 3 && j === 0 ? 'eager' : 'lazy'}
-                      fetchpriority={i === 0 && j === 0 ? 'high' : 'auto'}
-                    />
+                    {m.video ? (
+                      <video
+                        src={m.video}
+                        poster={posters.get(m.video)}
+                        width={m.src.width}
+                        height={m.src.height}
+                        muted
+                        loop
+                        playsinline
+                        disablepictureinpicture
+                        preload="none"
+                        aria-label={m.alt}
+                      />
+                    ) : (
+                      <Image
+                        src={m.src}
+                        alt={m.alt}
+                        widths={widths}
+                        sizes={cardSizes}
+                        loading={i < 3 && j === 0 ? 'eager' : 'lazy'}
+                        fetchpriority={i === 0 && j === 0 ? 'high' : 'auto'}
+                      />
+                    )}
                   </button>
                 ))}
               </div>
-              {item.images.length > 1 && (
+              {item.media.length > 1 && (
                 <>
                   <button type="button" class="step prev" data-step="-1" aria-label="Previous variant" data-sound="tick">
                     <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -78,7 +108,7 @@ const widths = [640, 960, 1440, 2160, 2880];
                     </svg>
                   </button>
                   <span class="dots" aria-hidden="true">
-                    {item.images.map((_, j) => (
+                    {item.media.map((_, j) => (
                       <i class={j === 0 ? 'on' : undefined} />
                     ))}
                   </span>
@@ -117,8 +147,8 @@ const widths = [640, 960, 1440, 2160, 2880];
     }
   </section>
 
-  <!-- Exploration viewer: explorations have no detail pages, they open large here. -->
-  <dialog class="viewer" data-viewer aria-label="Exploration" tabindex="-1">
+  <!-- Design viewer: designs have no detail pages, they open large here. -->
+  <dialog class="viewer" data-viewer aria-label="Design" tabindex="-1">
     <div class="viewer-inner">
       <div class="viewer-media" data-viewer-media></div>
       <div class="viewer-bar">
@@ -156,13 +186,26 @@ const widths = [640, 960, 1440, 2160, 2880];
     text-wrap: balance;
   }
 
+  /* Justified rows: every card keeps its own shape, and the cards of a row share one
+     height. Width grows in proportion to the aspect ratio (--card-ar), from a target
+     row height (--row), so a row always fills the width without cropping anything. */
   .grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 0 var(--gutter);
+    container-type: inline-size;
+  }
+  /* The last row keeps the target height instead of stretching. */
+  .grid::after {
+    content: '';
+    flex: 999 1 0;
   }
   .card {
+    --row: calc(100cqw / 5.2);
+    flex: var(--card-ar) 1 calc(var(--card-ar) * var(--row));
+    min-width: 0;
+    transform-origin: 0 0;
     animation: card-in 500ms var(--ease-out) both;
   }
   .card[hidden] {
@@ -172,14 +215,14 @@ const widths = [640, 960, 1440, 2160, 2880];
     position: relative;
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: var(--card-ar);
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
   }
 
-  /* ----- Exploration: slider of variants ----- */
+  /* ----- Design: slider of variants ----- */
   .track {
     display: flex;
     height: 100%;
@@ -202,13 +245,16 @@ const widths = [640, 960, 1440, 2160, 2880];
     scroll-snap-align: start;
     cursor: zoom-in;
   }
-  .slide img {
+  .slide :is(img, video) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 600ms var(--ease-out);
   }
-  .slide:hover img {
+  .slide[data-fit='contain'] :is(img, video) {
+    object-fit: contain;
+  }
+  .slide:hover :is(img, video) {
     transform: scale(1.02);
   }
   .slide:focus-visible {
@@ -247,7 +293,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     right: 10px;
     transform: translate(-3px, -50%);
   }
-  .explo:hover .step,
+  .design:hover .step,
   .step:focus-visible {
     opacity: 1;
     transform: translate(0, -50%);
@@ -345,7 +391,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     flex: 1;
     margin: 0;
     max-width: 44ch;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.4;
     text-wrap: pretty;
     display: -webkit-box;
@@ -353,14 +399,15 @@ const widths = [640, 960, 1440, 2160, 2880];
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  /* Top row, shown with the panel: service pills left, Visit site right. */
+  /* Top row, shown with the panel: services left, Visit site right (same height). */
   .facts {
     position: absolute;
-    top: 12px;
-    left: 12px;
+    top: 10px;
+    left: 14px;
+    height: 24px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+    align-items: center;
+    gap: 12px;
     opacity: 0;
     transform: translateY(-4px);
     pointer-events: none;
@@ -368,15 +415,11 @@ const widths = [640, 960, 1440, 2160, 2880];
       opacity 250ms ease,
       transform 550ms var(--ease-out);
   }
-  /* Service tag: same pill as the command palette categories. */
+  /* Service: plain mono uppercase, like the other labels. */
   .tag {
-    padding: 3px 7px;
-    border-radius: 999px;
-    /* --line alone is too faint here: a touch of --muted. */
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 35%, transparent);
     font-family: var(--font-mono);
     font-size: 9px;
-    line-height: 1.2;
+    line-height: 1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
@@ -487,7 +530,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     cursor: zoom-out;
     animation: zoom-in 450ms var(--ease-out) both;
   }
-  .viewer-media .slide img {
+  .viewer-media .slide :is(img, video) {
     position: absolute;
     inset: 0;
     object-fit: contain;
@@ -551,8 +594,8 @@ const widths = [640, 960, 1440, 2160, 2880];
   }
 
   @media (max-width: 960px) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .card {
+      --row: calc(100cqw / 3.6);
     }
   }
   @media (max-width: 600px) {
@@ -560,8 +603,8 @@ const widths = [640, 960, 1440, 2160, 2880];
       padding-top: 48px;
       padding-bottom: 40px;
     }
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
+    .card {
+      --row: calc(100cqw / 1.2);
     }
   }
 </style>
@@ -569,7 +612,7 @@ const widths = [640, 960, 1440, 2160, 2880];
 <script>
   import { play } from '../scripts/sound';
 
-  type Filter = 'all' | 'explorations' | 'clients';
+  type Filter = 'all' | 'designs' | 'clients';
 
   function init() {
     const grid = document.querySelector<HTMLElement>('[data-grid]');
@@ -578,7 +621,8 @@ const widths = [640, 960, 1440, 2160, 2880];
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /** Show the cards for a filter, animating the ones that stay (FLIP). */
+    /** Show the cards for a filter, animating the ones that stay (FLIP: rows reflow,
+        so cards move and resize; the scale is uniform because each keeps its ratio). */
     function apply(filter: Filter, animate: boolean) {
       const before = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
       cards.forEach((c) => (c.hidden = filter !== 'all' && c.dataset.kind !== filter));
@@ -598,8 +642,9 @@ const widths = [640, 960, 1440, 2160, 2880];
         const now = c.getBoundingClientRect();
         const dx = was.left - now.left;
         const dy = was.top - now.top;
-        if (dx || dy) {
-          c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+        const scale = was.width / now.width;
+        if (dx || dy || Math.abs(scale - 1) > 0.002) {
+          c.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: 'none' }], {
             duration: 500,
             easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)',
           });
@@ -609,7 +654,7 @@ const widths = [640, 960, 1440, 2160, 2880];
 
     const params = new URLSearchParams(location.search);
     const first = params.get('filter');
-    apply(first === 'explorations' || first === 'clients' ? first : 'all', false);
+    apply(first === 'designs' || first === 'clients' ? first : 'all', false);
 
     buttons.forEach((b) => {
       b.onclick = () => {
@@ -623,8 +668,8 @@ const widths = [640, 960, 1440, 2160, 2880];
       };
     });
 
-    // ----- Exploration variants (inner slider) -----
-    const explos = [...grid.querySelectorAll<HTMLElement>('[data-explo]')];
+    // ----- Design variants (inner slider) -----
+    const designs = [...grid.querySelectorAll<HTMLElement>('[data-design]')];
     const slidesOf = (box: HTMLElement) => [...box.querySelectorAll<HTMLButtonElement>('[data-slide]')];
     const trackOf = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-track]')!;
     const indexOf = (track: HTMLElement) => Math.round(track.scrollLeft / track.clientWidth);
@@ -636,7 +681,7 @@ const widths = [640, 960, 1440, 2160, 2880];
       track.scrollTo({ left: target * track.clientWidth, behavior: smooth && !reduced ? 'smooth' : 'instant' });
     }
 
-    explos.forEach((box) => {
+    designs.forEach((box) => {
       const track = trackOf(box);
       const dots = [...box.querySelectorAll<HTMLElement>('.dots i')];
       if (dots.length < 2) return;
@@ -657,10 +702,29 @@ const widths = [640, 960, 1440, 2160, 2880];
       });
     });
 
-    // ----- Exploration viewer: walks every image, variants included -----
+    // ----- Videos: play while on screen (posters only with reduced motion) -----
+    const videos = [...grid.querySelectorAll<HTMLVideoElement>('video')];
+    if (!reduced && videos.length) {
+      const watch = new IntersectionObserver(
+        (items) => {
+          for (const { target, isIntersecting } of items) {
+            const video = target as HTMLVideoElement;
+            if (isIntersecting) {
+              video.preload = 'auto';
+              video.play().catch(() => {});
+            } else video.pause();
+          }
+        },
+        { threshold: 0.25 },
+      );
+      videos.forEach((v) => watch.observe(v));
+      document.addEventListener('astro:before-swap', () => watch.disconnect(), { once: true });
+    }
+
+    // ----- Design viewer: walks every image, variants included -----
     const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]')!;
     const media = viewer.querySelector<HTMLElement>('[data-viewer-media]')!;
-    const entries = explos.flatMap((box, e) => {
+    const entries = designs.flatMap((box, e) => {
       const slides = slidesOf(box);
       return slides.map((slide, v) => ({ box, slide, e, v, count: slides.length }));
     });
@@ -708,6 +772,15 @@ const widths = [640, 960, 1440, 2160, 2880];
         );
         clone.append(hi);
       }
+      // Videos carry on from the frame the card was showing.
+      const video = clone.querySelector('video');
+      if (video) {
+        const card = slide.querySelector('video')!;
+        video.muted = true;
+        video.preload = 'auto';
+        video.currentTime = card.currentTime;
+        video.play().catch(() => {});
+      }
       if (dir) {
         clone.setAttribute('data-step-anim', '');
         clone.style.setProperty('--dir', String(dir));
@@ -721,8 +794,8 @@ const widths = [640, 960, 1440, 2160, 2880];
       viewer.querySelector('[data-viewer-variant]')!.textContent =
         count > 1 ? `${label ? `${label} · ` : ''}${v + 1}/${count}` : '';
       viewer.querySelector('[data-viewer-pos]')!.textContent =
-        `${String(e + 1).padStart(2, '0')} / ${String(explos.length).padStart(2, '0')}`;
-      history.replaceState(history.state, '', `${location.pathname}${location.search}#${box.dataset.explo}`);
+        `${String(e + 1).padStart(2, '0')} / ${String(designs.length).padStart(2, '0')}`;
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#${box.dataset.design}`);
     }
     function open(k: number) {
       show(k);
@@ -751,6 +824,7 @@ const widths = [640, 960, 1440, 2160, 2880];
     };
     document.addEventListener('keydown', viewerKeys, true);
     viewer.onclose = () => {
+      media.querySelector('video')?.pause();
       history.replaceState(history.state, '', `${location.pathname}${location.search}`);
       // Leave the card on the variant that was last seen.
       const entry = entries[current];
@@ -806,10 +880,10 @@ const widths = [640, 960, 1440, 2160, 2880];
     );
 
     // ----- Deep links from the command palette -----
-    // /?filter=explorations#mora opens the viewer; /?filter=clients#client-c opens the info.
+    // /?filter=designs#mora opens the viewer; /?filter=clients#federato opens the info.
     const hash = location.hash.slice(1);
     if (hash) {
-      const k = entries.findIndex((entry) => entry.box.dataset.explo === hash);
+      const k = entries.findIndex((entry) => entry.box.dataset.design === hash);
       if (k >= 0) open(k);
       const client = clients.find((c) => c.closest('[data-card]')?.id === hash);
       if (client) {

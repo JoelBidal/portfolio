@@ -18,7 +18,7 @@ interface Props {
 
 const {
   title,
-  description = 'Joel Bidal is a designer and developer based in Rosario, Argentina. Explorations, client work, experiments and photography.',
+  description = 'Joel Bidal builds websites, and lately designs them too. Client sites, his own designs, experiments and photography, from Rosario, Argentina.',
 } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);

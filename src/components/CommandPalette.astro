@@ -1,11 +1,11 @@
 ---
 import { nav } from '../data/site';
-import { explorationList, clientList } from '../data/work';
+import { designList, clientList } from '../data/work';
 import { experiments } from '../data/playground';
 
 const entries = [
   ...nav.map((n) => ({ label: n.label, hint: 'Page', href: n.href })),
-  ...explorationList.map((e) => ({ label: e.title, hint: 'Exploration', href: `/?filter=explorations#${e.slug}` })),
+  ...designList.map((d) => ({ label: d.title, hint: 'Design', href: `/?filter=designs#${d.slug}` })),
   // Clients with a live site open it; the rest open their info card on the index.
   ...clientList.map((c) => ({
     label: c.name,
@@ -21,7 +21,7 @@ const entries = [
     <input
       type="text"
       data-palette-input
-      placeholder="Jump to a page, exploration or experiment"
+      placeholder="Jump to a page, design or experiment"
       aria-label="Search"
       autocomplete="off"
       spellcheck="false"

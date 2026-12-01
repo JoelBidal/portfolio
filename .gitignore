@@ -14,3 +14,9 @@ npm-debug.log*
 
 # macOS
 .DS_Store
+
+# Full-quality source media (too heavy for git), see scripts/encode-video.swift
+originals/
+
+# Vercel build output
+.vercel/

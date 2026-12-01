@@ -1,0 +1,444 @@
+---
+/**
+ * Flip Animation: ten photos fly through a GSAP Flip choreography (dots → row →
+ * column → stack → full-screen slides), then scrolling fades from one to the next.
+ * Rebuilt from the Webflow version (same steps, timings and eases).
+ * Type: SF Pro on Apple devices (system font; never self-hosted), Inter elsewhere.
+ */
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+import noise from '../../assets/playground/noise.png';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/flip-animation/*.webp', { eager: true });
+const photo = (n: number) => files[`../../assets/playground/flip-animation/flip-${String(n).padStart(2, '0')}.webp`].default;
+
+// Slide n (1–10) shows flip-NN. All shot on a Fujifilm X-T2, 18mm f/6.3.
+const slides = [
+  { city: 'Paris', date: 'November 21, 2025', shutter: '1/400s' },
+  { city: 'Paris', date: 'November 19, 2025', shutter: '1/1000s' },
+  { city: 'Paris', date: 'November 22, 2025', shutter: '1/80s' },
+  { city: 'London', date: 'November 14, 2025', shutter: '1/6400s' },
+  { city: 'Paris', date: 'November 21, 2025', shutter: '1/800s' },
+  { city: 'London', date: 'November 17, 2025', shutter: '1/320s' },
+  { city: 'London', date: 'November 17, 2025', shutter: '1/100s' },
+  { city: 'London', date: 'November 17, 2025', shutter: '1/320s' },
+  { city: 'Vatican City', date: 'November 27, 2025', shutter: '1/250s' },
+  { city: 'Rome', date: 'November 28, 2025', shutter: '1/6400s' },
+].map((s, i) => ({ ...s, index: i + 1 }));
+// The loader lists them backwards, like the original.
+const loaderOrder = [...slides].reverse();
+---
+
+<Project
+  title="Flip Animation"
+  description="Ten photos fly through a GSAP Flip sequence into a full-screen slider you scroll through."
+>
+  <div class="fl" data-fl style={`--noise: url(${noise.src})`}>
+    <!-- Intro: the photos start here and are moved into the slides by Flip. -->
+    <section class="load" aria-hidden="true">
+      <div class="load-row" data-load-row>
+        {
+          loaderOrder.map((s) => (
+            <div class="load-box" data-load-box>
+              <Image
+                src={photo(s.index)}
+                alt={`${s.city}, ${s.date}`}
+                widths={[800, 1500]}
+                sizes="(max-width: 767px) 100vw, 750px"
+                loading="eager"
+                class="photo"
+                data-index={s.index}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="slides" data-slides aria-label="Photos">
+      <div class="track">
+        {
+          slides.map((s) => (
+            <div class="row" data-row style={`z-index: ${11 - s.index}`}>
+              <div class="meta">
+                <span class="strong">{s.city}</span>
+                <span class="small">{s.date}</span>
+              </div>
+              <div class="box" data-box data-index={s.index} />
+              <div class="meta is-right">
+                <span class="small">
+                  Fujifilm X-T2
+                  <br />
+                  18mm f/6.3
+                  <br />
+                  {s.shutter}
+                </span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <div class="dots" data-dots aria-hidden="true">
+        {slides.map((_, i) => <i class={i === 0 ? 'is-active' : undefined} />)}
+      </div>
+    </section>
+
+    <div class="noise" aria-hidden="true"></div>
+  </div>
+</Project>
+
+<style>
+  .fl {
+    --ink: #110b0b;
+    min-height: 100dvh;
+    background: #f3f1e6;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.2;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* The site nav fades in at the end of the intro (the script sets it visible). */
+  :global(body:has([data-fl]) .site-nav) {
+    opacity: 0;
+  }
+
+  /* ----- Intro ----- */
+  .load {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .load-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .load-row.is-column {
+    flex-direction: column;
+  }
+  .load-box {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    overflow: hidden;
+    background: var(--ink);
+    opacity: 0;
+  }
+  .load-row.is-loaded .load-box {
+    position: relative;
+  }
+  .load-row.is-column .load-box {
+    width: 40px;
+  }
+  .photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ----- Slides: fixed and stacked, the track gives the scroll length ----- */
+  .slides {
+    position: relative;
+    z-index: 10;
+  }
+  .track {
+    min-height: 1000vh;
+  }
+  .row {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1200px;
+    height: 100vh;
+    margin: 0 auto;
+  }
+  .meta {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 100px;
+    opacity: 0;
+  }
+  .meta.is-right {
+    text-align: right;
+  }
+  .strong {
+    font-weight: 500;
+  }
+  .small {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 750px;
+    height: 75%;
+    max-height: 500px;
+    overflow: hidden;
+  }
+
+  .dots {
+    position: fixed;
+    top: 20px;
+    right: 0;
+    left: 0;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    max-width: 200px;
+    margin: 0 auto;
+    padding: 10px;
+    opacity: 0;
+  }
+  .dots i {
+    width: 3px;
+    height: 3px;
+    background: var(--ink);
+    opacity: 0.05;
+    transition:
+      width 400ms ease-in-out,
+      opacity 400ms ease-in-out;
+  }
+  .dots i.is-active {
+    width: 6px;
+    opacity: 1;
+  }
+
+  /* Paper grain over the background (under the slides, like the original). */
+  .noise {
+    position: fixed;
+    inset: -10% 0 0 -10%;
+    z-index: 9;
+    width: 120%;
+    height: 120%;
+    background-image: var(--noise);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .row {
+      flex-direction: column;
+      padding: 0 10px;
+    }
+    .meta,
+    .meta.is-right {
+      justify-content: flex-end;
+      align-items: center;
+      width: 100%;
+      padding: 40px 0;
+      text-align: center;
+    }
+    .meta.is-right {
+      justify-content: flex-start;
+    }
+    .box {
+      height: 70vw;
+      max-height: 100%;
+    }
+    .noise {
+      inset: -15% 0 0 -15%;
+      width: 140%;
+      height: 140%;
+    }
+  }
+  @media (max-width: 479px) {
+    .box {
+      max-width: 100%;
+    }
+    .noise {
+      inset: -40% 0 0 -40%;
+      width: 200%;
+      height: 200%;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(Flip, ScrollTrigger);
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-fl]');
+    if (!root) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const html = document.documentElement;
+    const loadRow = root.querySelector<HTMLElement>('[data-load-row]')!;
+    const wrappers = [...root.querySelectorAll<HTMLElement>('[data-load-box]')];
+    const photos = [...loadRow.querySelectorAll<HTMLImageElement>('img')];
+    const boxes = [...root.querySelectorAll<HTMLElement>('[data-box]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const dotsWrap = root.querySelector<HTMLElement>('[data-dots]')!;
+    const dots = [...dotsWrap.querySelectorAll('i')];
+    const nav = document.querySelector<HTMLElement>('.site-nav');
+    const textsOf = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>('.meta')];
+
+    /** Each photo goes into the slide with the same index. */
+    const moveIntoSlides = () =>
+      photos.forEach((img) => boxes.find((b) => b.dataset.index === img.dataset.index)?.append(img));
+
+    const unlock = () => {
+      html.style.removeProperty('overflow');
+      ScrollTrigger.refresh();
+    };
+
+    // ----- Scroll: each slide fades out to reveal the one below -----
+    const master = gsap.timeline({
+      scrollTrigger: {
+        trigger: root.querySelector('[data-slides]'),
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        onUpdate: (self) => {
+          const index = Math.round(self.progress * (rows.length - 1));
+          dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+        },
+      },
+    });
+    rows.forEach((row, i) => {
+      const texts = textsOf(row);
+      const slide = gsap.timeline();
+      if (i > 0) slide.fromTo(texts, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' });
+      // The last slide stays, so the page never ends blank.
+      if (i < rows.length - 1) {
+        slide
+          .to(boxes[i], { opacity: 0, duration: 0.3, ease: 'power2.in' })
+          .to(texts, { opacity: 0, duration: 0.3, ease: 'power2.out' });
+      }
+      master.add(slide, i);
+    });
+
+    if (reduced) {
+      moveIntoSlides();
+      gsap.set([...textsOf(rows[0]), dotsWrap], { opacity: 1 });
+      if (nav) nav.style.opacity = '1';
+      return cleanupOnLeave();
+    }
+
+    // ----- Intro (steps, timings and eases from the original) -----
+    html.style.overflow = 'hidden';
+    gsap.set(photos, { opacity: 0 });
+    const flipWith = (change: () => void, vars: Flip.FromToVars) => {
+      const state = Flip.getState(wrappers);
+      change();
+      Flip.from(state, vars);
+    };
+    const tl = gsap.timeline({ paused: true });
+    tl
+      // 1. The boxes appear from nothing, stacked in the centre.
+      .fromTo(
+        wrappers,
+        { opacity: 0, scale: 0 },
+        { opacity: 1, scale: 1, duration: 0.8, ease: 'circ.inOut', stagger: { each: 0.005, from: 'center' } },
+      )
+      // 2. They spread into a row…
+      .add(() =>
+        flipWith(() => loadRow.classList.add('is-loaded'), {
+          duration: 0.8,
+          ease: 'circ.inOut',
+          stagger: { each: 0.05, from: 'center' },
+        }),
+      )
+      // 3. …and the photos show through.
+      .to(photos, { opacity: 1, duration: 0.5, ease: 'circ.inOut', stagger: { each: 0.05, from: 'center' } }, '<+.5')
+      .set(wrappers, { backgroundColor: 'transparent' })
+      // 4. Row → column.
+      .add(
+        () =>
+          flipWith(() => loadRow.classList.add('is-column'), {
+            duration: 0.8,
+            ease: 'circ.inOut',
+            stagger: { each: 0.03, from: 'center' },
+          }),
+        '+=.5',
+      )
+      // 5. Column → one stack in the centre.
+      .add(
+        () =>
+          flipWith(() => loadRow.classList.remove('is-loaded'), {
+            duration: 0.8,
+            ease: 'expo.inOut',
+            stagger: { each: 0.02, from: 'end' },
+          }),
+        '+=1.5',
+      )
+      // 6. Each photo flies to its slide.
+      .add(() => {
+        const state = Flip.getState(photos, { props: 'opacity', simple: true });
+        moveIntoSlides();
+        Flip.from(state, {
+          duration: 1,
+          ease: 'expo.inOut',
+          stagger: { each: 0.02, from: 'center' },
+          absolute: true,
+          prune: true,
+          zIndex: 100,
+          onComplete: unlock,
+        });
+      }, '+=1')
+      // 7. Then the dots and the nav.
+      .fromTo(dotsWrap, { y: -10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'circ.inOut' }, '+=.8');
+    if (nav) {
+      tl.fromTo(
+        nav,
+        { xPercent: -50, y: 10, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: 'circ.inOut', clearProps: 'transform' },
+        '<',
+      );
+    }
+    // The first slide's texts, on the original's clock.
+    tl.fromTo(textsOf(rows[0]), { opacity: 0 }, { opacity: 1, duration: 1, ease: 'power2.out' }, 5.8);
+
+    // Start once the photos are ready (the original waited for window load).
+    Promise.race([
+      Promise.all(photos.map((img) => img.decode().catch(() => {}))),
+      new Promise((r) => setTimeout(r, 2500)),
+    ]).then(() => {
+      if (root.isConnected) tl.play();
+    });
+
+    return cleanupOnLeave(tl);
+
+    function cleanupOnLeave(timeline?: gsap.core.Timeline) {
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          timeline?.kill();
+          master.scrollTrigger?.kill();
+          master.kill();
+          html.style.removeProperty('overflow');
+          if (nav) gsap.set(nav, { clearProps: 'all' });
+        },
+        { once: true },
+      );
+    }
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

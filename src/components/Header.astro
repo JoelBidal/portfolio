@@ -1,9 +1,43 @@
 ---
 import { site } from '../data/site';
+
+/**
+ * Logo motion (Joel picked "B1, float and return", Dec 1, 2026): every 10 s the dots
+ * rest in the ring, drift apart on slow paths of their own, and settle back.
+ * The paths are sampled here into one CSS keyframe list per dot, so it runs as a
+ * plain CSS animation (no script, nothing on the main thread).
+ */
+const CYCLE = 10; // seconds
+const AMP = 10; // drift, in viewBox units (the logo is 265 wide)
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// Rest 2.6 s, drift in 1.6 s, float 3.6 s, settle 2.2 s.
+const envelope = (c: number) =>
+  c < 2.6 ? 0 : c < 4.2 ? ease((c - 2.6) / 1.6) : c < 7.8 ? 1 : 1 - ease((c - 7.8) / 2.2);
+const STEPS = 60;
+const logoKeyframes = Array.from({ length: 8 }, (_, i) => {
+  const px = 4.5 + rnd() * 3.5;
+  const py = 5.5 + rnd() * 4;
+  const f1 = rnd() * 6.28;
+  const f2 = rnd() * 6.28;
+  const frames = Array.from({ length: STEPS + 1 }, (_, n) => {
+    const t = (n / STEPS) * CYCLE;
+    const e = envelope(t);
+    const x = Math.sin((t * 6.28) / px + f1) * AMP * e;
+    const y = Math.cos((t * 6.28) / py + f2) * AMP * e;
+    const sc = 1 + Math.sin((t * 6.28) / (px * 1.3) + f2) * 0.035 * e;
+    return `${((n / STEPS) * 100).toFixed(2)}%{transform:translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${sc.toFixed(4)})}`;
+  }).join('');
+  return `@keyframes logo-float-${i}{${frames}}.site-header .logo .dot:nth-child(${i + 1}){animation-name:logo-float-${i}}`;
+}).join('') +
+  // Hover lines the dots up in the ring (at 26px the drift is about a pixel). Still with reduced motion.
+  '.site-header .logo:hover .dot,.site-header .logo:focus-visible .dot{animation-name:none}' +
+  '@media (prefers-reduced-motion: reduce){.site-header .logo .dot{animation-name:none}}';
 ---
 
 <header class="site-header">
-  <!-- Logo: eight dots in a ring; a slow breathing wave goes round it. -->
+  <!-- Logo: eight dots in a ring that now and then drift apart and settle back. -->
   <a href="/" class="logo" aria-label={`${site.name}, home`} data-sound="tick">
     <svg viewBox="0 0 265 265" aria-hidden="true">
       <g class="ring">
@@ -55,6 +89,7 @@ import { site } from '../data/site';
     </button>
   </div>
 </header>
+<Fragment set:html={`<style>${logoKeyframes}</style>`} />
 
 <style>
   .site-header {
@@ -81,41 +116,16 @@ import { site } from '../data/site';
     overflow: visible;
     fill: currentColor;
   }
-  /* Hover: the ring turns one step (45°). */
-  .ring {
-    transform-box: view-box;
-    transform-origin: center;
-    transition: transform 700ms var(--ease-out);
-  }
-  .logo:hover .ring,
-  .logo:focus-visible .ring {
-    transform: rotate(45deg);
-  }
-  /* Each dot breathes in turn, so a soft wave goes round the ring forever.
-     Only transform and opacity, on eight small paths: cheap. */
+  /* Each dot floats on its own sampled path (keyframes generated above), linear
+     between samples so it never stops and starts. Transform only. */
   .dot {
     transform-box: fill-box;
     transform-origin: center;
-    /* Slow and shallow, so it reads as alive, not as a loading spinner. */
-    animation: breathe 4.8s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.6s);
+    animation-duration: 10s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
-  @keyframes breathe {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-    50% {
-      transform: scale(0.84);
-      opacity: 0.68;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dot {
-      animation: none;
-    }
-  }
+  /* Names, hover and reduced motion are in the generated <style> below the header. */
   .tools {
     display: flex;
     align-items: center;

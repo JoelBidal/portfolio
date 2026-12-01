@@ -1,7 +1,7 @@
 export const site = {
   name: 'Joel Bidal',
   role: 'Designer & developer',
-  location: 'Rosario, AR',
+  location: 'Rosario, Argentina',
   timeZone: 'America/Argentina/Cordoba',
   email: 'hello@joelbidal.com.ar',
   openToWork: true,

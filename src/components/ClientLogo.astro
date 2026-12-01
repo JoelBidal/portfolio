@@ -1,0 +1,45 @@
+---
+/**
+ * A client logo at a consistent optical size. SVGs are inlined with their
+ * brand colours (solid parts follow --ink); raster logos are tinted masks.
+ * Width is a percentage of the parent's width.
+ */
+import { logoWidth, type ClientLogo } from '../data/logos';
+
+interface Props {
+  logo: ClientLogo;
+  /** Target area, see logoWidth(). Smaller places use a smaller area. */
+  area?: number;
+  max?: number;
+}
+
+const { logo, area, max } = Astro.props;
+const style = `--w: ${(logoWidth(logo.ratio, area, max) * logo.scale).toFixed(2)}%; aspect-ratio: ${logo.ratio.toFixed(4)};`;
+---
+
+{
+  logo.kind === 'svg' ? (
+    <span class="client-logo" style={style} set:html={logo.markup} />
+  ) : (
+    <span class="client-logo is-mask" style={`${style} --logo: url(${JSON.stringify(logo.src)});`} />
+  )
+}
+
+<style>
+  .client-logo {
+    display: block;
+    flex-shrink: 0;
+    width: var(--w);
+    color: var(--ink);
+  }
+  .client-logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .is-mask {
+    background: var(--ink);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+</style>

@@ -45,14 +45,14 @@ import { site, projectTypes } from '../data/site';
         </label>
         <div class="actions">
           <span class="note mono" data-form-status aria-live="polite">Name, email and message are required · ⌘↵ to send</span>
-          <button type="submit" class="send" data-send>Send message →</button>
+          <button type="submit" class="send" data-send>Send message</button>
         </div>
       </form>
 
       <div class="sent" data-sent hidden tabindex="-1">
         <span class="sent-title">Message sent. Thanks!</span>
         <span class="muted">I usually reply within two working days.</span>
-        <button type="button" class="again mono" data-again>Send another →</button>
+        <button type="button" class="again mono" data-again>Send another</button>
       </div>
     </section>
 
@@ -63,7 +63,7 @@ import { site, projectTypes } from '../data/site';
             <span class="pulse" aria-hidden="true" />
             <span>Open to work</span>
             <span class="mono muted small">
-              Rosario · <span data-local-time data-tz={site.timeZone}>--:--</span>
+              <span data-local-time data-tz={site.timeZone}>--:--</span> in Rosario
             </span>
           </div>
         )
@@ -87,7 +87,7 @@ import { site, projectTypes } from '../data/site';
             site.socials.map((s) => (
               <li>
                 <a class="lnk" href={s.href} target="_blank" rel="noopener noreferrer">
-                  {s.label} <span class="arrow">↗</span>
+                  {s.label}
                 </a>
               </li>
             ))
@@ -146,7 +146,7 @@ import { site, projectTypes } from '../data/site';
   input:not([type='radio']),
   textarea {
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radius);
     padding: 12px 14px;
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
@@ -197,10 +197,16 @@ import { site, projectTypes } from '../data/site';
   .chip span:active {
     transform: scale(0.95);
   }
+  .chip:hover span {
+    background: var(--ph);
+  }
+  .chip:hover input:checked + span {
+    background: var(--accent-hover);
+  }
   .chip input:checked + span {
-    background: var(--ink);
-    color: var(--bg);
-    box-shadow: 0 0 0 1px var(--ink);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
   .chip input:focus-visible + span {
     outline: 2px solid var(--accent);
@@ -221,15 +227,19 @@ import { site, projectTypes } from '../data/site';
   }
   .send {
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radius);
     padding: 12px 18px;
     background: var(--accent);
     color: var(--on-accent);
     font-size: 14px;
     white-space: nowrap;
     transition:
+      background-color 150ms ease,
       transform 150ms var(--ease-out),
       opacity 150ms ease;
+  }
+  .send:hover:not([disabled]) {
+    background: var(--accent-hover);
   }
   .send:active {
     transform: scale(0.97);
@@ -289,7 +299,7 @@ import { site, projectTypes } from '../data/site';
     align-items: center;
     gap: 10px;
     padding: 12px 14px;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
     font-size: 14px;
@@ -324,7 +334,7 @@ import { site, projectTypes } from '../data/site';
     gap: 12px;
     border: 0;
     padding: 12px 14px;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
     font-size: 15px;
@@ -359,9 +369,6 @@ import { site, projectTypes } from '../data/site';
   }
   .lnk:hover {
     padding-left: 8px;
-  }
-  .arrow {
-    color: var(--accent);
   }
 
   @media (max-width: 860px) {
@@ -417,7 +424,7 @@ import { site, projectTypes } from '../data/site';
         status.textContent = 'That didn’t go through. Try again, or write to the email on the right.';
       } finally {
         send.disabled = false;
-        send.textContent = 'Send message →';
+        send.textContent = 'Send message';
       }
     };
 

@@ -14,7 +14,7 @@ export default defineConfig({
   redirects: {
     '/lets-talk': '/contact',
     '/works': '/',
-    '/explorations': '/?filter=explorations',
+    '/explorations': '/?filter=designs',
     // TODO: point /resume at the PDF once it is copied from the Webflow CDN into /public.
     // TODO: add '/bluehue' -> its Netlify URL, and the archived sideproject routes.
   },

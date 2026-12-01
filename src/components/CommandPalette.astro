@@ -1,12 +1,17 @@
 ---
 import { nav } from '../data/site';
-import { explorationList, clientList } from '../data/work';
+import { designList, clientList } from '../data/work';
 import { experiments } from '../data/playground';
 
 const entries = [
-  ...nav.map((n) => ({ label: n.label, hint: `Page · ${n.key}`, href: n.href })),
-  ...explorationList.map((e) => ({ label: e.title, hint: 'Exploration', href: `/?filter=explorations#${e.slug}` })),
-  ...clientList.map((c) => ({ label: c.title, hint: 'Client ↗', href: c.url })),
+  ...nav.map((n) => ({ label: n.label, hint: 'Page', href: n.href })),
+  ...designList.map((d) => ({ label: d.title, hint: 'Design', href: `/?filter=designs#${d.slug}` })),
+  // Clients with a live site open it; the rest open their info card on the index.
+  ...clientList.map((c) => ({
+    label: c.name,
+    hint: 'Client',
+    href: c.url ?? `/?filter=clients#${c.slug}`,
+  })),
   ...experiments.map((x) => ({ label: x.title, hint: 'Playground', href: x.href })),
 ];
 ---
@@ -16,7 +21,7 @@ const entries = [
     <input
       type="text"
       data-palette-input
-      placeholder="Jump to a page, exploration or experiment…"
+      placeholder="Jump to a page, design or experiment"
       aria-label="Search"
       autocomplete="off"
       spellcheck="false"
@@ -43,7 +48,7 @@ const entries = [
     margin: 14vh auto auto;
     padding: 0;
     border: 0;
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--ink);
     box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgb(0 0 0 / 0.2);
@@ -69,8 +74,11 @@ const entries = [
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 15px;
+    font-size: 14px;
     outline: none;
+  }
+  input::placeholder {
+    color: var(--muted);
   }
   ul {
     list-style: none;
@@ -82,16 +90,26 @@ const entries = [
   li a {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
     font-size: 14px;
+    transition: background-color 120ms ease;
   }
+  /* Mouse and keyboard share one highlight (hover moves the selection). */
   li[aria-selected='true'] a {
     background: var(--ph);
   }
+  /* Category pill. */
+  /* Category: plain mono uppercase, like the client services. */
   .hint {
-    font-size: 11px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
     color: var(--muted);
   }
   .empty {

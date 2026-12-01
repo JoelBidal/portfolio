@@ -41,19 +41,18 @@ const placed = frames.map((frame) => {
   return { ...frame, ...cell };
 });
 
-const count = (f: 'digital' | 'analog') => frames.filter((x) => x.format === f).length;
 const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
 ---
 
-<Base title="Photography" description="Photographs and short videos by Joel Bidal, on digital and film." footer={false}>
+<Base title="Photography" description="Photographs and short videos by Joel Bidal, on digital and film.">
   <section class="photography" data-photography data-cols={COLS} data-rows={ROWS}>
     <h1 class="visually-hidden">Photography</h1>
 
     <div class="toolbar">
       <div class="segmented" role="group" aria-label="Filter by format">
-        <button type="button" data-filter-format="all" aria-pressed="true" data-sound="tick">All <span class="count">{frames.length}</span></button>
-        <button type="button" data-filter-format="digital" aria-pressed="false" data-sound="tick">Digital <span class="count">{count('digital')}</span></button>
-        <button type="button" data-filter-format="analog" aria-pressed="false" data-sound="tick">Analog <span class="count">{count('analog')}</span></button>
+        <button type="button" data-filter-format="all" aria-pressed="true" data-sound="tick">All</button>
+        <button type="button" data-filter-format="digital" aria-pressed="false" data-sound="tick">Digital</button>
+        <button type="button" data-filter-format="analog" aria-pressed="false" data-sound="tick">Analog</button>
       </div>
     </div>
     <span class="hint mono" data-hint aria-live="polite">Click any frame to look closer</span>
@@ -99,9 +98,9 @@ const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
         <span class="muted" data-cap-details></span>
       </div>
       <div class="controls segmented">
-        <button type="button" data-prev aria-label="Previous frame" data-sound="tick">← Prev</button>
+        <button type="button" data-prev aria-label="Previous frame" data-sound="tick">Prev</button>
         <span class="pos" data-pos></span>
-        <button type="button" data-next aria-label="Next frame" data-sound="tick">Next →</button>
+        <button type="button" data-next aria-label="Next frame" data-sound="tick">Next</button>
         <button type="button" class="esc" data-exit aria-label="Back to the full field" data-sound="soft">Esc</button>
       </div>
     </div>
@@ -244,8 +243,11 @@ const duration = (s?: number) => (s ? `0:${String(s).padStart(2, '0')}` : '');
     font-variant-numeric: tabular-nums;
   }
   .controls .esc {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .controls .esc:hover {
+    background: var(--accent-hover);
   }
 
   @media (max-width: 720px) {

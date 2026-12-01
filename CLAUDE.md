@@ -13,7 +13,8 @@ Context for working on Joel Bidal's portfolio (joelbidal.com.ar). Read this befo
 
 Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webflow subdomain kept) with this fully coded Astro site on **Vercel** (free Hobby plan). Deploys are previews for now; Vercel becomes the production host at launch.
 
-- **Explorations** (Joel's own design work) get the **same prominence as client work**.
+- **Designs** (Joel's own design work; called "Explorations" on Webflow, renamed Dec 1, 2026) get the **same prominence as client work**.
+- Positioning: building websites is Joel's core skill and design is growing fast. Hero: "I build websites, and lately I design them too. Client sites and my own designs, side by side." Don't call him a designer first.
 - **Playground** (sideprojects) is secondary: practice and experiments.
 - Direction: clean layout, lots of subtle microinteractions. North star reference: open-systems.co (simplicity, keyboard shortcuts). Also liked: pedroajo.com, austen.fun (grids), nicotherin.com (photo zoom), pabloescudero.com.
 
@@ -21,15 +22,15 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 
 | Route          | Page        | Notes |
 | -------------- | ----------- | ----- |
-| `/`            | Index       | Explorations¹ + Clients² in one grid, filter via `?filter=explorations\|clients` (FLIP animation). |
-| `/playground`  | Playground  | 5 featured (video cards) + archive list. |
+| `/`            | Index       | Clients + Designs in one grid (spread evenly), filter via `?filter=designs\|clients` (FLIP animation). Quiet counts on Clients/Designs, no role label. |
+| `/playground`  | Playground  | 5 featured (video cards) + archive list. No label, no hint, no archive header or status column, no row hover. |
 | `/photography` | Photography | Field of photos/videos with camera zoom. `?format=digital\|analog`. |
 | `/about`       | About       | Bio, experience, clients (hover preview), capabilities. |
 | `/contact`     | Contact     | Working form, email copy, CV download, socials. |
 
-Redirects (in `astro.config.mjs`; must be real 301s on Vercel, not meta-refresh pages): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=explorations`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
+Redirects (in `astro.config.mjs`; must be real 301s on Vercel, not meta-refresh pages): `/lets-talk` → `/contact`, `/works` → `/`, `/explorations` → `/?filter=designs`. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
 
-Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, local time in the header, theme toggle, sound toggle.
+Global UI: floating pill nav at the bottom (keys **1–5**), **⌘K / Ctrl+K** command palette, a clock sentence in the header (`It’s 1:12 PM in Rosario, Argentina`, sans 12px; on hover the sentence blurs out and the difference with the visitor's time focuses in letter by letter, e.g. `4 hours behind you`; no movement), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
 
 ## Design system: "Terminal calm"
 
@@ -41,20 +42,30 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 | `--surface` | `#FFFFFF` | `#1A1A1A` |
 | `--ink`     | `#111111` | `#EDEDEA` |
 | `--muted`   | `#6B6B6B` | `#9A9A96` |
-| `--line`    | `#E2E2DE` | `#2A2A2A` |
-| `--accent`  | `#2B50E8` | `#7C95FF` |
+| `--line`    | `#EBEBE7` | `#222222` |
+| `--accent`  | `#2B50E8` | `#FF6B3D` (warm orange-red) |
 
-- Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; radius 12/8px; gutter 32px (16px ≤720px).
-- Labels: mono, 11px, uppercase, muted. Segmented pill controls for filters (`.segmented`, `aria-pressed`).
-- **Theme** follows the system until the visitor picks one (`localStorage.theme`); toggle uses a circular view-transition reveal.
+- Easing `--ease-out: cubic-bezier(0.2, 0.7, 0.1, 1)`; gutter 32px (16px ≤720px).
+- **Radii**: `--radius` 9px (cards, panels, inputs), `--radius-sm` 6px (buttons, chips). Only dots/pills use 999px. Never hardcode radii. Borders are 1px `--line` (kept light).
+- **Mono uppercase is always ~9px** (`.label`, header time, facts), letter-spacing 0.08em, muted.
+- Segmented controls for filters (`.segmented`, `aria-pressed`) use **sans 12px**, a step below the nav so they don't compete. On the index, Clients and Designs carry a very quiet count as `<sup>` (mono 8px, 45% opacity); no other counts.
+- **Every active state and every button uses `--accent`** (bg) with `--on-accent` (text), and `--accent-hover` on hover (a step towards `--ink`): filters, nav current page, chips, Esc, Visit site, Send. Exception: the design card slider (arrows, dots) stays neutral/dark.
+- Command palette: category hints are 9px mono uppercase plain text, no pill or border, like the client services (`Page`, no shortcut number); hover moves the selection.
+- **No arrows (↗ →) on links or buttons.** Arrow icons only where they are the control itself (slider/viewer prev-next).
+- Nav shortcuts are drawn as small keycaps (`.key`), separated from the label.
+- **No text under cards** (no title/year captions). Names live in the viewer, in aria-labels and in the command palette.
+- **Theme** is **light by default**; dark only when the visitor picks it (`localStorage.theme`). The switch is instant: no reveal animation, transitions are suppressed during the swap.
 - **Sound**: very subtle, synthesized with Web Audio (`src/scripts/sound.ts`), **off by default**. Add `data-sound="tick|soft|shutter|confirm"` to any clickable element.
 - **Wordmark**: plain text "Joel Bidal" only. Joel will design his own logo later; don't propose new marks unless asked.
 - Respect `prefers-reduced-motion`.
+- Write `backdrop-filter` **unprefixed only**. With both forms present, the production minifier keeps just `-webkit-backdrop-filter`, which Chrome ignores (no blur on Vercel, fine in dev).
 
 ## Key interactions
 
-- **Explorations**: ~40 loose images, no grouping, **no detail pages**. Clicking opens a large viewer (dialog) with ←/→ and Esc. Deep link `/?filter=explorations#slug`.
-- **Clients**: just external links to the live sites (browser-frame tile, arrow on hover).
+- **Grid**: **masonry**, nothing is cropped (Joel chose it on Dec 1, 2026, when designs with very different ratios came in). 4 columns, 3 under 1200px, 2 under 960px, 1 under 600px (`--cols` on `.grid`). Each card keeps its own aspect ratio (`--card-ar`: the first variant's ratio for designs, **4:3 for clients**, compact so they mix with the designs). `layout()` in `index.astro` places each visible card, in order, at the top of the shortest column (absolute positions, grid height set in JS). **Clients must not cluster**: a client pays a px penalty for a spot right under another client (0.6 × column width) or level with one in the next column (0.35 ×), and one of the next two designs may go first instead, as long as designs stay within 8% (`LEAD`) of the clients' progress (otherwise the last rows end up all clients). Tuned by counting touching clients at 4, 3 and 2 columns (1440: 0 stacked, 1 side by side). Layout runs again on width changes and on every filter change. Without JS it is a plain grid with the same first row. The filter FLIP animates position (and scale, if the width changed).
+- **Designs**: 20 cards (Joel regrouped and pruned them on Dec 1, 2026), media copied from the Webflow `/explorations` page (the caption named the group) into `src/assets/designs/<slug>/<slug>-NN.ext`, optimized with `astro:assets`. The viewer shows each image whole at its own ratio: the card-sized file shows at once and the sharp one fades in on top once decoded (prefetched on hover and for neighbours). **No detail pages**. A design can have **several variants in one card** (`media[]`), with an inner scroll-snap slider (arrows on hover, dots, swipe on touch); variants with another ratio than the first are shown whole (`data-fit="contain"`). Clicking opens a large viewer (dialog); ←/→ walks every image, variants included, then the next design. Esc closes. Focus stays on the dialog (the clone is `tabindex=-1`, it is replaced on every step) and arrow keys are captured at document level while it is open, so the card slider behind never scrolls. Deep link `/?filter=designs#slug`.
+- **Videos** in designs: `<slug>-NN.mp4` next to `<slug>-NN.jpg` (its first frame, used as the poster). Encode with `swift scripts/encode-video.swift` (H.264, no audio, long side ≤1600px, ~4.5 Mbps; MPEG-2 sources work too; a 12 s clip is about 6 MB) and keep the full-quality source in `originals/` (gitignored; GitHub refuses files over 100 MB). Card videos are muted loops that play only while on screen (IntersectionObserver), never with reduced motion; the viewer continues from the card's frame.
+- **Clients**: old and current, **brand-colour logos, no screenshots, no industry**. White tile (`--surface`). Logos are inlined SVGs prepared in `src/data/logos.ts`: brand colours kept, only solid black/white/near-black parts switch to `currentColor` (`--ink`) so they read on both themes; single solid-colour logos switch entirely (except brand-coloured ones like Nazca). Classes/ids are prefixed per logo. Size is normalized by area (`logoWidth`, area 330 / max 48%) plus a per-logo optical `scale`. On open the logo rises by `--lift` (half the panel height, measured with a ResizeObserver) so it is centred above the panel, scale 0.94. Hover/focus/tap reveals a top row (`Website development` as plain mono uppercase text on the left, no pill; the "Visit site" button, 11px, on the right, both centred on the same line) and an inset info panel (`--bg`, 6px inset) at the bottom with the description (11px, full panel width, max 3 lines). Sizes are a step down to suit the 4-column grid. The logo centres between the two. "Visit site" only appears for Federato, Work-Bench, Ledgebrook, Goose, De-Ice and OpenZeppelin. Filter order: All, Clients, Designs. Client cards use the default cursor: only "Visit site" is a link.
 - **Photography**: ~100 photos + short videos (<30 s), no categories, only a **Digital / Analog** filter. Frames are scattered on a 12×6 grid (deterministic seed, sideways 6-col on phones). Click = camera zoom onto the frame (transform on the stage); **Prev/Next pans to the neighbour while staying zoomed**; Esc / 0 / click outside exits; swipe on touch. Filter keeps zoom if the current frame still matches. Joel approved this pattern.
 
 ## Playground list (final, confirmed Nov 30, 2026)
@@ -86,7 +97,7 @@ Node 24 (`.nvmrc`, `engines`; Astro 7 needs >= 22.23.4). Commands: `npm run dev`
 
 ## Open TODOs
 
-- Real content: explorations, client list + screenshots, photos/videos with camera/lens/film/place/year, About experience and personal lines.
+- Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), colour versions of the white-only logos, photos/videos with camera/lens/film/place/year, About experience and personal lines.
 - Download the CV PDF and all other Webflow assets.
 - Bluehue Netlify URL; confirm archived sideproject slugs.
 

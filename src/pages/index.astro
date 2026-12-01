@@ -1,25 +1,41 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { work, explorationList, clientList } from '../data/work';
+import ClientLogo from '../components/ClientLogo.astro';
+import { work, clientList, designList } from '../data/work';
 
-const exploCount = explorationList.length;
 const clientCount = clientList.length;
+const designCount = designList.length;
+
+// Masonry: 4 columns, 3 under 1200px, 2 under 960px, 1 under 600px.
+const cardSizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 1200px) 33vw, 25vw';
+const widths = [640, 960, 1440, 2160, 2880];
+// Client tiles have no media of their own: a compact 4:3, so they mix with the designs.
+const CLIENT_RATIO = 4 / 3;
+const ratioOf = (src: { width: number; height: number }) => src.width / src.height;
+
+// Video posters: one optimized frame each.
+const posters = new Map(
+  await Promise.all(
+    designList
+      .flatMap((d) => d.media)
+      .filter((m) => m.video)
+      .map(async (m) => [m.video!, (await getImage({ src: m.src, width: 1080, format: 'webp' })).src] as const),
+  ),
+);
 ---
 
 <Base>
   <section class="hero">
-    <span class="label">Designer &amp; developer</span>
-    <h1>
-      I design interfaces and build them. Explorations<sup>1</sup> and client work<sup>2</sup>, side by side.
-    </h1>
+    <h1>I build websites, and lately I design them too. Client sites and my own designs, side by side.</h1>
     <div class="segmented" role="group" aria-label="Filter work" data-filters>
-      <button type="button" data-filter="all" aria-pressed="true" data-sound="tick">All <span class="count">{work.length}</span></button>
-      <button type="button" data-filter="explorations" aria-pressed="false" data-sound="tick"
-        >Explorations<sup>1</sup> <span class="count">{exploCount}</span></button
-      >
-      <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick"
-        >Clients<sup>2</sup> <span class="count">{clientCount}</span></button
-      >
+      <button type="button" data-filter="all" aria-pressed="true" data-sound="tick">All</button>
+      <button type="button" data-filter="clients" aria-pressed="false" data-sound="tick">
+        Clients<sup aria-hidden="true">{clientCount}</sup>
+      </button>
+      <button type="button" data-filter="designs" aria-pressed="false" data-sound="tick">
+        Designs<sup aria-hidden="true">{designCount}</sup>
+      </button>
     </div>
   </section>
 
@@ -30,78 +46,120 @@ const clientCount = clientList.length;
           class="card"
           id={item.slug}
           data-card
-          data-kind={item.kind === 'exploration' ? 'explorations' : 'clients'}
-          style={`animation-delay: ${Math.min(i, 8) * 50}ms`}
+          data-kind={item.kind === 'design' ? 'designs' : 'clients'}
+          aria-label={item.kind === 'design' ? item.title : item.name}
+          style={`--card-ar: ${(item.kind === 'design' ? ratioOf(item.media[0].src) : CLIENT_RATIO).toFixed(4)}; animation-delay: ${Math.min(i, 8) * 50}ms`}
         >
-          {item.kind === 'exploration' ? (
-            <button
-              type="button"
-              class="media explo"
-              data-explo={item.slug}
-              aria-label={`Look closer at ${item.title}`}
-              style={`--tone: var(--tone-${(i % 4) + 1})`}
-            >
-              {item.image ? (
-                <img src={item.image} alt="" loading="lazy" decoding="async" />
-              ) : (
-                <span class="ph-ui" aria-hidden="true">
-                  <span class="bar w40" />
-                  <span class="fill" />
-                  <span class="row">
-                    <span class="bar w22" />
-                    <span class="bar w14 soft" />
+          {item.kind === 'design' ? (
+            /* One card per design. Variants live inside it, in a scroll-snap slider. */
+            <div class="media design" data-design={item.slug} data-title={item.title}>
+              <div class="track" data-track>
+                {item.media.map((m, j) => (
+                  <button
+                    type="button"
+                    class="slide"
+                    data-slide
+                    data-label={m.label}
+                    /* The card takes the first variant's shape; others are shown whole inside it. */
+                    data-fit={Math.abs(ratioOf(m.src) - ratioOf(item.media[0].src)) < 0.005 ? undefined : 'contain'}
+                    aria-label={
+                      item.media.length > 1
+                        ? `Look closer at ${item.title}, variant ${j + 1} of ${item.media.length}`
+                        : `Look closer at ${item.title}`
+                    }
+                    style={`--ar: ${m.src.width} / ${m.src.height}`}
+                  >
+                    {m.video ? (
+                      <video
+                        src={m.video}
+                        poster={posters.get(m.video)}
+                        width={m.src.width}
+                        height={m.src.height}
+                        muted
+                        loop
+                        playsinline
+                        disablepictureinpicture
+                        preload="none"
+                        aria-label={m.alt}
+                      />
+                    ) : (
+                      <Image
+                        src={m.src}
+                        alt={m.alt}
+                        widths={widths}
+                        sizes={cardSizes}
+                        loading={i < 3 && j === 0 ? 'eager' : 'lazy'}
+                        fetchpriority={i === 0 && j === 0 ? 'high' : 'auto'}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+              {item.media.length > 1 && (
+                <>
+                  <button type="button" class="step prev" data-step="-1" aria-label="Previous variant" data-sound="tick">
+                    <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M7.5 2.5L4 6l3.5 3.5" />
+                    </svg>
+                  </button>
+                  <button type="button" class="step next" data-step="1" aria-label="Next variant" data-sound="tick">
+                    <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M4.5 2.5L8 6 4.5 9.5" />
+                    </svg>
+                  </button>
+                  <span class="dots" aria-hidden="true">
+                    {item.media.map((_, j) => (
+                      <i class={j === 0 ? 'on' : undefined} />
+                    ))}
                   </span>
-                </span>
+                </>
               )}
-            </button>
+            </div>
           ) : (
-            <a
-              class="media client"
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${item.title}, opens the live site in a new tab`}
-            >
-              <span class="browser">
-                <span class="chrome" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
+            /* Logo first; hover, focus or tap reveals what the company does. */
+            <div class="media client" data-client>
+              <button
+                type="button"
+                class="client-face"
+                aria-expanded="false"
+                aria-controls={`${item.slug}-info`}
+                aria-label={`${item.name}, about the company`}
+                data-sound="soft"
+              >
+                <span class="logo" aria-hidden="true">
+                  {item.logo ? <ClientLogo logo={item.logo} /> : <span class="logo-ph">{item.name}</span>}
                 </span>
-                {item.image ? (
-                  <img src={item.image} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  <span class="ph-label mono">[ live site screenshot ]</span>
-                )}
-              </span>
-              <span class="arrow" aria-hidden="true">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M3 9L9 3M4 3h5v5" />
-                </svg>
-              </span>
-            </a>
+              </button>
+              {/* Top row: what Joel did (left) and the live site (right). */}
+              <span class="facts">{item.services?.map((service) => <span class="tag">{service}</span>)}</span>
+              {item.url && (
+                <a class="visit" href={item.url} target="_blank" rel="noopener noreferrer" data-sound="soft">
+                  Visit site
+                </a>
+              )}
+              <div class="client-info" id={`${item.slug}-info`}>
+                <p class="desc">{item.description}</p>
+              </div>
+            </div>
           )}
-          <div class="caption">
-            <span class="title">{item.title}</span>
-            <span class="meta mono">
-              {item.kind === 'exploration' ? `Exploration · ${item.year}` : `${item.type} · ${item.year}`}
-            </span>
-          </div>
         </article>
       ))
     }
   </section>
 
-  <!-- Exploration viewer: explorations have no detail pages, they open large here. -->
-  <dialog class="viewer" data-viewer aria-label="Exploration">
+  <!-- Design viewer: designs have no detail pages, they open large here. -->
+  <dialog class="viewer" data-viewer aria-label="Design" tabindex="-1">
     <div class="viewer-inner">
       <div class="viewer-media" data-viewer-media></div>
-      <div class="viewer-bar mono">
-        <span data-viewer-title></span>
+      <div class="viewer-bar">
+        <span>
+          <span data-viewer-title></span>
+          <span class="variant mono" data-viewer-variant></span>
+        </span>
         <div class="segmented">
-          <button type="button" data-viewer-prev aria-label="Previous exploration" data-sound="tick">←</button>
-          <span class="pos" data-viewer-pos></span>
-          <button type="button" data-viewer-next aria-label="Next exploration" data-sound="tick">→</button>
+          <button type="button" data-viewer-prev aria-label="Previous image" data-sound="tick">←</button>
+          <span class="pos mono" data-viewer-pos></span>
+          <button type="button" data-viewer-next aria-label="Next image" data-sound="tick">→</button>
           <button type="button" class="esc" data-viewer-close aria-label="Close" data-sound="soft">Esc</button>
         </div>
       </div>
@@ -127,24 +185,30 @@ const clientCount = clientList.length;
     font-weight: 500;
     text-wrap: balance;
   }
-  h1 sup {
-    font-size: 0.4em;
-    color: var(--accent);
-  }
-  .segmented sup {
-    font-size: 0.75em;
-  }
 
+  /* Masonry: every card keeps its own shape (--card-ar), nothing is cropped.
+     Without JS it is a plain grid; the script then places each card, in order, at the
+     top of the shortest column. The first row is the same in both, so nothing jumps. */
   .grid {
+    --cols: 4;
+    --gap: 12px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gap);
     padding: 0 var(--gutter);
   }
+  .grid[data-masonry] {
+    display: block;
+    position: relative;
+  }
+  .grid[data-masonry] .card {
+    position: absolute;
+    width: calc((100% - 2 * var(--gutter) - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  }
   .card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    min-width: 0;
+    transform-origin: 0 0;
     animation: card-in 500ms var(--ease-out) both;
   }
   .card[hidden] {
@@ -154,142 +218,269 @@ const clientCount = clientList.length;
     position: relative;
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    border: 0;
-    padding: 0;
+    aspect-ratio: var(--card-ar);
     border-radius: var(--radius);
     overflow: hidden;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
   }
-  .media img {
+
+  /* ----- Design: slider of variants ----- */
+  .track {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .slide {
+    position: relative;
+    flex: 0 0 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+    scroll-snap-align: start;
+    cursor: zoom-in;
+  }
+  .slide :is(img, video) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 600ms var(--ease-out);
   }
-  .media:hover img,
-  .media:hover .ph-ui,
-  .media:hover .browser {
+  .slide[data-fit='contain'] :is(img, video) {
+    object-fit: contain;
+  }
+  .slide:hover :is(img, video) {
     transform: scale(1.02);
   }
-
-  .explo {
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
-    cursor: zoom-in;
-  }
-  .ph-ui {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 28px;
-    transition: transform 600ms var(--ease-out);
-  }
-  .ph-ui .fill {
-    flex-grow: 1;
-    border-radius: var(--radius-sm);
-    background: var(--tone);
-  }
-  .ph-ui .row {
-    display: flex;
-    gap: 8px;
-  }
-  .bar {
-    height: 8px;
-    border-radius: 4px;
-    background: var(--ph-2);
-  }
-  .bar.w40 {
-    width: 40%;
-    height: 10px;
-  }
-  .bar.w22 {
-    width: 22%;
-  }
-  .bar.w14 {
-    width: 14%;
-  }
-  .bar.soft {
-    background: var(--ph);
+  .slide:focus-visible {
+    outline-offset: -4px;
   }
 
-  .client {
-    background: var(--ph);
-  }
-  .browser {
+  .step {
     position: absolute;
-    inset: 20px 20px 0;
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
-    overflow: hidden;
-    transform-origin: 50% 100%;
-    transition: transform 600ms var(--ease-out);
-  }
-  .chrome {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 22px;
-    padding-left: 10px;
-    border-bottom: 1px solid var(--line);
-    flex-shrink: 0;
-  }
-  .chrome i {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--line);
-  }
-  .ph-label {
-    margin: auto;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .arrow {
-    position: absolute;
-    top: 30px;
-    right: 30px;
+    top: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--nav-bg);
+    color: var(--muted);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition:
+      opacity 200ms ease,
+      color 150ms ease,
+      transform 300ms var(--ease-out);
+  }
+  .step:hover {
+    color: var(--ink);
+  }
+  .step.prev {
+    left: 10px;
+    transform: translate(3px, -50%);
+  }
+  .step.next {
+    right: 10px;
+    transform: translate(-3px, -50%);
+  }
+  .design:hover .step,
+  .step:focus-visible {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .step:active {
+    transform: translate(0, -50%) scale(0.9);
+  }
+  .dots {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    display: flex;
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(8px);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--muted);
+    opacity: 0.45;
+    transition:
+      width 300ms var(--ease-out),
+      opacity 200ms ease;
+  }
+  .dots i.on {
+    width: 12px;
+    background: var(--ink);
+    opacity: 1;
+  }
+  @media (hover: none) {
+    /* Touch: swipe the track; the dots say there is more. */
+    .step {
+      display: none;
+    }
+  }
+
+  /* ----- Client: logo, then what the company does ----- */
+  .client {
+    /* cqh units below are a share of the card height. */
+    container-type: size;
+  }
+  .client-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: inherit;
+    /* Only "Visit site" is a link; the card itself shouldn't look clickable. */
+    cursor: default;
+  }
+  .client-face:focus-visible {
+    outline-offset: -4px;
+  }
+  /* Wrapper that moves; the logo inside keeps its own optical size. */
+  .logo {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    transition: transform 550ms var(--ease-out);
+  }
+  .logo-ph {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  /* Info: an inset panel of its own, so it never collides with the logo. */
+  .client-info {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    padding: 10px 12px;
+    border-radius: calc(var(--radius) - 3px);
+    background: var(--bg);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      transform 550ms var(--ease-out);
+  }
+  .desc {
+    flex: 1;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.4;
+    text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* Top row, shown with the panel: services left, Visit site right (same height). */
+  .facts {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    height: 21px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      transform 550ms var(--ease-out);
+  }
+  /* Service: plain mono uppercase, like the other labels. */
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .visit {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
     border-radius: var(--radius-sm);
     background: var(--accent);
     color: var(--on-accent);
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
     opacity: 0;
-    transform: translate(-4px, 4px);
+    transform: translateY(-4px);
+    pointer-events: none;
     transition:
-      opacity 200ms ease,
-      transform 300ms var(--ease-out);
+      opacity 250ms ease,
+      background-color 150ms ease,
+      transform 550ms var(--ease-out);
   }
-  .client:hover .arrow,
-  .client:focus-visible .arrow {
+  .visit:hover {
+    background: var(--accent-hover);
+  }
+  /* More specific than the open/hover rules below, which reset transform. */
+  .client[data-client] .visit:active {
+    transform: scale(0.96);
+  }
+  /* Open: the logo settles in the middle of the space above the panel.
+     --lift is half the panel's height plus its inset, measured in JS. */
+  .client[data-open] .logo,
+  .client:has(:focus-visible) .logo {
+    transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
+  }
+  .client[data-open] :is(.client-info, .facts, .visit),
+  .client:has(:focus-visible) :is(.client-info, .facts, .visit) {
     opacity: 1;
     transform: none;
   }
+  .client[data-open] .visit,
+  .client:has(:focus-visible) .visit {
+    pointer-events: auto;
+  }
+  @media (hover: hover) {
+    .client:hover .logo {
+      transform: translateY(calc(var(--lift, 16cqh) * -1)) scale(0.94);
+    }
+    .client:hover :is(.client-info, .facts, .visit) {
+      opacity: 1;
+      transform: none;
+    }
+    .client:hover .visit {
+      pointer-events: auto;
+    }
+  }
 
-  .caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding: 0 2px;
-  }
-  .title {
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .meta {
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  /* Viewer */
+  /* ----- Viewer ----- */
   .viewer {
     width: 100vw;
     height: 100dvh;
@@ -301,10 +492,12 @@ const clientCount = clientList.length;
     background: var(--scrim);
     color: var(--ink);
     backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
   }
   .viewer::backdrop {
     background: transparent;
+  }
+  .viewer:focus {
+    outline: none;
   }
   .viewer[open] {
     animation: fade-in 250ms ease both;
@@ -314,7 +507,7 @@ const clientCount = clientList.length;
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 72px var(--gutter) 32px;
+    padding: 56px var(--gutter) 24px;
   }
   .viewer-media {
     flex: 1;
@@ -322,30 +515,51 @@ const clientCount = clientList.length;
     display: flex;
     align-items: center;
     justify-content: center;
+    container-type: size;
   }
-  .viewer-media > * {
-    max-width: min(1100px, 100%);
-    max-height: 100%;
-    width: 100%;
-    aspect-ratio: 4 / 3;
+  .viewer-media .slide {
+    flex: none;
+    /* The whole image, as large as fits, at its own aspect ratio. */
+    width: min(1800px, 100cqw, calc(100cqh * var(--ar)));
+    height: auto;
+    aspect-ratio: var(--ar);
     border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    cursor: zoom-out;
     animation: zoom-in 450ms var(--ease-out) both;
   }
-  .viewer-media .media {
-    width: auto;
-    height: 100%;
-    max-height: 100%;
-    cursor: zoom-out;
+  .viewer-media .slide :is(img, video) {
+    position: absolute;
+    inset: 0;
+    object-fit: contain;
+    transform: none;
+  }
+  /* The sharp file fades in over the card-sized one once it is decoded: no flash, no pop. */
+  .viewer-media .slide img.hi {
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .viewer-media .slide img.hi.ready {
+    opacity: 1;
+  }
+  .viewer-media .slide[data-step-anim] {
+    animation: slide-in 350ms var(--ease-out) both;
   }
   .viewer-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    font-size: 12px;
+    font-size: 13px;
+  }
+  .viewer-bar .variant {
+    margin-left: 8px;
+    font-size: 11px;
+    color: var(--muted);
   }
   .viewer-bar .segmented button {
-    padding: 7px 12px;
+    padding: 6px 11px;
   }
   .viewer-bar .pos {
     align-self: center;
@@ -354,8 +568,11 @@ const clientCount = clientList.length;
     font-size: 11px;
   }
   .viewer-bar .esc {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .viewer-bar .esc:hover {
+    background: var(--accent-hover);
   }
   @keyframes fade-in {
     from {
@@ -365,13 +582,24 @@ const clientCount = clientList.length;
   @keyframes zoom-in {
     from {
       opacity: 0;
-      transform: scale(0.9);
+      transform: scale(0.94);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--dir, 1) * 24px));
     }
   }
 
+  @media (max-width: 1200px) {
+    .grid {
+      --cols: 3;
+    }
+  }
   @media (max-width: 960px) {
     .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      --cols: 2;
     }
   }
   @media (max-width: 600px) {
@@ -380,11 +608,7 @@ const clientCount = clientList.length;
       padding-bottom: 40px;
     }
     .grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .arrow {
-      opacity: 1;
-      transform: none;
+      --cols: 1;
     }
   }
 </style>
@@ -392,7 +616,7 @@ const clientCount = clientList.length;
 <script>
   import { play } from '../scripts/sound';
 
-  type Filter = 'all' | 'explorations' | 'clients';
+  type Filter = 'all' | 'designs' | 'clients';
 
   function init() {
     const grid = document.querySelector<HTMLElement>('[data-grid]');
@@ -401,11 +625,93 @@ const clientCount = clientList.length;
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /**
+     * Masonry: each visible card, in order, goes to the top of the shortest column.
+     * Client tiles are short and alike, so they would pile up in whichever column is
+     * behind: a client pays a penalty (in px) for a spot right under another client or
+     * level with one in the next column, and goes there only if every other column is
+     * that much taller. If a design comes soon after, it takes the spot instead and the
+     * client waits a turn or two, so the order barely changes.
+     */
+    function layout() {
+      grid!.setAttribute('data-masonry', '');
+      const style = getComputedStyle(grid!);
+      const cols = Number(style.getPropertyValue('--cols')) || 1;
+      const gap = parseFloat(style.getPropertyValue('--gap')) || 0;
+      const left = parseFloat(style.paddingLeft);
+      const queue = cards.filter((c) => !c.hidden);
+      // Width comes from CSS; read every height first, then write every position.
+      const size = new Map(queue.map((c) => [c, [c.offsetWidth, c.offsetHeight]]));
+      const heights: number[] = Array(cols).fill(0);
+      // Last card of each column: its kind and where it starts.
+      const last: Array<{ kind?: string; top: number }> = Array.from({ length: cols }, () => ({ top: 0 }));
+      const isClient = (c: HTMLElement) => c.dataset.kind === 'clients';
+
+      /** Best column for a card, and the penalty paid there. */
+      function spot(c: HTMLElement) {
+        const [w, h] = size.get(c)!;
+        let best = 0;
+        let bestScore = Infinity;
+        let bestPenalty = 0;
+        for (let k = 0; k < cols; k++) {
+          let penalty = 0;
+          if (isClient(c) && cols > 1) {
+            if (last[k].kind === 'clients') penalty += w * 0.6;
+            for (const n of [k - 1, k + 1]) {
+              if (n < 0 || n >= cols || last[n].kind !== 'clients') continue;
+              const overlap = Math.min(heights[n] - gap, heights[k] + h) - Math.max(last[n].top, heights[k]);
+              if (overlap > h * 0.25) penalty += w * 0.35;
+            }
+          }
+          const score = heights[k] + penalty;
+          if (score < bestScore - 0.5) [best, bestScore, bestPenalty] = [k, score, penalty];
+        }
+        return { col: best, penalty: bestPenalty };
+      }
+
+      // Designs may only run a little ahead of clients (8% of the way, tuned by eye and by
+      // counting touching clients at 4, 3 and 2 columns), or the last rows would be all clients.
+      const LEAD = 0.08;
+      const total = { clients: queue.filter(isClient).length, designs: queue.filter((c) => !isClient(c)).length };
+      const placed = { clients: 0, designs: 0 };
+      const ahead = () => placed.designs / (total.designs || 1) - placed.clients / (total.clients || 1);
+      while (queue.length) {
+        let i = 0;
+        let { col, penalty } = spot(queue[0]);
+        // A client that would touch another: let one of the next two designs go first.
+        if (penalty > 0 && ahead() < LEAD) {
+          const j = queue.slice(1, 3).findIndex((c) => !isClient(c));
+          if (j >= 0) {
+            i = j + 1;
+            ({ col } = spot(queue[i]));
+          }
+        }
+        const [c] = queue.splice(i, 1);
+        placed[isClient(c) ? 'clients' : 'designs']++;
+        const [w, h] = size.get(c)!;
+        c.style.left = `${left + col * (w + gap)}px`;
+        c.style.top = `${heights[col]}px`;
+        last[col] = { kind: c.dataset.kind, top: heights[col] };
+        heights[col] += h + gap;
+      }
+      grid!.style.height = `${Math.max(0, Math.max(...heights) - gap)}px`;
+    }
+    // Re-place on width changes only (layout() itself changes the height).
+    let width = 0;
+    const relayout = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      layout();
+    });
+    relayout.observe(grid);
+    document.addEventListener('astro:before-swap', () => relayout.disconnect(), { once: true });
+
     /** Show the cards for a filter, animating the ones that stay (FLIP). */
     function apply(filter: Filter, animate: boolean) {
       const before = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
       cards.forEach((c) => (c.hidden = filter !== 'all' && c.dataset.kind !== filter));
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      layout();
       if (!animate || reduced) return;
       cards.forEach((c, i) => {
         if (c.hidden) return;
@@ -421,8 +727,9 @@ const clientCount = clientList.length;
         const now = c.getBoundingClientRect();
         const dx = was.left - now.left;
         const dy = was.top - now.top;
-        if (dx || dy) {
-          c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+        const scale = was.width / now.width;
+        if (dx || dy || Math.abs(scale - 1) > 0.002) {
+          c.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: 'none' }], {
             duration: 500,
             easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)',
           });
@@ -432,7 +739,7 @@ const clientCount = clientList.length;
 
     const params = new URLSearchParams(location.search);
     const first = params.get('filter');
-    apply(first === 'explorations' || first === 'clients' ? first : 'all', false);
+    apply(first === 'designs' || first === 'clients' ? first : 'all', false);
 
     buttons.forEach((b) => {
       b.onclick = () => {
@@ -446,51 +753,229 @@ const clientCount = clientList.length;
       };
     });
 
-    // ----- Exploration viewer -----
+    // ----- Design variants (inner slider) -----
+    const designs = [...grid.querySelectorAll<HTMLElement>('[data-design]')];
+    const slidesOf = (box: HTMLElement) => [...box.querySelectorAll<HTMLButtonElement>('[data-slide]')];
+    const trackOf = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-track]')!;
+    const indexOf = (track: HTMLElement) => Math.round(track.scrollLeft / track.clientWidth);
+
+    function goTo(box: HTMLElement, i: number, smooth = true) {
+      const track = trackOf(box);
+      const count = slidesOf(box).length;
+      const target = (i + count) % count;
+      track.scrollTo({ left: target * track.clientWidth, behavior: smooth && !reduced ? 'smooth' : 'instant' });
+    }
+
+    designs.forEach((box) => {
+      const track = trackOf(box);
+      const dots = [...box.querySelectorAll<HTMLElement>('.dots i')];
+      if (dots.length < 2) return;
+      let frame = 0;
+      track.addEventListener(
+        'scroll',
+        () => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => {
+            const i = indexOf(track);
+            dots.forEach((d, j) => d.classList.toggle('on', j === i));
+          });
+        },
+        { passive: true },
+      );
+      box.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => {
+        b.onclick = () => goTo(box, indexOf(track) + Number(b.dataset.step));
+      });
+    });
+
+    // ----- Videos: play while on screen (posters only with reduced motion) -----
+    const videos = [...grid.querySelectorAll<HTMLVideoElement>('video')];
+    if (!reduced && videos.length) {
+      const watch = new IntersectionObserver(
+        (items) => {
+          for (const { target, isIntersecting } of items) {
+            const video = target as HTMLVideoElement;
+            if (isIntersecting) {
+              video.preload = 'auto';
+              video.play().catch(() => {});
+            } else video.pause();
+          }
+        },
+        { threshold: 0.25 },
+      );
+      videos.forEach((v) => watch.observe(v));
+      document.addEventListener('astro:before-swap', () => watch.disconnect(), { once: true });
+    }
+
+    // ----- Design viewer: walks every image, variants included -----
     const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]')!;
     const media = viewer.querySelector<HTMLElement>('[data-viewer-media]')!;
-    const explos = [...grid.querySelectorAll<HTMLButtonElement>('[data-explo]')];
+    const entries = designs.flatMap((box, e) => {
+      const slides = slidesOf(box);
+      return slides.map((slide, v) => ({ box, slide, e, v, count: slides.length }));
+    });
     let current = -1;
 
-    function show(i: number) {
-      current = (i + explos.length) % explos.length;
-      const source = explos[current];
-      const clone = source.cloneNode(true) as HTMLElement;
-      clone.removeAttribute('data-explo');
-      clone.setAttribute('aria-label', 'Close');
-      clone.onclick = () => viewer.close();
-      media.replaceChildren(clone);
-      const card = source.closest('[data-card]')!;
-      viewer.querySelector('[data-viewer-title]')!.textContent = card.querySelector('.title')?.textContent ?? '';
-      viewer.querySelector('[data-viewer-pos]')!.textContent =
-        `${String(current + 1).padStart(2, '0')} / ${String(explos.length).padStart(2, '0')}`;
-      history.replaceState(history.state, '', `${location.pathname}${location.search}#${source.dataset.explo}`);
+    // ----- Sharp images for the viewer -----
+    const VIEWER_SIZES = '(max-width: 1800px) 100vw, 1800px';
+    const warmed = new WeakSet<HTMLElement>();
+    /** Start downloading the viewer-sized file early (hover, focus, neighbours). */
+    function warm(slide?: HTMLElement) {
+      const img = slide?.querySelector('img');
+      if (!slide || !img || warmed.has(slide)) return;
+      warmed.add(slide);
+      const pre = new Image();
+      pre.sizes = VIEWER_SIZES;
+      pre.srcset = img.srcset;
+      pre.src = img.src;
     }
-    function open(i: number) {
-      show(i);
+    entries.forEach(({ slide }) => {
+      slide.addEventListener('pointerenter', () => warm(slide), { passive: true });
+      slide.addEventListener('focus', () => warm(slide));
+    });
+
+    function show(k: number, dir = 0) {
+      current = (k + entries.length) % entries.length;
+      const { box, slide, e, v, count } = entries[current];
+      const clone = slide.cloneNode(true) as HTMLElement;
+      clone.removeAttribute('data-slide');
+      clone.setAttribute('aria-label', 'Close');
+      // Never focusable: it is replaced on every step, and focus would fall to <body>.
+      clone.tabIndex = -1;
+      clone.onclick = () => viewer.close();
+      // The card-sized file (already loaded) shows at once; the sharp one fades in on top.
+      const low = clone.querySelector('img');
+      if (low) {
+        low.loading = 'eager';
+        const hi = low.cloneNode() as HTMLImageElement;
+        hi.classList.add('hi');
+        hi.alt = '';
+        hi.setAttribute('aria-hidden', 'true');
+        hi.sizes = VIEWER_SIZES;
+        hi.decode().then(
+          () => hi.classList.add('ready'),
+          () => {},
+        );
+        clone.append(hi);
+      }
+      // Videos carry on from the frame the card was showing.
+      const video = clone.querySelector('video');
+      if (video) {
+        const card = slide.querySelector('video')!;
+        video.muted = true;
+        video.preload = 'auto';
+        video.currentTime = card.currentTime;
+        video.play().catch(() => {});
+      }
+      if (dir) {
+        clone.setAttribute('data-step-anim', '');
+        clone.style.setProperty('--dir', String(dir));
+      }
+      media.replaceChildren(clone);
+      // Neighbours next, so ← / → land on sharp images too.
+      warm(entries[(current + 1) % entries.length].slide);
+      warm(entries[(current - 1 + entries.length) % entries.length].slide);
+      viewer.querySelector('[data-viewer-title]')!.textContent = box.dataset.title ?? '';
+      const label = slide.dataset.label;
+      viewer.querySelector('[data-viewer-variant]')!.textContent =
+        count > 1 ? `${label ? `${label} · ` : ''}${v + 1}/${count}` : '';
+      viewer.querySelector('[data-viewer-pos]')!.textContent =
+        `${String(e + 1).padStart(2, '0')} / ${String(designs.length).padStart(2, '0')}`;
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#${box.dataset.design}`);
+    }
+    function open(k: number) {
+      show(k);
       if (!viewer.open) viewer.showModal();
+      // Focus the dialog itself: a stable target for ← / →.
+      viewer.focus({ preventScroll: true });
       play('shutter');
     }
+    const step = (dir: number) => show(current + dir, dir);
 
-    explos.forEach((b, i) => (b.onclick = () => open(i)));
-    viewer.querySelector<HTMLButtonElement>('[data-viewer-prev]')!.onclick = () => show(current - 1);
-    viewer.querySelector<HTMLButtonElement>('[data-viewer-next]')!.onclick = () => show(current + 1);
+    entries.forEach(({ slide }, k) => (slide.onclick = () => open(k)));
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-prev]')!.onclick = () => step(-1);
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-next]')!.onclick = () => step(1);
     viewer.querySelector<HTMLButtonElement>('[data-viewer-close]')!.onclick = () => viewer.close();
     viewer.onclick = (e) => {
       if (e.target === viewer || e.target === media) viewer.close();
     };
-    viewer.onkeydown = (e) => {
-      if (e.key === 'ArrowRight') (e.preventDefault(), play('tick'), show(current + 1));
-      if (e.key === 'ArrowLeft') (e.preventDefault(), play('tick'), show(current - 1));
+    // ← / → while the viewer is open, wherever focus is. Captured and cancelled so
+    // the card slider behind it never scrolls.
+    const viewerKeys = (e: KeyboardEvent) => {
+      if (!viewer.open || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      play('tick');
+      step(e.key === 'ArrowRight' ? 1 : -1);
     };
+    document.addEventListener('keydown', viewerKeys, true);
     viewer.onclose = () => {
+      media.querySelector('video')?.pause();
       history.replaceState(history.state, '', `${location.pathname}${location.search}`);
-      explos[current]?.focus({ preventScroll: true });
+      // Leave the card on the variant that was last seen.
+      const entry = entries[current];
+      if (!entry) return;
+      goTo(entry.box, entry.v, false);
+      entry.slide.focus({ preventScroll: true });
     };
 
-    // Deep link from the command palette: /?filter=explorations#exploration-03
-    const target = explos.findIndex((b) => `#${b.dataset.explo}` === location.hash);
-    if (target >= 0) open(target);
+    // ----- Clients: tap or click pins the info open (hover already shows it) -----
+    const clients = [...grid.querySelectorAll<HTMLElement>('[data-client]')];
+    function setOpen(client: HTMLElement, open: boolean) {
+      client.toggleAttribute('data-open', open);
+      client.querySelector('.client-face')?.setAttribute('aria-expanded', String(open));
+    }
+    // How far the logo rises so it sits centred between the top row (pill, Visit site)
+    // and the info panel: half of (panel + its 6px inset − top row).
+    const TOP_ROW = 30;
+    const lift = new ResizeObserver((items) => {
+      for (const { target } of items) {
+        const panel = target as HTMLElement;
+        panel.closest<HTMLElement>('[data-client]')?.style.setProperty('--lift', `${(panel.offsetHeight + 6 - TOP_ROW) / 2}px`);
+      }
+    });
+    clients.forEach((client) => lift.observe(client.querySelector('.client-info')!));
+    document.addEventListener('astro:before-swap', () => lift.disconnect(), { once: true });
+
+    clients.forEach((client) => {
+      const face = client.querySelector<HTMLButtonElement>('.client-face')!;
+      face.onclick = () => {
+        const open = !client.hasAttribute('data-open');
+        clients.forEach((c) => c !== client && setOpen(c, false));
+        setOpen(client, open);
+      };
+    });
+    const closeClients = (e: Event) => {
+      if (!(e.target instanceof Node) || !clients.some((c) => c.contains(e.target as Node))) {
+        clients.forEach((c) => setOpen(c, false));
+      }
+    };
+    const escClients = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !viewer.open) clients.forEach((c) => setOpen(c, false));
+    };
+    document.addEventListener('click', closeClients);
+    document.addEventListener('keydown', escClients);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        document.removeEventListener('click', closeClients);
+        document.removeEventListener('keydown', escClients);
+        document.removeEventListener('keydown', viewerKeys, true);
+      },
+      { once: true },
+    );
+
+    // ----- Deep links from the command palette -----
+    // /?filter=designs#mora opens the viewer; /?filter=clients#federato opens the info.
+    const hash = location.hash.slice(1);
+    if (hash) {
+      const k = entries.findIndex((entry) => entry.box.dataset.design === hash);
+      if (k >= 0) open(k);
+      const client = clients.find((c) => c.closest('[data-card]')?.id === hash);
+      if (client) {
+        setOpen(client, true);
+        client.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
+      }
+    }
   }
 
   document.addEventListener('astro:page-load', init);

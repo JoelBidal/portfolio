@@ -6,9 +6,11 @@
   --surface: #ffffff;
   --ink: #111111;
   --muted: #6b6b6b;
-  --line: #e2e2de;
+  --line: #ebebe7;
   --accent: #2b50e8;
   --on-accent: #ffffff;
+  /* Hover for accent buttons: a step towards the ink (darker in light, lighter in dark). */
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, var(--ink));
   --ph: #e8e8e4;
   --ph-2: #deded9;
   --nav-bg: rgb(255 255 255 / 0.85);
@@ -33,8 +35,8 @@
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --radius-sm: 8px;
-  --radius: 12px;
+  --radius-sm: 6px;
+  --radius: 9px;
   --gutter: 32px;
 }
 
@@ -44,8 +46,8 @@
   --surface: #1a1a1a;
   --ink: #ededea;
   --muted: #9a9a96;
-  --line: #2a2a2a;
-  --accent: #7c95ff;
+  --line: #222222;
+  --accent: #ff6b3d;
   --on-accent: #0f0f0f;
   --ph: #202020;
   --ph-2: #2c2c2c;
@@ -93,9 +95,18 @@ body {
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color 400ms ease,
-    color 400ms ease;
+}
+
+/* Room for the floating nav at the bottom. */
+main {
+  padding-bottom: 120px;
+}
+
+/* Theme switches are instant: no transition may lag behind the new colors. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 a {
@@ -131,10 +142,10 @@ video {
 
 .label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 9px;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
 
 .visually-hidden {
@@ -149,45 +160,51 @@ video {
   border: 0;
 }
 
+/* Quiet header tools: no container, muted until hovered. */
 .icon-button {
   border: 0;
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line);
+  background: transparent;
   border-radius: var(--radius-sm);
   min-width: 32px;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 11px;
   transition:
-    background-color 150ms ease,
+    color 150ms ease,
     transform 150ms var(--ease-out);
 }
 
-.icon-button:active {
-  transform: scale(0.94);
+.icon-button:hover,
+.icon-button[aria-pressed='true'] {
+  color: var(--ink);
 }
 
-/* Segmented pill control (filters). */
+.icon-button:active {
+  transform: scale(0.9);
+}
+
+/* Segmented control (filters). Sans, a step smaller than the nav so they don't compete. */
 .segmented {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
+  padding: 2px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12px;
 }
 
 .segmented button {
   border: 0;
   border-radius: var(--radius-sm);
-  padding: 8px 14px;
+  padding: 5px 11px;
   background: transparent;
   white-space: nowrap;
   transition:
@@ -195,13 +212,27 @@ video {
     color 200ms ease;
 }
 
-.segmented button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bg);
+.segmented button:hover {
+  background: var(--ph);
 }
 
-.segmented .count {
-  opacity: 0.55;
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.segmented button[aria-pressed='true']:hover {
+  background: var(--accent-hover);
+}
+
+/* Item count next to a filter label: as quiet as it gets. */
+.segmented sup {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  vertical-align: 0.6em;
+  line-height: 0;
+  opacity: 0.45;
 }
 
 /* Entry animation for lists of cards. */

@@ -8,21 +8,17 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import { site } from '../data/site';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Pages like Photography fill the screen and skip the footer. */
-  footer?: boolean;
 }
 
 const {
   title,
-  description = 'Joel Bidal is a designer and developer based in Rosario, Argentina. Explorations, client work, experiments and photography.',
-  footer = true,
+  description = 'Joel Bidal builds websites, and lately designs them too. Client sites, his own designs, experiments and photography, from Rosario, Argentina.',
 } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -40,25 +36,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#f3f3f1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f3f1" />
     <script is:inline>
-      // Set the theme before first paint (system unless the visitor chose one).
+      // Set the theme before first paint: light unless the visitor picked dark.
       (function () {
-        var t = null;
-        try {
-          t = localStorage.getItem('theme');
-        } catch (e) {}
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
+        function stored() {
+          try {
+            return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+          } catch (e) {
+            return 'light';
+          }
+        }
+        document.documentElement.dataset.theme = stored();
         // Keep it across client-side navigations.
         document.addEventListener('astro:after-swap', function () {
-          document.documentElement.dataset.theme = t;
-          try {
-            var s = localStorage.getItem('theme');
-            if (s === 'light' || s === 'dark') document.documentElement.dataset.theme = s;
-            else document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          } catch (e) {}
+          document.documentElement.dataset.theme = stored();
         });
       })();
     </script>
@@ -69,27 +61,54 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
-    {footer && <Footer />}
     <Nav />
     <CommandPalette />
 
     <script>
       import { navigate } from 'astro:transitions/client';
       import { bindSoundClicks, isSoundOn, setSound, play } from '../scripts/sound';
-      import { toggleTheme, watchSystemTheme } from '../scripts/theme';
+      import { syncThemeColor, toggleTheme } from '../scripts/theme';
       import { nav } from '../data/site';
 
       bindSoundClicks();
-      watchSystemTheme();
 
-      // Local time in the header (and anywhere else that asks for it).
+      // Local time in the header (and anywhere else that asks for it), e.g. "1:12 PM".
+      const offsetMinutes = (timeZone?: string) => {
+        const now = new Date();
+        const there = new Date(now.toLocaleString('en-US', { timeZone }));
+        const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+        return Math.round((there.getTime() - utc.getTime()) / 60000);
+      };
+      /** "4 hours ahead of you", "1 hour behind you", "Same time as you". */
+      const relativeToVisitor = (timeZone?: string) => {
+        const diff = offsetMinutes(timeZone) + new Date().getTimezoneOffset();
+        if (diff === 0) return 'Same time as you';
+        const hours = Math.abs(diff) / 60;
+        const n = Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
+        return `${n} hour${hours === 1 ? '' : 's'} ${diff > 0 ? 'ahead of' : 'behind'} you`;
+      };
       const tick = () => {
         document.querySelectorAll<HTMLElement>('[data-local-time]').forEach((el) => {
-          el.textContent = new Intl.DateTimeFormat('en-GB', {
-            hour: '2-digit',
+          el.textContent = new Intl.DateTimeFormat('en-US', {
+            hour: 'numeric',
             minute: '2-digit',
+            hour12: true,
             timeZone: el.dataset.tz,
           }).format(new Date());
+        });
+        // One span per character so the hover can reveal them in sequence.
+        document.querySelectorAll<HTMLElement>('[data-clock-diff]').forEach((el) => {
+          const text = relativeToVisitor(el.dataset.tz);
+          if (el.dataset.text === text) return;
+          el.dataset.text = text;
+          el.replaceChildren(
+            ...[...text].map((char, i) => {
+              const span = document.createElement('span');
+              span.textContent = char;
+              span.style.setProperty('--i', String(i));
+              return span;
+            }),
+          );
         });
       };
       setInterval(tick, 15000);
@@ -114,10 +133,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       function visibleOptions() {
         return [...(palette()?.querySelectorAll<HTMLLIElement>('[role=option]') ?? [])].filter((li) => !li.hidden);
       }
-      function select(index: number) {
+      function select(index: number, scroll = true) {
         const opts = visibleOptions();
         opts.forEach((li, i) => li.setAttribute('aria-selected', String(i === index)));
-        opts[index]?.scrollIntoView({ block: 'nearest' });
+        if (scroll) opts[index]?.scrollIntoView({ block: 'nearest' });
       }
       function filterPalette(q: string) {
         const query = q.trim().toLowerCase();
@@ -166,6 +185,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       // ----- Per-page bindings (elements are replaced on each navigation) -----
       document.addEventListener('astro:page-load', () => {
         tick();
+        syncThemeColor();
 
         const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
         if (soundBtn) {
@@ -181,15 +201,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
         if (themeBtn) {
           themeBtn.onclick = () => {
-            const r = themeBtn.getBoundingClientRect();
             play('soft');
-            toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+            toggleTheme();
           };
         }
 
         document.querySelectorAll<HTMLElement>('[data-open-palette]').forEach((b) => (b.onclick = openPalette));
         const input = palette()?.querySelector<HTMLInputElement>('[data-palette-input]');
         if (input) input.oninput = () => filterPalette(input.value);
+        // Hover selects, so mouse and arrow keys never show two highlights.
+        const list = palette()?.querySelector<HTMLElement>('[data-palette-list]');
+        if (list) {
+          list.onpointermove = (e) => {
+            const li = (e.target as HTMLElement).closest<HTMLLIElement>('[role=option]');
+            if (li && li.getAttribute('aria-selected') !== 'true') select(visibleOptions().indexOf(li), false);
+          };
+        }
         palette()
           ?.querySelectorAll('a')
           .forEach((a) => a.addEventListener('click', () => palette()?.close()));

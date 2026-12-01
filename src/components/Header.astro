@@ -5,8 +5,12 @@ import { site } from '../data/site';
 <header class="site-header">
   <a href="/" class="name" data-sound="tick">{site.name}</a>
   <div class="tools">
-    <span class="time mono" aria-label="Local time">
-      {site.location} · <span data-local-time data-tz={site.timeZone}>--:--</span>
+    <!-- A sentence, not a widget. On hover it blurs out and the difference with the visitor's time types itself in. -->
+    <span class="time" data-clock>
+      <span class="line">
+        It’s <span class="now" data-local-time data-tz={site.timeZone}>--:--</span> in {site.location}
+      </span>
+      <span class="line diff" data-clock-diff data-tz={site.timeZone} aria-hidden="true"></span>
     </span>
     <button class="icon-button" type="button" data-open-palette aria-label="Search (Command K)" aria-keyshortcuts="Meta+K Control+K">
       ⌘K
@@ -46,11 +50,53 @@ import { site } from '../data/site';
   .tools {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
   }
   .time {
+    position: relative;
+    display: grid;
+    height: 18px;
+    overflow: hidden;
+    margin-right: 10px;
+    font-size: 12px;
+    line-height: 18px;
     color: var(--muted);
-    padding-right: 8px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+  }
+  .line {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+  .now {
+    color: var(--ink);
+  }
+  /* Main sentence: blurs out on hover, comes back a beat after the diff has gone. */
+  .line:not(.diff) {
+    transition:
+      opacity 350ms ease 120ms,
+      filter 350ms ease 120ms;
+  }
+  .time:hover .line:not(.diff) {
+    opacity: 0;
+    filter: blur(4px);
+    transition-delay: 0ms;
+  }
+  /* Diff: one span per character, focusing in from left to right. */
+  .diff :global(span) {
+    display: inline-block;
+    white-space: pre;
+    opacity: 0;
+    filter: blur(4px);
+    transition:
+      opacity 260ms ease,
+      filter 260ms ease;
+  }
+  .time:hover .diff :global(span) {
+    opacity: 1;
+    filter: none;
+    transition-delay: calc(60ms + var(--i) * 14ms);
   }
   [data-sound-toggle] .on {
     display: none;

@@ -1,0 +1,252 @@
+/**
+ * Bookmarks (/bookmarks): references, notes, tweets, images and videos that spark
+ * something. Shown newest first, in this order: add new ones at the top.
+ *
+ * - tweet: just the link (x.com or twitter.com). Text, author, date and media are
+ *   fetched at build time and drawn in the site's style (see tweets.ts). Long posts
+ *   come cut at ~275 characters (shown with "Read more on X"); paste the whole
+ *   text in `text` to show it all.
+ * - image: a file in src/assets/bookmarks/ (jpg, png, webp), optimized on build.
+ * - video: <name>.mp4 in src/assets/bookmarks/, with <name>.jpg (its first frame) as
+ *   the poster. Shows the poster and a play button; plays with sound and controls.
+ *   Keep the source in originals/bookmarks/ and encode with `swift
+ *   scripts/encode-video.swift <src> <name>.mp4 <name>.jpg 1280 1200000 --audio`
+ *   (without --audio the sound is dropped; add `--poster-at 5` if it opens on black).
+ * - note: a few lines of text, and `by` for a quote's author.
+ * - link: a site or article, with its title.
+ *
+ * Any block takes a `caption` (shown under it) and a `source` (a link to where it
+ * came from, shown as its domain).
+ */
+
+interface Common {
+  caption?: string;
+  source?: string;
+}
+
+export type Bookmark =
+  | ({ type: 'tweet'; url: string; text?: string } & Common)
+  | ({ type: 'image'; file: string; alt: string } & Common)
+  | ({ type: 'video'; file: string; alt: string } & Common)
+  | ({ type: 'note'; text: string; by?: string } & Common)
+  | ({ type: 'link'; url: string; title: string } & Common);
+
+export const bookmarks: Bookmark[] = [
+  {
+    type: 'tweet',
+    url: 'https://x.com/MacMiller/status/1024527616789889024',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_17.jpeg',
+    alt: 'Two people smiling in front of a wooden house',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/rauchg/status/1926188308280864959',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_00.jpeg',
+    alt: 'Steve Jobs on the phone, in a cap, black and white',
+  },
+  {
+    type: 'video',
+    file: 'steve.mp4',
+    alt: 'Steve Jobs on stage',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_15.jpeg',
+    alt: 'Nike’s early principles, typed as a list: “Our business is change…”',
+  },
+  {
+    type: 'note',
+    text: "Finish something. Anything. Stop researching, planning, and preparing to do the work and just do the work. It doesn't matter how good or how bad it is. You don't need to set the world on fire with your first try. You just need to prove to yourself that you have what it takes to produce something. There are no artists, athletes, entrepreneurs, or scientists who became great by half-finishing their work. Stop debating what you should make and just make something.",
+  },
+  {
+    type: 'image',
+    file: 'bookmark_02.jpeg',
+    alt: 'Dieter Rams at work in his white studio',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/justinbieber/status/2127150860119707719',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_16.jpeg',
+    alt: 'Hand-drawn notecards linking doubt, “I know”, confidence, action and faith',
+  },
+  {
+    type: 'video',
+    file: 'dieter.mp4',
+    alt: 'Dieter Rams at home, by the pool and his bonsai',
+    caption: 'Rams',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_25.jpeg',
+    alt: 'A book page: “You need love. Hopefully it’s love for the people you’re cooking for…”',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/evilrabbit_/status/2061980602853945424',
+  },
+  {
+    type: 'note',
+    text: '“Eat at a local restaurant tonight. Get the cream sauce. Have a cold pint at 4 o’clock in a mostly empty bar. Go somewhere you’ve never been. Listen to someone you think may have nothing in common with you. Order the steak rare. Eat an oyster. Be open to a world where you may not understand or agree with the person next to you, but have a drink with them anyways. Eat slowly. Tip your server. Check in on your friends. Check in on yourself. Enjoy the ride.”',
+    by: 'Anthony Bourdain',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_01.jpeg',
+    alt: 'Dieter Rams sitting at a stone table with blue chairs in his garden',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_04.png',
+    alt: 'Steve Jobs’ email to himself: “You can’t plan to meet the people who will change your life”',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/kafkaex/status/2020279300692262915',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_03.png',
+    alt: 'Steve Jobs and Jony Ive looking up and smiling',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_05.png',
+    alt: 'A transparent monitor on a clear glass stand',
+  },
+  {
+    type: 'video',
+    file: 'anthony.mp4',
+    alt: 'Hands opening an oyster with a knife',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/naval/status/1906923593667420623',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_06.png',
+    alt: 'The back of a shaved head with a tattoo of closing head and opening body HTML tags on the neck',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_07.png',
+    alt: 'A bentwood chair wrapped around a white column',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/historyinmemes/status/1654287719084826630',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_08.png',
+    alt: 'Notes on motion: use it only when it clarifies a change, never for decoration',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_09.png',
+    alt: 'Highlighted text on the “eye for design” growing faster than the skill',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_10.png',
+    alt: 'A book page with Steve Jobs’ 2007 words on making something wonderful',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/raunofreiberg/status/2125641835003654572',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_11.png',
+    alt: 'Steve Jobs smiling, close-up portrait in black and white',
+  },
+  {
+    type: 'note',
+    text: '“You got to trust your gut and do what you feel is right, and that’s where the really great works come from.”',
+    by: 'David Carson',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_12.png',
+    alt: 'Two people at a white table under a large tree on a lawn',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/oo_kk_aa/status/1805909854433038352',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_13.png',
+    alt: 'A man sitting on a terrace wall under a tree at sunset',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_14.png',
+    alt: 'Two people in a room with a piano and a view of the sea',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/CharlesPattson/status/1698391107783037379',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_18.jpeg',
+    alt: 'A talk slide: “You need artists to make art. Because machines don’t suffer.”',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_19.jpeg',
+    alt: 'A white Super 8 film camera on a grey background',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_20.jpeg',
+    alt: 'Handwritten note: “Creative people need time to sit around and do nothing”',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_21.jpeg',
+    alt: 'A film still of two people in bed, subtitled “You dream in a language that I can’t understand.”',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_22.jpeg',
+    alt: 'A Breaking Bad still with the subtitle “Today is the first day of the rest of your life.”',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/joepease/status/1629543330144190464',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_23.jpeg',
+    alt: 'A man at a desk in a studio crowded with books and computers, black and white',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_24.jpeg',
+    alt: 'A hand holding a medium format camera, the street seen through its viewfinder',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/NostosLit/status/2116613981481893922',
+  },
+];
+
+/** "open-systems.co" from "https://www.open-systems.co/about". */
+export const domain = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};

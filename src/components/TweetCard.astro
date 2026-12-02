@@ -1,0 +1,265 @@
+---
+/**
+ * A tweet drawn in the site's style (no X widget): author, text with its links,
+ * photos (optimized on build), video or GIF, a quoted tweet, and the date as the
+ * link to the original. Data from src/data/tweets.ts.
+ */
+import { Image, getImage } from 'astro:assets';
+import VideoPlayer from './VideoPlayer.astro';
+import PlayButton from './PlayButton.astro';
+import type { Tweet, TweetMedia } from '../data/tweets';
+
+interface Props {
+  tweet: Tweet;
+  /** Drawn inside another tweet: smaller, no footer. */
+  quoted?: boolean;
+  /** The whole text, for long posts X only shares the start of. */
+  text?: string;
+}
+
+const { tweet, quoted = false, text } = Astro.props;
+const parts = text ? [{ text }] : tweet.parts;
+const cut = !text && tweet.truncated;
+const date = tweet.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const avatar = quoted ? 16 : 24;
+const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 1200px) 33vw, 25vw';
+
+// Video and GIF posters, optimized like the photos.
+const posters = await Promise.all(
+  tweet.media.map((m: TweetMedia) =>
+    m.type === 'photo' ? null : getImage({ src: m.src, width: 900, height: Math.round((900 * m.height) / m.width), format: 'webp' }),
+  ),
+);
+const many = tweet.media.length > 1;
+---
+
+<article class:list={['tweet', { 'is-quoted': quoted }]}>
+  <header class="head">
+    <a href={`https://x.com/${tweet.handle}`} class="author" target="_blank" rel="noopener noreferrer">
+      <Image src={tweet.avatar} alt="" width={avatar} height={avatar} densities={[1, 2]} class="avatar" />
+      <span class="name">{tweet.name}</span>
+      <span class="handle">@{tweet.handle}</span>
+    </a>
+    {
+      !quoted && (
+        <a href={tweet.url} class="x" target="_blank" rel="noopener noreferrer" aria-label="Open on X">
+          <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+            />
+          </svg>
+        </a>
+      )
+    }
+  </header>
+
+  {
+    parts.length > 0 && (
+      <p class="text">
+        {parts.map((p: { text: string; href?: string }) =>
+          p.href ? (
+            <a href={p.href} target="_blank" rel="noopener noreferrer">
+              {p.text}
+            </a>
+          ) : (
+            p.text
+          ),
+        )}
+        {cut && (
+          <>
+            …{' '}
+            <a href={tweet.url} class="more" target="_blank" rel="noopener noreferrer">
+              Read more on X
+            </a>
+          </>
+        )}
+      </p>
+    )
+  }
+
+  {
+    tweet.media.length > 0 && (
+      <div class:list={['media', { 'is-grid': many }]} data-count={tweet.media.length}>
+        {tweet.media.map((m, i) =>
+          m.type === 'photo' ? (
+            <Image src={m.src} alt="" width={m.width} height={m.height} widths={[400, 800, 1200].filter((w) => w <= m.width)} sizes={sizes} class="photo" />
+          ) : !m.video ? (
+            // Not copied (see scripts/tweet-media.mjs): the poster, and play opens it on X.
+            <div class="clip">
+              <img src={posters[i]?.src} alt="" width={m.width} height={m.height} loading="lazy" class="photo" />
+              <PlayButton href={tweet.url} />
+            </div>
+          ) : m.type === 'video' ? (
+            <VideoPlayer src={m.video} poster={posters[i]?.src} width={m.width} height={m.height} label={`Video posted by @${tweet.handle}`} />
+          ) : (
+            <div class="clip">
+              <video src={m.video} poster={posters[i]?.src} width={m.width} height={m.height} playsinline preload="none" muted loop data-autoplay />
+              <span class="gif mono">GIF</span>
+            </div>
+          ),
+        )}
+      </div>
+    )
+  }
+
+  {tweet.quoted && <Astro.self tweet={tweet.quoted} quoted />}
+
+  {
+    !quoted && (
+      <footer class="foot">
+        <a href={tweet.url} class="date mono" target="_blank" rel="noopener noreferrer">
+          <time datetime={tweet.date.toISOString()}>{date}</time>
+        </a>
+      </footer>
+    )
+  }
+</article>
+
+<style>
+  .tweet {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .tweet.is-quoted {
+    gap: 8px;
+    padding: 12px;
+    background: var(--bg);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .is-quoted .author {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .author :global(.avatar) {
+    flex: none;
+    border-radius: 999px;
+    background: var(--line);
+  }
+  .name {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .handle {
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .x {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    transition: color 200ms ease;
+  }
+  .x:hover {
+    color: var(--ink);
+  }
+  .text {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .is-quoted .text {
+    font-size: 11px;
+  }
+  .text a {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 200ms ease;
+  }
+  .text a:hover {
+    text-decoration-color: currentColor;
+  }
+  .text .more {
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 200ms ease;
+  }
+  .text .more:hover {
+    color: var(--ink);
+  }
+
+  .media {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+  }
+  .media.is-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .media.is-grid[data-count='3'] > :first-child {
+    grid-row: span 2;
+  }
+  .media :global(.photo),
+  .media :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 440px;
+    object-fit: cover;
+  }
+  .media.is-grid :global(.photo),
+  .media.is-grid :global(video) {
+    height: 100%;
+    aspect-ratio: 1;
+  }
+  .clip {
+    position: relative;
+  }
+  .gif {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    padding: 2px 5px;
+    border-radius: var(--radius-sm);
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .foot {
+    display: flex;
+  }
+  .date {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 200ms ease;
+  }
+  .date:hover {
+    color: var(--ink);
+  }
+</style>

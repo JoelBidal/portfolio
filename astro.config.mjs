@@ -10,6 +10,8 @@ export default defineConfig({
   // (the contact endpoint) run as Vercel functions. The adapter also turns the
   // redirects below into real HTTP redirects instead of meta-refresh pages.
   adapter: vercel(),
+  // Tweet photos and avatars on /bookmarks: downloaded and optimized on build.
+  image: { domains: ['pbs.twimg.com'] },
   // Old Webflow URLs that must keep working after the move (from the Webflow sitemap, Dec 1, 2026).
   redirects: {
     '/lets-talk': '/contact',

@@ -22,6 +22,7 @@ export const nav = [
   { label: 'Index', href: '/', key: '1' },
   { label: 'Playground', href: '/playground', key: '2' },
   { label: 'Photography', href: '/photography', key: '3' },
-  { label: 'About', href: '/about', key: '4' },
-  { label: 'Contact', href: '/contact', key: '5' },
+  { label: 'Bookmarks', href: '/bookmarks', key: '4' },
+  { label: 'About', href: '/about', key: '5' },
+  { label: 'Contact', href: '/contact', key: '6' },
 ] as const;

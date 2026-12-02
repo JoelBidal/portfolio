@@ -1,0 +1,215 @@
+---
+/**
+ * Rio: cover page of Joel's photo essay from his first trip to Rio de Janeiro.
+ * Rebuilt from the Webflow version (no script). The cover opens the gallery;
+ * on hover a "View full gallery" bar slides up. The demo has its own back arrow,
+ * so the floating nav is off. Type: SF Pro on Apple (system), Inter elsewhere.
+ */
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import { Image } from 'astro:assets';
+import Project from '../../../layouts/Project.astro';
+import cover from '../../../assets/playground/rio/rio-cover.jpg';
+import noise from '../../../assets/playground/rio/texture-noise.jpg';
+import arrow from '../../../assets/playground/rio/arrow.svg';
+---
+
+<Project title="Rio" description="My first trip to Rio. A point of view from my experience: Rio de Janeiro, May 2024." nav={false}>
+  <section class="rio">
+    <Image src={noise} alt="" class="grain" widths={[1200, 2000]} sizes="100vw" />
+    <div class="content">
+      <div class="side is-top">
+        <a href="/playground" class="back" aria-label="Back to Playground" data-sound="soft">
+          <img src={arrow.src} alt="" width="30" />
+        </a>
+      </div>
+      <div class="title">
+        <h1>My first trip to <em>Rio</em>.<br />A point of view from my experience.</h1>
+      </div>
+      <div class="side">
+        <p class="meta">
+          Brazil, Rio de Janeiro<br />May 2024<br />
+          <a href="https://www.instagram.com/shootbyjb" target="_blank" rel="noopener noreferrer"><strong>@shootbyjb</strong></a>
+        </p>
+      </div>
+      <a href="/playground/rio/gallery" class="cover" data-sound="soft">
+        <span class="view">
+          <span>View full gallery</span>
+          <img src={arrow.src} alt="" width="22" class="view-arrow" />
+        </span>
+        <Image src={cover} alt="Copacabana beach at dusk, Rio de Janeiro" widths={[800, 1400, 2400]} sizes="87vw" class="cover-img" loading="eager" />
+      </a>
+    </div>
+  </section>
+</Project>
+
+<style>
+  .rio {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 2.5vh 2% 2.5vh 2.5%;
+    background: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  }
+  .rio :is(h1, p) {
+    margin: 0;
+  }
+  /* Film grain, as in the original (a texture in difference mode). */
+  .rio :global(.grain) {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.15;
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+  .content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    max-width: 1440px;
+  }
+  .side {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    width: 13%;
+    padding-right: 30px;
+  }
+  .side.is-top {
+    align-items: flex-start;
+  }
+  .title {
+    width: 87%;
+    margin-bottom: 2%;
+  }
+  h1 {
+    color: #2c2c2c;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .meta {
+    color: #887070;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .meta a {
+    color: #2c2c2c;
+  }
+  .meta strong {
+    font-weight: 500;
+  }
+  .back {
+    display: block;
+    width: 40px;
+    opacity: 0.85;
+    filter: contrast(200%) invert();
+    transform: translate(-10px, 5px) rotate(-135deg);
+  }
+  /* 30px arrow in a 40px box, as in the original. */
+  .back img {
+    display: block;
+    width: 30px;
+    height: auto;
+  }
+
+  .cover {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 87%;
+    min-height: 74vh;
+    max-height: 700px;
+    overflow: hidden;
+    border-radius: 10px;
+    text-decoration: none;
+  }
+  .cover :global(.cover-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+    transition: filter 0.3s ease-in-out;
+  }
+  .cover:hover :global(.cover-img) {
+    filter: brightness(50%);
+  }
+  .view {
+    position: absolute;
+    right: 0;
+    bottom: -25%;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-radius: 5px;
+    background: #0d0d0d;
+    color: #eee;
+    font-size: 16px;
+    line-height: 1.4;
+    opacity: 0;
+    transition: all 0.3s ease-in-out;
+  }
+  .cover:is(:hover, :focus-visible) .view {
+    bottom: 0;
+    opacity: 1;
+  }
+  .view-arrow {
+    width: 22px;
+    height: auto;
+  }
+
+  @media (max-width: 991px) {
+    .view {
+      bottom: 0;
+      opacity: 1;
+    }
+  }
+  @media (max-width: 767px) {
+    .rio {
+      align-items: flex-start;
+      padding-top: 10%;
+    }
+    .content {
+      gap: 25px;
+    }
+    .side,
+    .title,
+    .cover {
+      width: 100%;
+    }
+  }
+  @media (max-width: 479px) {
+    .cover {
+      min-height: 40vh;
+      border-radius: 4px;
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+    }
+    .view {
+      padding-block: 10px;
+      font-size: 13px;
+    }
+    .view-arrow {
+      width: 15px;
+    }
+  }
+</style>

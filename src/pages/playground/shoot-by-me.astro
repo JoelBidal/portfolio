@@ -1,0 +1,961 @@
+---
+/**
+ * Shoot By Me: a stack of five photos falls onto the title, follows the mouse and
+ * flies off as you scroll; below, a loose grid of film photos you can drag around.
+ * "Digital" swaps every photo for its digital twin (and crosses out "film"); "Vogue
+ * Italia" opens the photos published on PhotoVogue. Rebuilt from the Webflow
+ * version: its IX2 interactions are ported to GSAP with the same timings, and the
+ * jQuery UI drag to pointer events. Type: SF Pro on Apple (system), Inter elsewhere.
+ */
+import '@fontsource/inter/300-italic.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/700.css';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+import { shootCells, shootHero, shootVogue } from '../../data/playground/shoot-by-me';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/shoot-by-me/*.webp', { eager: true });
+const img = (f: string) => files[`../../assets/playground/shoot-by-me/${f}`].default;
+
+let photo = 0;
+const cells = shootCells.map((c) => (c.empty ? c : { ...c, n: ++photo }));
+---
+
+<Project
+  title="Shoot By Me"
+  description="Film photos you can drag around to make your own gallery, and their digital twins."
+  nav={false}
+>
+  <div class="sbm" data-sbm data-intro data-mode="film">
+    <noscript><style>.sbm[data-intro] [data-title], .sbm[data-intro] [data-box], .sbm[data-intro] [data-bar] { visibility: visible !important; }</style></noscript>
+
+    <div class="hint" data-hint aria-hidden="true">Drag and drop to create your own gallery</div>
+
+    <nav class="bar" data-bar aria-label="Shoot By Me">
+      <div class="bar-inner">
+        <div class="links">
+          <a href="/" class="link is-wide" data-sound="soft">Home</a>
+          <a href="/playground" class="link" data-sound="soft">Playground</a>
+          <a href="/contact" class="link is-wide" data-sound="soft">Contact</a>
+        </div>
+        <button type="button" class="link switch" data-switch aria-label="Show digital photos" data-sound="tick">
+          <span class="switch-label" data-label="digital">Digital</span>
+          <span class="switch-label is-under" data-label="film" aria-hidden="true">Film</span>
+        </button>
+        <button type="button" class="link" data-vogue-open aria-haspopup="dialog" data-sound="soft">Vogue Italia</button>
+      </div>
+    </nav>
+
+    <section class="hero" data-hero>
+      <div class="hero-content">
+        <h1 class="heading">
+          <span class="line"><span class="title is-light" data-title><em>it’s personal</em></span></span>
+          <span class="line"><span class="title" data-title>and it’s all on film<span class="cross" data-cross aria-hidden="true"></span></span></span>
+        </h1>
+        <span class="title word" data-word aria-hidden="true">digital</span>
+        <div class="stack" aria-hidden="true">
+          {
+            shootHero.map((h, i) => (
+              <div class="on-scroll" data-hero-photo={h.pos}>
+                <div class="box" data-box style={`--r: ${(i + 1) * 5}deg`}>
+                  <div class="single">
+                    <Image src={img(h.film)} alt="" widths={[400, 800]} sizes="350px" class="hero-img" data-hero-film loading="eager" />
+                    <Image src={img(h.digital)} alt="" widths={[400, 800]} sizes="350px" class="hero-img is-digital" data-hero-digital />
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="main" aria-label="Gallery">
+      <div class="grid" data-grid>
+        {
+          cells.map((c) =>
+            c.empty ? (
+              <div class:list={['empty', { spacer: c.spacer }]} style={`--span: ${c.span}`} aria-hidden="true" />
+            ) : (
+              <div class:list={['cell', c.shift]} style={`--span: ${c.span}; --span-sm: ${c.spanSm ?? c.span}`} data-cell>
+                <Image
+                  src={img(c.film!)}
+                  alt={`Film photo ${'n' in c ? c.n : ''}`}
+                  widths={[480, 800, 1200]}
+                  sizes="(max-width: 479px) 100vw, (max-width: 767px) 60vw, 40vw"
+                  class="photo"
+                  data-film
+                  draggable="false"
+                />
+                {c.digital && (
+                  <Image
+                    src={img(c.digital)}
+                    alt={`Digital photo ${'n' in c ? c.n : ''}`}
+                    widths={[480, 800, 1200]}
+                    sizes="(max-width: 479px) 100vw, (max-width: 767px) 60vw, 40vw"
+                    class="photo is-digital"
+                    data-digital
+                    draggable="false"
+                  />
+                )}
+              </div>
+            ),
+          )
+        }
+      </div>
+    </section>
+
+    <dialog class="vogue" data-vogue aria-label="Vogue Italia" tabindex="-1">
+      <div class="curtain" data-curtain></div>
+      <div class="vogue-area" data-vogue-area>
+        <div class="vogue-out" data-vogue-close></div>
+        <div class="vogue-panel" data-vogue-panel>
+          <div class="vogue-track">
+            {
+              shootVogue.map((v) => (
+                <a href={v.href} target="_blank" rel="noopener noreferrer" class:list={['vogue-item', { 'is-wide': v.wide }]} data-sound="soft">
+                  <Image src={img(v.file)} alt={`Photo published on PhotoVogue, ${v.date}`} widths={[400, 800, 1400]} sizes={v.wide ? '(max-width: 479px) 77vw, 740px' : '(max-width: 479px) 38vw, 360px'} loading="lazy" />
+                  <span class="vogue-date">
+                    {v.date}
+                    <span class="vogue-arrow" aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</Project>
+
+<style>
+  .sbm {
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+    --size: 350px;
+    position: relative;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background: #fff;
+    color: #000;
+    font-family: var(--font);
+  }
+  /* Until the intro takes over (no flash of the end state). */
+  .sbm[data-intro] :is([data-title], [data-box], [data-bar]) {
+    visibility: hidden;
+  }
+
+  /* ----- Bottom bar ----- */
+  .bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 50px;
+    padding: 0 15px;
+    overflow: hidden;
+    border-top: 1px solid #ebebeb;
+    background: #fff;
+  }
+  .bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+  }
+  .links {
+    position: relative;
+    left: -50px;
+    display: flex;
+    gap: 15px;
+    margin-right: 50px;
+    padding-right: 100px;
+    border-right: 1px solid #ebebeb;
+  }
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #000;
+    font: 400 15px/21px var(--font);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.4s ease-in-out;
+  }
+  .link:hover {
+    color: #7a7a7a;
+  }
+  .link:focus-visible {
+    outline: 1px solid #000;
+    outline-offset: 3px;
+  }
+  .switch {
+    position: relative;
+    overflow: hidden;
+  }
+  .switch-label {
+    display: block;
+  }
+  .switch-label.is-under {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  /* ----- Drag hint ----- */
+  .hint {
+    position: fixed;
+    top: 3%;
+    right: 0;
+    left: 0;
+    z-index: 5;
+    /* 20% as on Webflow, but never wrapping (Inter runs wider than SF Pro). */
+    width: max-content;
+    min-width: 20%;
+    max-width: calc(100% - 20px);
+    margin: 0 auto;
+    padding: 10px 15px;
+    overflow: hidden;
+    border: 1px solid #ebebeb;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 15px;
+    line-height: 21px;
+    letter-spacing: -0.01rem;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-150px) scale(0.9);
+    pointer-events: none;
+  }
+
+  /* ----- Hero ----- */
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    height: 150vh;
+    padding: 35vh 0 15vh;
+  }
+  .hero-content {
+    position: sticky;
+    top: 35vh;
+    display: flex;
+    flex-flow: column wrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 20px;
+    text-align: center;
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    font: inherit;
+  }
+  .line {
+    display: block;
+    padding: 0 40px;
+    overflow: hidden;
+  }
+  .title {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+    font-size: 100px;
+    /* Webflow had SF Pro Bold (no Semibold upright), so 600 rendered as 700. */
+    font-weight: 700;
+    line-height: 90px;
+    letter-spacing: -0.05em;
+    transform-origin: left;
+  }
+  /* …and no Medium Italic, so 500 italic rendered as Light Italic. */
+  .title.is-light {
+    font-weight: 300;
+  }
+  /* "film" gets crossed out and "digital" scribbled under it. */
+  .cross {
+    position: absolute;
+    top: 50%;
+    right: -3%;
+    width: 180px;
+    height: 10px;
+    background: #000;
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  .word {
+    position: absolute;
+    right: 20%;
+    bottom: -40%;
+    margin: 0;
+    font-size: 60px;
+    letter-spacing: -0.04em;
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  .stack {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size);
+    min-height: var(--size);
+    translate: -50% -50%;
+  }
+  .on-scroll,
+  .box,
+  .single {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+  }
+  .box {
+    transform: rotate(var(--r));
+  }
+  .stack :global(.hero-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+  .stack :global(.hero-img.is-digital) {
+    transform: translateY(-120vh);
+  }
+
+  /* ----- Gallery ----- */
+  .main {
+    position: relative;
+    width: 100%;
+    max-width: 95%;
+    margin: 0 auto;
+    padding: 100px 20px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4vw;
+    align-items: start;
+    margin-top: 50px;
+  }
+  .cell,
+  .empty {
+    grid-column: span var(--span);
+  }
+  .spacer {
+    height: 150px;
+  }
+  .cell {
+    position: relative;
+    transition: filter 0.4s ease-in-out;
+    user-select: none;
+  }
+  .cell.top-100 {
+    top: -100px;
+  }
+  .cell.top-150 {
+    top: -150px;
+  }
+  .cell.bottom-100 {
+    bottom: -100px;
+  }
+  .cell.flex {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cell :global(.photo) {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+  }
+  .cell :global(.photo.is-digital) {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(40px) rotate(2deg);
+  }
+  /* Draggable on large screens with a mouse, as on Webflow (from 991px). */
+  @media (min-width: 991px) and (pointer: fine) {
+    .cell {
+      cursor: grab;
+      touch-action: none;
+    }
+    .cell.is-dragging {
+      cursor: grabbing;
+      filter: grayscale(1) blur(1px);
+    }
+  }
+
+  /* ----- Vogue Italia ----- */
+  .vogue {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: #7a7a7a;
+    font-family: var(--font);
+  }
+  .vogue::backdrop {
+    background: transparent;
+  }
+  .vogue:focus {
+    outline: none;
+  }
+  .curtain {
+    position: absolute;
+    inset: 0;
+    background: #000000f2;
+  }
+  .vogue-area {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+  }
+  .vogue-out {
+    position: absolute;
+    inset: 0;
+  }
+  .vogue-panel {
+    position: relative;
+    width: 60vw;
+    max-width: 870px;
+    height: 90vh;
+    max-height: 670px;
+    margin: 0 auto;
+    padding: 55px 20px 60px;
+    overflow: auto;
+    border-radius: 8px;
+    background: #fff;
+    scrollbar-width: none;
+  }
+  .vogue-panel::-webkit-scrollbar {
+    display: none;
+  }
+  .vogue-track {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3vw 1vw;
+    width: 100%;
+  }
+  .vogue-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 26vw;
+    max-width: 360px;
+    color: #7a7a7a;
+    font-size: 14px;
+    line-height: 21px;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.4s ease-in-out;
+  }
+  .vogue-item.is-wide {
+    width: 51vw;
+    max-width: 740px;
+  }
+  .vogue-item:hover {
+    color: #000;
+    filter: contrast(110%) grayscale();
+  }
+  .vogue-item:focus-visible {
+    outline: 1px solid #000;
+    outline-offset: 4px;
+  }
+  .vogue-item :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .vogue-date {
+    margin-top: 15px;
+  }
+  .vogue-arrow {
+    display: inline-block;
+    margin-left: 5px;
+    transform: rotate(-45deg);
+  }
+
+  /* ----- Breakpoints (Webflow's) ----- */
+  @media (min-width: 1920px) {
+    .main {
+      max-width: 1240px;
+    }
+    .hint {
+      min-width: 15%;
+    }
+  }
+  @media (max-width: 991px) {
+    .sbm {
+      --size: 300px;
+    }
+    .title {
+      font-size: 80px;
+      line-height: 80px;
+    }
+    .word {
+      right: 5%;
+      bottom: -45%;
+      font-size: 60px;
+      line-height: 90px;
+    }
+    .hint {
+      min-width: 40%;
+    }
+    .vogue-panel {
+      width: 90vw;
+      max-width: 700px;
+      height: 95vh;
+      max-height: 700px;
+    }
+    .vogue-item {
+      width: 30vw;
+    }
+  }
+  @media (max-width: 767px) {
+    .sbm {
+      --size: 200px;
+    }
+    .main {
+      padding-inline: 0;
+    }
+    .title {
+      font-size: 60px;
+      line-height: 60px;
+    }
+    .grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cell {
+      grid-column: span var(--span-sm);
+    }
+    .cell:is(.top-100, .top-150, .bottom-100) {
+      top: auto;
+      bottom: auto;
+    }
+    .empty {
+      display: none;
+    }
+    .hint {
+      min-width: 60%;
+    }
+    .bar-inner {
+      gap: 20px;
+    }
+    /* The bar keeps only the way back on small screens. */
+    .links {
+      left: 0;
+      margin-right: 0;
+      padding-right: 20px;
+    }
+    .link.is-wide {
+      display: none;
+    }
+    .vogue-item.is-wide {
+      width: 62vw;
+    }
+  }
+  @media (max-width: 479px) {
+    .sbm {
+      --size: 150px;
+    }
+    .hero {
+      height: 100vh;
+      padding: 0;
+      overflow: hidden;
+    }
+    .main {
+      margin-top: -30vh;
+    }
+    .hero-content {
+      padding-inline: 10px;
+    }
+    .line {
+      padding-inline: 5px;
+    }
+    .title {
+      margin-bottom: 10px;
+      font-size: 45px;
+      line-height: 45px;
+    }
+    .title.is-light em {
+      font-style: normal;
+      font-weight: 400;
+    }
+    .word {
+      bottom: -40%;
+      font-size: 30px;
+      line-height: 30px;
+    }
+    .cross {
+      width: 80px;
+      height: 5px;
+    }
+    .grid {
+      display: flex;
+      flex-direction: column;
+    }
+    /* One column: the digital photo takes the film's place, at its own ratio. */
+    .sbm[data-mode='digital'] .cell :global(.photo.is-digital) {
+      position: static;
+    }
+    .sbm[data-mode='digital'] .cell :global(.photo:not(.is-digital)) {
+      position: absolute;
+      inset: 0 0 auto;
+    }
+    .hint {
+      min-width: 90%;
+    }
+    .vogue-area {
+      padding: 100px 0;
+    }
+    .vogue-panel {
+      width: 85vw;
+      height: 80svh;
+      padding: 20px 10px;
+      border-radius: 4px;
+    }
+    .vogue-track {
+      row-gap: 10vw;
+    }
+    .vogue-item {
+      width: 38vw;
+    }
+    .vogue-item.is-wide {
+      width: 77vw;
+    }
+    .vogue-date {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 18px;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  type Pos = 'first' | 'second' | 'third' | 'fourth' | 'fifth';
+  // Mouse parallax per photo (IX2 "Move Shoots Image"): x from/to, rotation, y.
+  const PARALLAX: Record<Pos, [x0: number, x1: number, r: number, y: number]> = {
+    first: [-25, 25, 15, 45],
+    second: [-30, 30, 20, 50],
+    third: [-35, 35, 25, 55],
+    fourth: [-45, 40, 30, 65],
+    fifth: [-50, 50, 35, 70],
+  };
+  // Webflow's easings: easeOut/easeInOut = power1, outBack = back.out, outCubic = power3.out.
+  const BACK = 'back.out(1.7)';
+
+  async function init() {
+    const root = document.querySelector<HTMLElement>('[data-sbm]');
+    if (!root) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const all = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const one = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const ctx = gsap.context(() => {});
+    const offs: Array<() => void> = [];
+    const on = (t: EventTarget, type: string, fn: (e: never) => void, opts?: AddEventListenerOptions) => {
+      t.addEventListener(type, fn as EventListener, opts);
+      offs.push(() => t.removeEventListener(type, fn as EventListener, opts));
+    };
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        offs.forEach((off) => off());
+        ctx.kill();
+      },
+      { once: true },
+    );
+
+    const heroSection = one('[data-hero]');
+    // DOM order is the stack from the bottom (fifth) to the top (first).
+    const hero = all('[data-hero-photo]').map((el) => ({
+      pos: el.dataset.heroPhoto as Pos,
+      el,
+      box: el.querySelector<HTMLElement>('[data-box]')!,
+      single: el.querySelector<HTMLElement>('.single')!,
+      film: el.querySelector<HTMLElement>('[data-hero-film]')!,
+      digital: el.querySelector<HTMLElement>('[data-hero-digital]')!,
+    }));
+    const at = (p: Pos) => hero.find((h) => h.pos === p)!;
+    const titles = all('[data-title]');
+    const bar = one('[data-bar]');
+    const cells = all('[data-cell]');
+
+    // ----- Intro (IX2 "Show Shoots"): titles rise, photos drop in, the bar opens -----
+    const imgs = hero.map((h) => h.film as unknown as HTMLImageElement);
+    await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
+    if (!root.isConnected) return;
+    ctx.add(() => {
+      if (reduced) {
+        gsap.set(hero.map((h) => h.digital), { y: 0, opacity: 0 });
+        root.removeAttribute('data-intro');
+        return;
+      }
+      const barHeight = bar.offsetHeight;
+      gsap.set(titles, { yPercent: 170, rotation: 10 });
+      gsap.set(hero.map((h) => h.box), { y: () => -innerHeight });
+      gsap.set(bar, { height: 0 });
+      root.removeAttribute('data-intro');
+      const tl = gsap.timeline();
+      titles.forEach((t, i) => tl.to(t, { yPercent: 0, rotation: 0, duration: 0.4, ease: 'power1.out' }, i * 0.2));
+      hero.forEach((h, i) => tl.to(h.box, { y: 0, duration: 0.5, ease: BACK }, 1.2 + i * 0.05));
+      tl.to(bar, { height: barHeight, duration: 0.4, ease: 'power1.inOut', clearProps: 'height' }, 1.9);
+    });
+
+    // ----- Mouse parallax over the hero (IX2 "Move Shoots Image", smoothing 85) -----
+    if (!reduced && matchMedia('(pointer: fine)').matches) {
+      ctx.add(() => {
+        const movers = hero.map((h) => {
+          const [x0, x1, r, y] = PARALLAX[h.pos];
+          const vars = { duration: 0.6, ease: 'power3.out' };
+          const x = gsap.quickTo(h.single, 'x', vars);
+          const yTo = gsap.quickTo(h.single, 'y', vars);
+          const rot = gsap.quickTo(h.single, 'rotation', vars);
+          return (fx: number, fy: number) => {
+            x(x0 + (x1 - x0) * fx);
+            rot(r - 2 * r * fx);
+            yTo(-y + 2 * y * fy);
+          };
+        });
+        const move = (fx: number, fy: number) => movers.forEach((m) => m(fx, fy));
+        on(heroSection, 'pointermove', (e: PointerEvent) => {
+          const b = heroSection.getBoundingClientRect();
+          move((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
+        });
+        on(heroSection, 'pointerleave', () => move(0.5, 0.5));
+      });
+    }
+
+    // ----- Scroll: the photos leave upwards, one after another (IX2 "Move Shoots from Hero") -----
+    ctx.add(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: heroSection, start: 'top top', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true },
+      });
+      const away = reduced ? { autoAlpha: 0 } : { y: () => -innerHeight };
+      (['first', 'second', 'third', 'fourth', 'fifth'] as const).forEach((p, i) =>
+        tl.to(at(p).el, { ...away, duration: 0.15, ease: 'none' }, 0.1 + i * 0.02),
+      );
+      tl.to({}, { duration: 0 }, 1);
+    });
+
+    // ----- Film / Digital (IX2 "Switch to Digital" / "Switch to Film") -----
+    const switchBtn = one<HTMLButtonElement>('[data-switch]');
+    const label = { digital: one('[data-label="digital"]'), film: one('[data-label="film"]') };
+    const cross = one('[data-cross]');
+    const word = one('[data-word]');
+    const film = all('[data-film]');
+    const digital = all('[data-digital]');
+    gsap.set(label.film, { yPercent: 100, visibility: 'visible' });
+    let mode: 'film' | 'digital' = 'film';
+    let switching: gsap.core.Timeline | undefined;
+
+    on(switchBtn, 'click', () => {
+      const toDigital = mode === 'film';
+      mode = toDigital ? 'digital' : 'film';
+      root.dataset.mode = mode;
+      switchBtn.setAttribute('aria-label', `Show ${toDigital ? 'film' : 'digital'} photos`);
+      switching?.kill();
+      ctx.add(() => {
+        const tl = (switching = gsap.timeline());
+        const [outGrid, inGrid] = toDigital ? [film, digital] : [digital, film];
+        const [outLabel, inLabel] = toDigital ? [label.digital, label.film] : [label.film, label.digital];
+        // The bar's label rolls to the other mode.
+        tl.to(outLabel, { yPercent: -100, duration: 0.3, ease: 'power1.inOut' }, 0).fromTo(
+          inLabel,
+          { yPercent: 100 },
+          { yPercent: 0, duration: 0.3, ease: 'power1.inOut' },
+          0,
+        );
+        outLabel.setAttribute('aria-hidden', 'true');
+        inLabel.removeAttribute('aria-hidden');
+        // "film" crossed out, "digital" written under it.
+        const wordTo = toDigital ? { y: 0, rotation: -10, opacity: 1 } : { y: 25, rotation: 0, opacity: 0 };
+        tl.to(cross, { scaleX: toDigital ? 1 : 0, duration: 0.3, ease: 'power1.inOut' }, 0).to(
+          word,
+          { ...wordTo, duration: 0.3, ease: 'power1.inOut' },
+          0,
+        );
+        if (reduced) {
+          tl.to(outGrid, { opacity: 0, duration: 0.4 }, 0)
+            .to(inGrid, { y: 0, rotation: 0, opacity: 1, duration: 0.4 }, 0)
+            .to(hero.map((h) => (toDigital ? h.film : h.digital)), { opacity: 0, duration: 0.4 }, 0)
+            .to(hero.map((h) => (toDigital ? h.digital : h.film)), { opacity: 1, duration: 0.4 }, 0);
+          return;
+        }
+        // Grid: the old photo fades, the new one settles in.
+        tl.to(outGrid, { opacity: 0, duration: 0.8, ease: 'power1.inOut' }, 0).fromTo(
+          inGrid,
+          { y: 40, rotation: 2, opacity: 0 },
+          { y: 0, rotation: 0, opacity: 1, duration: 1, ease: 'power1.inOut' },
+          0,
+        );
+        // Hero: the old photos fly off the top, the new ones drop onto the stack.
+        const outOrder: Pos[] = toDigital ? ['second', 'first', 'third', 'fourth', 'fifth'] : ['first', 'second', 'third', 'fourth', 'fifth'];
+        outOrder.forEach((p, i) =>
+          tl.to(toDigital ? at(p).film : at(p).digital, { y: () => -innerHeight, duration: 0.2, ease: 'power1.inOut' }, 0.05 * (i + 1)),
+        );
+        hero.forEach((h, i) =>
+          tl.fromTo(
+            toDigital ? h.digital : h.film,
+            { y: () => -1.2 * innerHeight },
+            { y: 0, duration: 0.3, ease: BACK },
+            0.4 + 0.2 * i,
+          ),
+        );
+      });
+    });
+
+    // ----- Gallery: photos rise into view (IX2 "Show Inner Photos", 768px and up) -----
+    if (!reduced && matchMedia('(min-width: 768px)').matches) {
+      ctx.add(() => {
+        cells.forEach((cell) => {
+          gsap.set(cell, { y: 80, rotation: 1, opacity: 0 });
+          ScrollTrigger.create({
+            trigger: cell,
+            start: 'top bottom',
+            once: true,
+            onEnter: () => gsap.to(cell, { y: 0, rotation: 0, opacity: 1, duration: 0.8, delay: 0.2, ease: 'power1.inOut' }),
+          });
+        });
+      });
+    }
+
+    // ----- Drag and drop, kept inside the grid (jQuery UI draggable on Webflow) -----
+    const canDrag = matchMedia('(min-width: 991px) and (pointer: fine)');
+    const grid = one('[data-grid]');
+    const hint = one('[data-hint]');
+    const offset = new WeakMap<HTMLElement, [number, number]>();
+    let z = 1;
+    const showHint = (show: boolean) =>
+      ctx.add(() =>
+        gsap.to(
+          hint,
+          show
+            ? { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out', overwrite: true }
+            : { y: -150, scale: 0.9, opacity: 0, duration: 0.3, ease: 'power1.inOut', overwrite: true },
+        ),
+      );
+
+    cells.forEach((cell) => {
+      on(cell, 'pointerenter', () => canDrag.matches && showHint(true));
+      on(cell, 'pointerleave', () => showHint(false));
+      on(cell, 'pointerdown', (e: PointerEvent) => {
+        if (!canDrag.matches || e.button !== 0) return;
+        e.preventDefault();
+        const [tx, ty] = offset.get(cell) ?? [0, 0];
+        const c = cell.getBoundingClientRect();
+        const g = grid.getBoundingClientRect();
+        const lim = { x0: g.left - c.left + tx, x1: g.right - c.right + tx, y0: g.top - c.top + ty, y1: g.bottom - c.bottom + ty };
+        const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
+        const sx = e.clientX;
+        const sy = e.clientY;
+        let pos: [number, number] = [tx, ty];
+        cell.setPointerCapture(e.pointerId);
+        cell.classList.add('is-dragging');
+        cell.style.zIndex = String(++z);
+        const move = (ev: PointerEvent) => {
+          pos = [clamp(tx + ev.clientX - sx, lim.x0, lim.x1), clamp(ty + ev.clientY - sy, lim.y0, lim.y1)];
+          cell.style.translate = `${pos[0]}px ${pos[1]}px`;
+        };
+        const end = () => {
+          offset.set(cell, pos);
+          cell.classList.remove('is-dragging');
+          cell.removeEventListener('pointermove', move);
+          cell.removeEventListener('pointerup', end);
+          cell.removeEventListener('pointercancel', end);
+        };
+        cell.addEventListener('pointermove', move);
+        cell.addEventListener('pointerup', end);
+        cell.addEventListener('pointercancel', end);
+      });
+    });
+
+    // ----- Vogue Italia (IX2 "Open/Close Vogue Gallery"): a curtain drops, the photos fade in -----
+    const vogueBtn = one<HTMLButtonElement>('[data-vogue-open]');
+    const dialog = one<HTMLDialogElement>('[data-vogue]');
+    const curtain = one('[data-curtain]');
+    const area = one('[data-vogue-area]');
+    const panel = one('[data-vogue-panel]');
+    let vogueTl: gsap.core.Timeline | undefined;
+    let closing = false;
+
+    on(vogueBtn, 'click', () => {
+      if (dialog.open) return;
+      vogueTl?.kill();
+      closing = false;
+      panel.scrollTop = 0;
+      dialog.showModal();
+      dialog.focus();
+      ctx.add(() => {
+        vogueTl = gsap.timeline();
+        if (reduced) {
+          vogueTl.set(curtain, { yPercent: 0, opacity: 1 }).fromTo(area, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+          return;
+        }
+        vogueTl
+          .set(curtain, { yPercent: -100, opacity: 0 })
+          .set(area, { opacity: 0 })
+          .to(curtain, { yPercent: 0, duration: 0.8, ease: 'power1.inOut' }, 0.1)
+          .to(curtain, { opacity: 1, duration: 0.4, ease: 'power1.inOut' }, 0.1)
+          .to(area, { opacity: 1, duration: 1, ease: 'power1.inOut' }, 0.9);
+      });
+    });
+    const closeVogue = () => {
+      if (!dialog.open || closing) return;
+      closing = true;
+      vogueTl?.kill();
+      ctx.add(() => {
+        vogueTl = gsap
+          .timeline({ onComplete: () => dialog.close() })
+          .to(area, { opacity: 0, duration: reduced ? 0.2 : 0.4, ease: 'power1.inOut' }, 0);
+        if (reduced) vogueTl.to(curtain, { opacity: 0, duration: 0.2 }, 0.2);
+        else vogueTl.to(curtain, { yPercent: -100, duration: 0.5, ease: 'power1.inOut' }, 0.5);
+      });
+    };
+    on(dialog, 'cancel', (e: Event) => {
+      e.preventDefault();
+      closeVogue();
+    });
+    on(one('[data-vogue-close]'), 'click', closeVogue);
+    on(dialog, 'close', () => {
+      closing = false;
+      vogueTl?.kill();
+      vogueBtn.focus({ preventScroll: true });
+    });
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

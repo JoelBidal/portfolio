@@ -8,23 +8,20 @@
  * headers). Rebuilt from the Webflow version: IX2 ported to GSAP (same keyframes
  * and timings), jQuery dropped, geo.js replaced. Credits as on the original.
  *
- * Music: the original played Øneheart's "apathy" from the nav. The player only
- * appears when an .mp3 is placed in src/assets/playground/stack-videos/.
+ * The original also played a song (Øneheart, "apathy") from the nav, with a
+ * "Dynamic Island" showing it at the top. Left out for now (Joel, Dec 1, 2026).
  */
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/500-italic.css';
 import type { ImageMetadata } from 'astro';
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import Project from '../../layouts/Project.astro';
 import lines from '../../assets/playground/stack-videos/lines.svg';
-import cover from '../../assets/playground/stack-videos/apathy-cover.jpg';
 
 const dir = '../../assets/playground/stack-videos';
 const videoUrls = import.meta.glob<string>('../../assets/playground/stack-videos/stack-video-*.mp4', { eager: true, query: '?url', import: 'default' });
 const posters = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/stack-videos/stack-video-*.jpg', { eager: true });
-const songs = import.meta.glob<string>('../../assets/playground/stack-videos/*.mp3', { eager: true, query: '?url', import: 'default' });
-const song = Object.values(songs)[0];
 
 const videos = await Promise.all(
   [1, 2, 3, 4, 5].map(async (n) => ({
@@ -52,17 +49,6 @@ const videos = await Promise.all(
     <div class="top">
       <div class="top-inner">
         <div class="data-area is-left" data-user><p class="data" data-clock>&nbsp;</p></div>
-        {
-          song && (
-            <div class="island" data-island aria-hidden="true">
-              <Image src={cover} alt="" width={40} height={40} class="island-cover" />
-              <div>
-                <p class="island-artist">Øneheart</p>
-                <p class="island-song">apathy</p>
-              </div>
-            </div>
-          )
-        }
         <div class="data-area is-right" data-user><p class="data" data-geo hidden></p></div>
       </div>
     </div>
@@ -71,15 +57,6 @@ const videos = await Promise.all(
       <nav class="stack-nav" data-nav aria-label="Aaron Mendoza">
         <a href="https://aawoza.com/projects" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">Projects</a>
         <a href="https://aawoza.com/wallpapersv2" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">Wallpapers</a>
-        {
-          song && (
-            <button type="button" class="audio" data-audio data-src={song} aria-pressed="false" aria-label="Play Øneheart, apathy">
-              <span class="bar" data-bar />
-              <span class="bar" data-bar />
-              <span class="bar" data-bar />
-            </button>
-          )
-        }
         <a href="https://aawoza.com/about" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">About</a>
         <a href="https://aawoza.com/about" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">Contact</a>
       </nav>
@@ -203,7 +180,7 @@ const videos = await Promise.all(
     }
   }
 
-  /* ----- Top bar: time, now playing, where the visit comes from ----- */
+  /* ----- Top bar: time and where the visit comes from ----- */
   .top,
   .bottom {
     position: fixed;
@@ -250,30 +227,6 @@ const videos = await Promise.all(
   .data[hidden] {
     display: none;
   }
-  .island {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 200px;
-    padding: 10px 20px;
-    border: 1px solid var(--glass);
-    border-radius: 100px;
-    background: var(--glass);
-    backdrop-filter: blur(2px);
-    opacity: 0;
-    transform: translateY(-100px) scale(0.8);
-  }
-  .island :global(.island-cover) {
-    border-radius: 6px;
-  }
-  .island-artist {
-    color: #fffc;
-    font: 400 15px/16px var(--system);
-  }
-  .island-song {
-    color: #ffffff80;
-    font: 300 14px/20px var(--system);
-  }
 
   /* ----- Bottom nav, and the tab that brings it back ----- */
   .bottom {
@@ -309,28 +262,9 @@ const videos = await Promise.all(
     color: #fffc;
   }
   .nav-link:focus-visible,
-  .audio:focus-visible,
   .pill:focus-visible {
     outline: 1px solid #fff9;
     outline-offset: 2px;
-  }
-  .audio {
-    display: flex;
-    flex: none;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 5px;
-    width: 50px;
-    height: 20px;
-    padding: 5px;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  .bar {
-    width: 2px;
-    height: 2px;
-    background: rgb(255 255 255 / 0.5);
   }
   .indicator {
     position: relative;
@@ -533,8 +467,6 @@ const videos = await Promise.all(
       font-size: 8px;
       line-height: 15px;
     }
-    .audio,
-    .island,
     .data-area.is-left {
       display: none;
     }
@@ -735,63 +667,6 @@ const videos = await Promise.all(
     on(indicator, 'click', showNav);
     on(nav, 'pointerleave', (e: PointerEvent) => e.pointerType === 'mouse' && hideNav());
     on(nav, 'focusin', showNav);
-
-    // ----- Music (only when a song is in the folder): bars dance, the island shows what plays -----
-    const audioBtn = one<HTMLButtonElement>('[data-audio]');
-    const island = one('[data-island]');
-    if (audioBtn && island) {
-      const audio = new Audio(audioBtn.dataset.src);
-      audio.loop = true;
-      const bars = all('[data-bar]');
-      let hovered = false;
-      // IX2 "Audio Animation": the three bars rise and fall one after another, looping.
-      const dance = gsap.timeline({ repeat: -1, paused: true });
-      dance
-        .to(bars, { backgroundColor: 'rgb(255 255 255 / 0.8)', duration: 0.5 }, 0.5)
-        .to(bars, { height: 15, duration: 0.2, ease: IO, stagger: 0.1 }, 0.5)
-        .to(bars, { backgroundColor: 'rgb(255 255 255 / 0.5)', duration: 0.5 }, 1)
-        .to(bars, { height: 2, duration: 0.2, ease: IO, stagger: 0.1 }, 1);
-      offs.push(() => {
-        dance.kill();
-        audio.pause();
-      });
-      const update = () => {
-        const active = hovered || !audio.paused;
-        if (active && !reduced) dance.play();
-        else {
-          dance.pause();
-          gsap.to(bars, { height: 2, backgroundColor: 'rgb(255 255 255 / 0.5)', duration: 0.2, ease: IO });
-        }
-        gsap.to(
-          island,
-          hovered
-            ? { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: 'circ.out', overwrite: true }
-            : { y: -100, scale: 0.8, opacity: 0, duration: 0.4, ease: 'circ.in', overwrite: true },
-        );
-      };
-      const hover = (v: boolean) => () => {
-        hovered = v;
-        update();
-      };
-      on(audioBtn, 'pointerenter', hover(true));
-      on(audioBtn, 'pointerleave', hover(false));
-      on(audioBtn, 'focus', hover(true));
-      on(audioBtn, 'blur', hover(false));
-      on(audioBtn, 'click', () => {
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
-      });
-      on(audio, 'play', () => {
-        audioBtn.setAttribute('aria-pressed', 'true');
-        audioBtn.setAttribute('aria-label', 'Pause Øneheart, apathy');
-        update();
-      });
-      on(audio, 'pause', () => {
-        audioBtn.setAttribute('aria-pressed', 'false');
-        audioBtn.setAttribute('aria-label', 'Play Øneheart, apathy');
-        update();
-      });
-    }
   }
 
   document.addEventListener('astro:page-load', init);

@@ -62,13 +62,16 @@ export const bookmarks: Bookmark[] = [
   },
   {
     type: 'note',
-    text: '“You got to trust your gut and do what you feel is right, and that’s where the really great works come from.”',
-    by: 'David Carson',
+    text: "Finish something. Anything. Stop researching, planning, and preparing to do the work and just do the work. It doesn't matter how good or how bad it is. You don't need to set the world on fire with your first try. You just need to prove to yourself that you have what it takes to produce something. There are no artists, athletes, entrepreneurs, or scientists who became great by half-finishing their work. Stop debating what you should make and just make something.",
   },
   {
     type: 'image',
     file: 'bookmark_02.jpeg',
     alt: 'Dieter Rams at work in his white studio',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/justinbieber/status/2127150860119707719',
   },
   {
     type: 'image',
@@ -158,18 +161,27 @@ export const bookmarks: Bookmark[] = [
     alt: 'A book page with Steve Jobs’ 2007 words on making something wonderful',
   },
   {
+    type: 'tweet',
+    url: 'https://x.com/raunofreiberg/status/2125641835003654572',
+  },
+  {
     type: 'image',
     file: 'bookmark_11.png',
     alt: 'Steve Jobs smiling, close-up portrait in black and white',
   },
   {
     type: 'note',
-    text: "Finish something. Anything. Stop researching, planning, and preparing to do the work and just do the work. It doesn't matter how good or how bad it is. You don't need to set the world on fire with your first try. You just need to prove to yourself that you have what it takes to produce something. There are no artists, athletes, entrepreneurs, or scientists who became great by half-finishing their work. Stop debating what you should make and just make something.",
+    text: '“You got to trust your gut and do what you feel is right, and that’s where the really great works come from.”',
+    by: 'David Carson',
   },
   {
     type: 'image',
     file: 'bookmark_12.png',
     alt: 'Two people at a white table under a large tree on a lawn',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/oo_kk_aa/status/1805909854433038352',
   },
   {
     type: 'image',
@@ -211,6 +223,10 @@ export const bookmarks: Bookmark[] = [
     alt: 'A Breaking Bad still with the subtitle “Today is the first day of the rest of your life.”',
   },
   {
+    type: 'tweet',
+    url: 'https://x.com/joepease/status/1629543330144190464',
+  },
+  {
     type: 'image',
     file: 'bookmark_23.jpeg',
     alt: 'A man at a desk in a studio crowded with books and computers, black and white',
@@ -219,6 +235,10 @@ export const bookmarks: Bookmark[] = [
     type: 'image',
     file: 'bookmark_24.jpeg',
     alt: 'A hand holding a medium format camera, the street seen through its viewfinder',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/NostosLit/status/2116613981481893922',
   },
 ];
 

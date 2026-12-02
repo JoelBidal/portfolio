@@ -1,10 +1,11 @@
 ---
-import { nav } from '../data/site';
+import { nav, morePages } from '../data/site';
 import { designList, clientList } from '../data/work';
 import { experiments } from '../data/playground';
 
 const entries = [
   ...nav.map((n) => ({ label: n.label, hint: 'Page', href: n.href })),
+  ...morePages.map((p) => ({ label: p.label, hint: 'Page', href: p.href })),
   ...designList.map((d) => ({ label: d.title, hint: 'Design', href: `/?filter=designs#${d.slug}` })),
   // Clients with a live site open it; the rest open their info card on the index.
   ...clientList.map((c) => ({

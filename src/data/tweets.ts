@@ -1,0 +1,132 @@
+/**
+ * Tweets for /bookmarks, fetched at build time from X's public syndication endpoint
+ * (the one its embed widget uses; no API key) and drawn with the site's own design.
+ * Visitors never load X's widget: text, author and dates are baked into the page and
+ * photos are downloaded and optimized by astro:assets (pbs.twimg.com is allowed in
+ * astro.config.mjs). Only a tweet's video streams from X, and only once it plays.
+ *
+ * If a tweet can't be fetched (deleted, private, X down), getTweet() returns null and
+ * the page shows a plain link to it instead; the build carries on with a warning.
+ */
+
+export interface TweetMedia {
+  type: 'photo' | 'video' | 'gif';
+  /** The photo, or the video's poster frame. */
+  src: string;
+  width: number;
+  height: number;
+  /** mp4 for videos and GIFs. */
+  video?: string;
+}
+
+/** A run of text, a link when `href` is set (URLs, @mentions, #hashtags). */
+export interface TweetPart {
+  text: string;
+  href?: string;
+}
+
+export interface Tweet {
+  id: string;
+  url: string;
+  name: string;
+  handle: string;
+  avatar: string;
+  date: Date;
+  parts: TweetPart[];
+  media: TweetMedia[];
+  quoted?: Tweet;
+}
+
+/** The numeric id in an x.com / twitter.com status link. */
+export const tweetId = (url: string) => url.match(/\/status(?:es)?\/(\d+)/)?.[1];
+
+// The widget signs each request with a token derived from the id.
+const token = (id: string) => ((Number(id) / 1e15) * Math.PI).toString(6 ** 2).replace(/(0+|\.)/g, '');
+
+const decode = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- the endpoint is untyped. */
+function parts(raw: any): TweetPart[] {
+  // Indices count code points, so slice an array of them, not the string.
+  const chars = Array.from(raw.text as string);
+  const [start, end] = raw.display_text_range ?? [0, chars.length];
+  const e = raw.entities ?? {};
+  const links: Array<{ from: number; to: number; text: string; href?: string }> = [
+    ...(e.urls ?? []).map((u: any) => ({ from: u.indices[0], to: u.indices[1], text: u.display_url, href: u.expanded_url })),
+    ...(e.user_mentions ?? []).map((m: any) => ({ from: m.indices[0], to: m.indices[1], text: `@${m.screen_name}`, href: `https://x.com/${m.screen_name}` })),
+    ...(e.hashtags ?? []).map((h: any) => ({ from: h.indices[0], to: h.indices[1], text: `#${h.text}`, href: `https://x.com/hashtag/${h.text}` })),
+    ...(e.symbols ?? []).map((s: any) => ({ from: s.indices[0], to: s.indices[1], text: `$${s.text}`, href: `https://x.com/search?q=%24${s.text}` })),
+    // The trailing t.co link of attached media: dropped, the media shows itself.
+    ...(e.media ?? []).map((m: any) => ({ from: m.indices[0], to: m.indices[1], text: '' })),
+  ]
+    .filter((l) => l.from >= start && l.to <= end)
+    .sort((a, b) => a.from - b.from);
+
+  const out: TweetPart[] = [];
+  let at = start;
+  for (const l of links) {
+    if (l.from > at) out.push({ text: decode(chars.slice(at, l.from).join('')) });
+    if (l.text) out.push({ text: l.text, href: l.href });
+    at = Math.max(at, l.to);
+  }
+  if (at < end) out.push({ text: decode(chars.slice(at, end).join('')) });
+  // Trim the whitespace a dropped media link leaves at the end.
+  const lastPart = out.at(-1);
+  if (lastPart && !lastPart.href) lastPart.text = lastPart.text.trimEnd();
+  return out.filter((p) => p.text);
+}
+
+function media(raw: any): TweetMedia[] {
+  return (raw.mediaDetails ?? []).map((m: any) => {
+    const base = { width: m.original_info?.width ?? 1200, height: m.original_info?.height ?? 675 };
+    if (m.type === 'photo') return { type: 'photo', src: `${m.media_url_https}?name=medium`, ...base };
+    // Videos: the best mp4 up to ~2.5 Mbps (sharp enough for a card, light to stream).
+    const mp4 = (m.video_info?.variants ?? [])
+      .filter((v: any) => v.content_type === 'video/mp4')
+      .sort((a: any, b: any) => (b.bitrate ?? 0) - (a.bitrate ?? 0));
+    const video = (mp4.find((v: any) => (v.bitrate ?? 0) <= 2_500_000) ?? mp4.at(-1))?.url;
+    return { type: m.type === 'animated_gif' ? 'gif' : 'video', src: m.media_url_https, video, ...base };
+  });
+}
+
+function normalize(raw: any, quoted = true): Tweet | null {
+  if (!raw || raw.__typename === 'TweetTombstone' || !raw.user) return null;
+  const handle = raw.user.screen_name as string;
+  return {
+    id: raw.id_str,
+    url: `https://x.com/${handle}/status/${raw.id_str}`,
+    name: raw.user.name,
+    handle,
+    // _normal is 48px; _bigger is 73px, enough for a 32px avatar on a 2x screen.
+    avatar: String(raw.user.profile_image_url_https).replace('_normal', '_bigger'),
+    date: new Date(raw.created_at),
+    parts: parts(raw),
+    media: media(raw),
+    quoted: quoted && raw.quoted_tweet ? (normalize(raw.quoted_tweet, false) ?? undefined) : undefined,
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+const cache = new Map<string, Promise<Tweet | null>>();
+
+/** The tweet behind an x.com / twitter.com link, or null if it can't be had. */
+export function getTweet(url: string): Promise<Tweet | null> {
+  const id = tweetId(url);
+  if (!id) {
+    console.warn(`[bookmarks] Not a tweet link: ${url}`);
+    return Promise.resolve(null);
+  }
+  if (!cache.has(id)) {
+    cache.set(
+      id,
+      fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((raw) => normalize(raw))
+        .catch((err) => {
+          console.warn(`[bookmarks] Couldn't fetch tweet ${id} (${err.message}); showing a link instead.`);
+          return null;
+        }),
+    );
+  }
+  return cache.get(id)!;
+}

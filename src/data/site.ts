@@ -25,3 +25,6 @@ export const nav = [
   { label: 'About', href: '/about', key: '4' },
   { label: 'Contact', href: '/contact', key: '5' },
 ] as const;
+
+/** Pages outside the nav, still listed in the command palette. */
+export const morePages = [{ label: 'Bookmarks', href: '/bookmarks' }] as const;

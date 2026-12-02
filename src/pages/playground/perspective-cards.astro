@@ -1,0 +1,459 @@
+---
+/**
+ * Perspective Cards: seven frosted cards stacked in a skewed perspective; hover one
+ * and it slides out of the stack while the project info below scrambles to it.
+ * "View cards on grid" lines them up flat. Rebuilt from the Webflow version
+ * (jQuery + GSAP TextPlugin/ScrambleText). The demo has its own top and bottom
+ * bars, so the floating nav is off; "projects" goes back to /playground.
+ * Added: the whole set scales down on narrow screens (the original overflowed).
+ * Type: SF Pro on Apple devices (system font; never self-hosted), Inter elsewhere.
+ */
+import '@fontsource/inter/400.css';
+import { Image } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+import noise from '../../assets/playground/noise.png';
+import living from '../../assets/playground/perspective-cards/card-image3.jpg';
+import patio from '../../assets/playground/perspective-cards/card-image.jpg';
+import dining from '../../assets/playground/perspective-cards/card-image2.jpg';
+
+const projects = [
+  { number: '01', name: 'Prisma Residence Complex', description: 'A contemporary housing complex featuring expansive, open floor plans with polished concrete and glass finishes. Designed to optimize natural light and ventilation, Prisma Residence offers a harmonious blend of urban living and sustainable design principles.' },
+  { number: '02', name: 'Skyline Terrace Apartments', description: 'This eco-friendly apartment building integrates green terraces and rooftop gardens, providing residents with stunning panoramic city views. Skyline Terrace prioritizes sustainability through solar energy systems and water-efficient landscaping, creating an urban oasis.' },
+  { number: '03', name: 'Delta Eco-House', description: 'A forward-thinking eco-house that combines innovative, energy-efficient technologies with natural materials. Situated on the edge of a serene landscape, Delta Eco-House features solar panels, rainwater harvesting, and a geothermal heating system.' },
+  { number: '04', name: 'The Lumina Innovation Hub', description: 'A minimalist and versatile workspace designed for entrepreneurs and creative industries. With modular furniture and flexible layouts, the Lumina Innovation Hub adapts to various business needs, fostering collaboration in an environment filled with natural light and sleek finishes.' },
+  { number: '05', name: 'Alamo Forest Retreat Center', description: 'Nestled deep within a tranquil forest, this retreat center offers a rustic escape from urban life. Featuring timber construction and expansive glass walls, Alamo Forest Retreat Center immerses visitors in nature, providing a peaceful haven for relaxation and personal growth.' },
+  { number: '06', name: 'Axis Cultural Center & Gallery', description: 'A vibrant cultural center that merges modern architecture with historic elements, Axis provides flexible spaces for exhibitions, workshops, and performances. Its design emphasizes community engagement, with indoor-outdoor spaces that invite creativity and interaction year-round.' },
+  { number: '07', name: 'Zen Garden Pavilion', description: 'Inspired by traditional Japanese architecture, Zen Garden Pavilion features internal courtyards and meditation areas surrounded by lush greenery. This tranquil residence is designed to cultivate mindfulness and balance, incorporating natural materials and a minimalist aesthetic.' },
+];
+const first = projects[0];
+const imgSizes = '190px';
+---
+
+<Project
+  title="Perspective Cards"
+  description="Frosted cards stacked in perspective; hover one to pull it out, or line them up on a grid."
+  nav={false}
+>
+  <section class="pc" data-pc style={`--noise: url(${noise.src})`}>
+    <div class="top">
+      <nav class="group" aria-label="Demo">
+        <a href="/" class="box">home</a>
+        <a href="/playground" class="box">projects</a>
+        <a href="/contact" class="box">let’s talk</a>
+      </nav>
+      <button type="button" class="box is-large" data-toggle aria-pressed="false" data-sound="tick">view cards on grid</button>
+    </div>
+
+    <div class="stage" data-stage>
+      <div class="holder" data-holder>
+        <div class="label-row" aria-hidden="true">
+          <div class="box grid-label" data-label>
+            <span data-label-number>{first.number}</span>
+            <span data-label-name>{first.name}</span>
+          </div>
+        </div>
+        <div class="card n1" data-card="0" tabindex="0" aria-label={projects[0].name}>
+          <span class="tag">available</span>
+          <span class="desc">Prisma Residence Complex</span>
+        </div>
+        <div class="card n2 is-photo" data-card="1" tabindex="0" aria-label={projects[1].name}>
+          <Image src={living} alt="" widths={[190, 380]} sizes={imgSizes} class="photo" />
+          <div class="frost"></div>
+        </div>
+        <div class="card n3" data-card="2" tabindex="0" aria-label={projects[2].name}>
+          <span class="stat">92<span class="small">%</span></span>
+          <span class="desc">A forward-thinking eco-house that combines innovative, energy-efficient technologies with natural materials.</span>
+        </div>
+        <div class="card n4 is-photo" data-card="3" tabindex="0" aria-label={projects[3].name}>
+          <Image src={patio} alt="" widths={[190, 380]} sizes={imgSizes} class="photo" />
+          <div class="frost"></div>
+        </div>
+        <div class="card n5" data-card="4" tabindex="0" aria-label={projects[4].name}>
+          <span class="tag">available</span>
+          <span class="desc">Nestled deep within a tranquil forest, this retreat center offers a rustic escape from urban life.</span>
+        </div>
+        <div class="card n6 is-photo" data-card="5" tabindex="0" aria-label={projects[5].name}>
+          <Image src={dining} alt="" widths={[190, 380]} sizes={imgSizes} class="photo" />
+          <div class="frost"></div>
+        </div>
+        <div class="card n7" data-card="6" tabindex="0" aria-label={projects[6].name}>
+          <span class="stat">85<span class="small">%</span></span>
+          <span class="desc">Inspired by traditional Japanese architecture, Zen Garden Pavilion features internal courtyards and meditation areas surrounded by lush greenery.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info" aria-live="polite">
+      <div class="box is-number" data-number>{first.number}</div>
+      <div class="box is-title" data-name>{first.name}</div>
+      <div class="box is-detail" data-description>{first.description}</div>
+      <div class="box is-more">read more about the project</div>
+    </div>
+    <div class="noise" aria-hidden="true"></div>
+  </section>
+  <script is:inline type="application/json" id="pc-projects" set:html={JSON.stringify(projects)} />
+</Project>
+
+<style>
+  .pc {
+    --ink: #00000080;
+    --paper: #f8f8f5;
+    --edge: #0000001a;
+    --ease: cubic-bezier(0.68, -0.01, 0.01, 1);
+    --s: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100dvh;
+    min-height: 640px;
+    padding: 0 40px;
+    overflow: hidden;
+    /* The original: a 5% olive wash over white. */
+    background: #fff linear-gradient(#6061160d, #6061160d);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  }
+
+  /* ----- Bars ----- */
+  .top,
+  .info {
+    position: absolute;
+    left: 50%;
+    z-index: 20;
+    display: flex;
+    gap: 5px;
+    width: calc(100% - 80px);
+    max-width: 1360px;
+    padding: 10px 0;
+    transform: translateX(-50%);
+  }
+  .top {
+    top: 0;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .info {
+    bottom: 0;
+    align-items: stretch;
+  }
+  .group {
+    display: flex;
+    gap: 5px;
+  }
+  .box {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    min-width: 100px;
+    min-height: 65px;
+    padding: 5px 10px;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: none;
+    /* While scrambling, spaces turn into letters for a moment: one long "word"
+       that can't wrap. Let it break anywhere, and clip whatever still overflows. */
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    transition:
+      color 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+  }
+  .top .box {
+    padding: 10px;
+    line-height: 12px;
+    cursor: pointer;
+  }
+  .top .box:hover,
+  .top .box[aria-pressed='true'],
+  .is-more:hover {
+    color: #000c;
+    border-color: #0003;
+  }
+  .box.is-large {
+    min-width: 250px;
+  }
+  .box:focus-visible,
+  .card:focus-visible {
+    outline: 1px solid #0006;
+    outline-offset: 2px;
+  }
+  .is-number {
+    flex: none;
+    width: 100px;
+  }
+  .is-title,
+  .is-more {
+    flex: none;
+    width: 250px;
+  }
+  .is-detail {
+    flex: 1;
+  }
+  .is-more {
+    cursor: pointer;
+  }
+
+  /* ----- Cards ----- */
+  .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transform: scale(var(--s));
+  }
+  .holder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 1000px;
+    min-height: 250px;
+    text-align: center;
+  }
+  .holder.is-aligned,
+  .holder:hover {
+    max-width: 1360px;
+  }
+  .label-row {
+    position: absolute;
+    top: -70px;
+    width: 100%;
+    max-width: 1360px;
+  }
+  /* Not .label: that's a site-wide utility (mono uppercase). */
+  .grid-label {
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    max-width: 190px;
+    padding-top: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease);
+  }
+  .holder.is-aligned:hover .grid-label {
+    opacity: 1;
+  }
+
+  .card {
+    --t: translate(0, 0);
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 190px;
+    height: 250px;
+    padding: 30px;
+    overflow: hidden;
+    border: 1px solid #ffffff80;
+    border-radius: 4px;
+    background-color: #ffffff26;
+    background-image: radial-gradient(circle, #cac7c70d, #cac7c740);
+    backdrop-filter: blur(5px);
+    color: #b9b9b9;
+    cursor: pointer;
+    transform: var(--t) skewY(15deg) perspective(250px) rotateY(-10deg);
+    transform-style: preserve-3d;
+    transition: transform 0.3s var(--ease);
+  }
+  /* Stacked: each card a step up and to the right; hover slides it further out. */
+  .n1 { z-index: 6; --t: translate(-300px, 120px); --h: translate(-250px, 130px); --g: translate(-585px, 0); align-items: center; }
+  .n2 { z-index: 5; --t: translate(-200px, 80px); --h: translate(-150px, 90px); --g: translate(-390px, 0); }
+  .n3 { z-index: 4; --t: translate(-100px, 40px); --h: translate(-50px, 50px); --g: translate(-195px, 0); }
+  .n4 { z-index: 3; --t: translate(0, 0); --h: translate(50px, 10px); --g: translate(0, 0); justify-content: flex-end; }
+  .n5 { z-index: 2; --t: translate(100px, -40px); --h: translate(150px, -30px); --g: translate(195px, 0); justify-content: flex-end; gap: 15px; }
+  .n6 { z-index: 1; --t: translate(200px, -80px); --h: translate(250px, -70px); --g: translate(390px, 0); }
+  .n7 { z-index: 0; --t: translate(300px, -120px); --h: translate(350px, -110px); --g: translate(585px, 0); }
+  .holder:not(.is-aligned) .card:is(:hover, :focus-visible) {
+    transform: var(--h) skewY(15deg) perspective(250px) rotateY(-10deg);
+  }
+  .holder.is-aligned .card {
+    transform: var(--g);
+  }
+  .card.is-photo {
+    background-color: #60611600;
+  }
+  .card :global(.photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.6;
+    filter: contrast(180%);
+    pointer-events: none;
+  }
+  .frost {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #fff0, #ffffff40);
+    backdrop-filter: blur(5px);
+    pointer-events: none;
+  }
+  .tag {
+    position: relative;
+    z-index: 1;
+    padding: 0 10px;
+    border-radius: 50px;
+    background: #0009;
+    color: #ffffff80;
+    font-size: 6px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .desc {
+    color: #0009;
+    font-size: 10px;
+    line-height: 1.3;
+    text-align: left;
+    opacity: 0.5;
+  }
+  .stat {
+    color: #0009;
+    font-size: 80px;
+    line-height: 1;
+    text-align: left;
+  }
+  .small {
+    font-size: 60%;
+  }
+
+  .noise {
+    position: absolute;
+    inset: -10% 0 0 -10%;
+    z-index: 30;
+    width: 120%;
+    height: 120%;
+    background-image: var(--noise);
+    background-size: 50px 50px;
+    opacity: 0.4;
+    pointer-events: none;
+    animation: grain 2s steps(2) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate3d(0, 2rem, 0); }
+    10% { transform: translate3d(-1rem, -2rem, 0); }
+    20% { transform: translate3d(-4rem, 1rem, 0); }
+    30% { transform: translate3d(4.5rem, -4.5rem, 0); }
+    40% { transform: translate3d(-1rem, 3.5rem, 0); }
+    50% { transform: translate3d(-4.5rem, -2rem, 0); }
+    60% { transform: translate3d(1rem, 3rem, 0); }
+    70% { transform: translate3d(3.5rem, -4rem, 0); }
+    80% { transform: translate3d(-4.5rem, 0.5rem, 0); }
+    90% { transform: translate3d(3rem, -2.5rem, 0); }
+    100% { transform: translate3d(-3.5rem, 0, 0); }
+  }
+
+  @media (max-width: 767px) {
+    .pc {
+      padding: 0 16px;
+    }
+    .top,
+    .info {
+      width: calc(100% - 32px);
+    }
+    .box.is-large,
+    .is-title,
+    .is-more {
+      width: auto;
+      min-width: 0;
+    }
+    .is-detail,
+    .is-more {
+      display: none;
+    }
+    .is-title {
+      flex: 1;
+    }
+    .top .box {
+      min-width: 0;
+      min-height: 48px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .noise {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+
+  gsap.registerPlugin(ScrambleTextPlugin);
+
+  type ProjectInfo = { number: string; name: string; description: string };
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-pc]');
+    if (!root) return;
+    const projects: ProjectInfo[] = JSON.parse(document.getElementById('pc-projects')!.textContent ?? '[]');
+    const holder = root.querySelector<HTMLElement>('[data-holder]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const label = root.querySelector<HTMLElement>('[data-label]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+
+    // The set is designed for ~1400px; narrower screens scale it down.
+    const fit = () => {
+      const need = holder.classList.contains('is-aligned') ? 1400 : 900;
+      root.style.setProperty('--s', String(Math.min(1, (root.clientWidth - 32) / need)));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+
+    toggle.onclick = () => {
+      const on = holder.classList.toggle('is-aligned');
+      toggle.setAttribute('aria-pressed', String(on));
+      fit();
+    };
+
+    // Hover (or focus) a card: the info scrambles to its project; the grid label slides above it.
+    let current = 0;
+    const show = (i: number) => {
+      if (i === current) return;
+      current = i;
+      const p = projects[i];
+      const d = reduced ? 0 : 0.5;
+      gsap.to([root.querySelector('[data-number]'), root.querySelector('[data-label-number]')], {
+        duration: d,
+        scrambleText: { text: p.number, chars: '1234567890', speed: 0.2 },
+      });
+      gsap.to([root.querySelector('[data-name]'), root.querySelector('[data-label-name]')], {
+        duration: d,
+        scrambleText: { text: p.name, chars: LETTERS, speed: 0.2 },
+      });
+      gsap.to(root.querySelector('[data-description]'), {
+        duration: d,
+        scrambleText: { text: p.description, chars: LETTERS, speed: 0.5 },
+      });
+      gsap.to(label, { x: i * 195, ease: 'power4.out', duration: reduced ? 0 : 0.5 });
+    };
+    root.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
+      const i = Number(card.dataset.card);
+      card.addEventListener('pointerenter', () => show(i));
+      card.addEventListener('focus', () => show(i));
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.removeEventListener('resize', fit),
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

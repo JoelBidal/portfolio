@@ -1,6 +1,7 @@
 /**
  * Playground: sideprojects, one list, newest first (Joel, Dec 1, 2026: no featured
- * section). Each project lives at /playground/<slug>; old Webflow URLs redirect
+ * section), except Rio, Frames Archive and Shoot By Me, lifted right after the
+ * newest ones. Each project lives at /playground/<slug>; old Webflow URLs redirect
  * there (see `redirects` in astro.config.mjs).
  *
  * Years come from the creation date of each Webflow page (its page id is a MongoDB
@@ -23,15 +24,16 @@ const list: Array<Omit<Experiment, 'href'> & { href?: string }> = [
   { title: 'Cursor Coordinates', slug: 'cursor-coordinates', year: 2026 },
   { title: 'Flip Animation', slug: 'flip-animation', year: 2026 },
   { title: 'Stamp Card', slug: 'stamp-card', year: 2026 },
+  // Lifted above their year (Joel, Dec 1, 2026): the photo projects come right after the new ones.
+  { title: 'Rio', slug: 'rio', year: 2024 },
+  { title: 'Frames Archive', slug: 'frames-archive', year: 2024 },
+  { title: 'Shoot By Me', slug: 'shoot-by-me', year: 2023 },
   { title: 'Transaction Detail', slug: 'transaction-detail', year: 2025 },
   { title: 'Bluehue', slug: 'bluehue', year: 2025, href: '/bluehue', external: true },
   { title: 'Perspective Cards', slug: 'perspective-cards', year: 2024 },
   { title: 'Scramble Animation', slug: 'scramble-animation', year: 2024 },
   { title: 'Text Reveal', slug: 'text-reveal', year: 2024 },
   { title: 'Scanner Text', slug: 'scanner-text', year: 2024 },
-  { title: 'Rio', slug: 'rio', year: 2024 },
-  { title: 'Frames Archive', slug: 'frames-archive', year: 2024 },
-  { title: 'Shoot By Me', slug: 'shoot-by-me', year: 2023 },
   { title: 'Stack Videos', slug: 'stack-videos', year: 2023 },
   { title: 'Webflow Apps', slug: 'webflow-apps', year: 2023 },
   { title: 'The Carpentry Slide', slug: 'the-carpentry-slide', year: 2023 },

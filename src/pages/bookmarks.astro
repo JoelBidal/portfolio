@@ -3,7 +3,8 @@
  * Bookmarks: references, notes, tweets, images and videos that spark something
  * (data in src/data/bookmarks.ts). A masonry grid with wide gaps so each block
  * reads on its own; any block can carry a caption underneath. Tweets are fetched
- * at build time and drawn in the site's style (TweetCard).
+ * at build time and drawn in the site's style (TweetCard). Images open large in a
+ * viewer like the designs' one (←/→ through every image, Esc closes).
  */
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
@@ -25,7 +26,12 @@ const asset = (file: string) => {
 const blocks = await Promise.all(
   bookmarks.map(async (b) => {
     if (b.type === 'tweet') return { ...b, tweet: await getTweet(b.url) };
-    if (b.type === 'image') return { ...b, image: asset(b.file) };
+    if (b.type === 'image') {
+      const image = asset(b.file);
+      // The viewer's sharp version; the card-sized one shows first.
+      const large = await getImage({ src: image, width: Math.min(2000, image.width), format: 'webp' });
+      return { ...b, image, large: large.src };
+    }
     if (b.type === 'video') {
       const src = videos[`${dir}/${b.file}`];
       if (!src) throw new Error(`[bookmarks] Missing video: src/assets/bookmarks/${b.file}`);
@@ -59,14 +65,25 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
             ))}
 
           {b.type === 'image' && (
-            <Image
-              src={b.image}
-              alt={b.alt}
-              widths={[400, 800, 1200].filter((w) => w <= b.image.width)}
-              sizes={sizes}
-              loading={i < 6 ? 'eager' : 'lazy'}
-              class="frame"
-            />
+            <button
+              type="button"
+              class="zoom"
+              aria-label={`Enlarge: ${b.alt}`}
+              data-zoom
+              data-large={b.large}
+              data-ar={(b.image.width / b.image.height).toFixed(4)}
+              data-caption={b.caption ?? ''}
+              data-sound="soft"
+            >
+              <Image
+                src={b.image}
+                alt={b.alt}
+                widths={[400, 800, 1200].filter((w) => w <= b.image.width)}
+                sizes={sizes}
+                loading={i < 6 ? 'eager' : 'lazy'}
+                class="frame"
+              />
+            </button>
           )}
 
           {b.type === 'video' && (
@@ -103,6 +120,22 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
       ))
     }
   </section>
+
+  <!-- Image viewer, like the designs' one. -->
+  <dialog class="viewer" data-bm-viewer aria-label="Image" tabindex="-1">
+    <div class="viewer-inner">
+      <div class="viewer-media" data-bm-media></div>
+      <div class="viewer-bar">
+        <span class="viewer-caption" data-bm-caption></span>
+        <div class="segmented">
+          <button type="button" data-bm-step="-1" aria-label="Previous image" data-sound="tick">←</button>
+          <span class="pos mono" data-bm-pos></span>
+          <button type="button" data-bm-step="1" aria-label="Next image" data-sound="tick">→</button>
+          <button type="button" class="esc" data-bm-close aria-label="Close" data-sound="soft">Esc</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </Base>
 
 <style>
@@ -158,6 +191,21 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
   .clip {
     overflow: hidden;
   }
+  .zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    cursor: zoom-in;
+  }
+  .zoom :global(.frame) {
+    transition: filter 300ms ease;
+  }
+  .zoom:hover :global(.frame) {
+    filter: brightness(0.94);
+  }
   .card {
     display: flex;
     flex-direction: column;
@@ -166,27 +214,22 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
     border-radius: var(--radius);
     background: var(--surface);
   }
-  /* Notes: inverted (ink block, page-coloured text), no border: nothing like the
-     white tweet cards, so a quote never reads as a post. */
+  /* Notes: no fill, a dashed outline, so they never read as a (white, solid) tweet
+     card, without standing out more than the rest. */
   .note {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     margin: 0;
-    padding: 20px 20px 18px;
+    padding: 16px;
+    border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
     border-radius: var(--radius);
-    background: var(--ink);
-    color: var(--bg);
   }
   .note p {
     margin: 0;
-    font-size: 14px;
-    line-height: 1.45;
-    letter-spacing: -0.01em;
+    font-size: 13px;
+    line-height: 1.5;
     text-wrap: pretty;
-  }
-  .note .by {
-    color: color-mix(in srgb, var(--bg) 55%, transparent);
   }
   .link {
     gap: 20px;
@@ -217,6 +260,133 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
   }
   .source:hover {
     color: var(--ink);
+  }
+
+  /* ----- Viewer (as on the index) ----- */
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--scrim);
+    color: var(--ink);
+    backdrop-filter: blur(14px);
+  }
+  .viewer::backdrop {
+    background: transparent;
+  }
+  .viewer:focus {
+    outline: none;
+  }
+  .viewer[open] {
+    animation: fade-in 250ms ease both;
+  }
+  .viewer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    padding: 56px var(--gutter) 24px;
+  }
+  .viewer-media {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    container-type: size;
+  }
+  .viewer-media :global(.slide) {
+    position: relative;
+    flex: none;
+    /* The whole image, as large as fits, at its own ratio. */
+    width: min(1800px, 100cqw, calc(100cqh * var(--ar)));
+    aspect-ratio: var(--ar);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+    cursor: zoom-out;
+    animation: zoom-in 450ms var(--ease-out) both;
+  }
+  .viewer-media :global(.slide[data-step-anim]) {
+    animation: slide-in 350ms var(--ease-out) both;
+  }
+  .viewer-media :global(.slide img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  /* The sharp file fades in over the card-sized one once decoded. */
+  .viewer-media :global(.slide img.hi) {
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .viewer-media :global(.slide img.hi.ready) {
+    opacity: 1;
+  }
+  .viewer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .viewer-caption {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .viewer-bar .segmented {
+    flex: none;
+  }
+  .viewer-bar .segmented button {
+    padding: 6px 11px;
+  }
+  .viewer-bar .pos {
+    align-self: center;
+    padding: 0 6px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .viewer-bar .esc {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .viewer-bar .esc:hover {
+    background: var(--accent-hover);
+  }
+  .viewer[data-single] :is([data-bm-step], .pos) {
+    display: none;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--dir, 1) * 24px));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .viewer[open],
+    .viewer-media :global(.slide),
+    .viewer-media :global(.slide[data-step-anim]) {
+      animation: none;
+    }
   }
 
   @media (max-width: 1200px) {
@@ -285,6 +455,72 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
     });
     autoplay.forEach((v) => watcher.observe(v));
 
+    // ----- Image viewer: the card's file at once, the sharp one fades in on top -----
+    const zooms = [...grid.querySelectorAll<HTMLButtonElement>('[data-zoom]')];
+    const viewer = document.querySelector<HTMLDialogElement>('[data-bm-viewer]')!;
+    const media = viewer.querySelector<HTMLElement>('[data-bm-media]')!;
+    const caption = viewer.querySelector<HTMLElement>('[data-bm-caption]')!;
+    const pos = viewer.querySelector<HTMLElement>('[data-bm-pos]')!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let at = 0;
+    let opener: HTMLButtonElement | null = null;
+
+    function show(i: number, dir = 0) {
+      at = (i + zooms.length) % zooms.length;
+      const zoom = zooms[at];
+      const card = zoom.querySelector('img')!;
+      const slide = document.createElement('div');
+      slide.className = 'slide';
+      slide.style.setProperty('--ar', zoom.dataset.ar!);
+      if (dir) {
+        slide.setAttribute('data-step-anim', '');
+        slide.style.setProperty('--dir', String(dir));
+      }
+      const low = new Image();
+      low.src = card.currentSrc || card.src;
+      low.alt = card.alt;
+      const high = new Image();
+      high.className = 'hi';
+      high.alt = '';
+      high.src = zoom.dataset.large!;
+      high.decode().then(
+        () => high.classList.add('ready'),
+        () => {},
+      );
+      slide.append(low, high);
+      media.replaceChildren(slide);
+      // Only Joel's caption: the alt text is for screen readers, already on the image.
+      caption.textContent = zoom.dataset.caption ?? '';
+      pos.textContent = `${pad(at + 1)} / ${pad(zooms.length)}`;
+      // Neighbours, so stepping is instant.
+      [at - 1, at + 1].forEach((n) => (new Image().src = zooms[(n + zooms.length) % zooms.length].dataset.large!));
+    }
+    zooms.forEach((zoom, i) =>
+      zoom.addEventListener('click', () => {
+        opener = zoom;
+        viewer.toggleAttribute('data-single', zooms.length < 2);
+        show(i);
+        viewer.showModal();
+        viewer.focus({ preventScroll: true });
+      }),
+    );
+    viewer.querySelectorAll<HTMLButtonElement>('[data-bm-step]').forEach((b) =>
+      b.addEventListener('click', () => show(at + Number(b.dataset.bmStep), Number(b.dataset.bmStep))),
+    );
+    viewer.querySelector('[data-bm-close]')!.addEventListener('click', () => viewer.close());
+    // A click on the image or around it closes, as on the index.
+    media.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => {
+      media.replaceChildren();
+      opener?.focus({ preventScroll: true });
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (!viewer.open || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || zooms.length < 2) return;
+      e.preventDefault();
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      show(at + dir, dir);
+    };
+    document.addEventListener('keydown', onKey, true);
 
     document.addEventListener(
       'astro:before-swap',
@@ -292,6 +528,8 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
         cancelAnimationFrame(frame);
         observer.disconnect();
         watcher.disconnect();
+        document.removeEventListener('keydown', onKey, true);
+        if (viewer.open) viewer.close();
       },
       { once: true },
     );

@@ -37,6 +37,11 @@ export const bookmarks: Bookmark[] = [
     url: 'https://x.com/MacMiller/status/1024527616789889024',
   },
   {
+    type: 'image',
+    file: 'bookmark_17.jpeg',
+    alt: 'Two people smiling in front of a wooden house',
+  },
+  {
     type: 'tweet',
     url: 'https://x.com/rauchg/status/1926188308280864959',
   },
@@ -51,6 +56,11 @@ export const bookmarks: Bookmark[] = [
     alt: 'Steve Jobs on stage',
   },
   {
+    type: 'image',
+    file: 'bookmark_15.jpeg',
+    alt: 'Nike’s early principles, typed as a list: “Our business is change…”',
+  },
+  {
     type: 'note',
     text: '“You got to trust your gut and do what you feel is right, and that’s where the really great works come from.”',
     by: 'David Carson',
@@ -59,6 +69,11 @@ export const bookmarks: Bookmark[] = [
     type: 'image',
     file: 'bookmark_02.jpeg',
     alt: 'Dieter Rams at work in his white studio',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_16.jpeg',
+    alt: 'Hand-drawn notecards linking doubt, “I know”, confidence, action and faith',
   },
   {
     type: 'video',

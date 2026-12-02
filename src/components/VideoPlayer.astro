@@ -1,11 +1,12 @@
 ---
 /**
  * A video with sound and the site's own controls (bookmarks and tweet videos):
- * poster and a play button first; once started, a small bar with play/pause, a
- * timeline and the volume (mute, plus a slider that opens on hover). The bar
- * hides after a moment of stillness while playing, and shows when paused, on
- * pointer move or on focus. Clicking the picture toggles play. One player plays
- * at a time. The video only loads when played (preload="none").
+ * poster and a play button first; once started, a slim bar with play/pause, a
+ * timeline and the volume (mute, plus a slider that opens on hover). The bar only
+ * shows while the pointer is over the video (and on keyboard focus), and hides
+ * after a moment of stillness while playing. On touch it shows for a moment after
+ * a tap. Neutral like the design slider: --ink, never the accent. Clicking the
+ * picture toggles play; one player plays at a time; nothing loads until played.
  */
 import PlayButton from './PlayButton.astro';
 
@@ -19,7 +20,7 @@ interface Props {
 }
 
 const { src, poster, width, height, label, class: className } = Astro.props;
-const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+const icon = { width: 12, height: 12, viewBox: '0 0 14 14', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
 
 <div class="player" data-player data-state="paused">
@@ -60,18 +61,17 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
   /* ----- The bar: inset at the bottom of the picture ----- */
   .bar {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 32px;
-    padding: 0 6px;
+    gap: 4px;
+    height: 22px;
+    padding: 0 3px;
     border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
-    backdrop-filter: blur(12px);
+    background: var(--nav-bg);
+    backdrop-filter: blur(8px);
     color: var(--ink);
     opacity: 0;
     transform: translateY(4px);
@@ -80,8 +80,8 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
       opacity 250ms ease,
       transform 350ms var(--ease-out);
   }
-  .player[data-started]:not([data-idle]) .bar,
-  .player[data-started]:focus-within .bar {
+  .player[data-started][data-hover]:not([data-idle]) .bar,
+  .player[data-started]:has(:focus-visible) .bar {
     opacity: 1;
     transform: none;
     pointer-events: auto;
@@ -94,11 +94,11 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
     display: grid;
     flex: none;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: calc(var(--radius-sm) - 2px);
     background: none;
     color: inherit;
     cursor: pointer;
@@ -116,44 +116,44 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
     display: none;
   }
 
-  /* ----- Sliders: a thin track filled with the accent up to --fill ----- */
+  /* ----- Sliders: a thin track filled with ink up to --fill ----- */
   .range {
     --fill: 0%;
     flex: 1;
     min-width: 0;
-    height: 16px;
+    height: 14px;
     margin: 0;
     background: transparent;
     cursor: pointer;
     appearance: none;
   }
   .range::-webkit-slider-runnable-track {
-    height: 3px;
+    height: 2px;
     border-radius: 999px;
-    background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+    background: linear-gradient(to right, var(--ink) var(--fill), color-mix(in srgb, var(--muted) 35%, transparent) var(--fill));
   }
   .range::-moz-range-track {
-    height: 3px;
+    height: 2px;
     border-radius: 999px;
-    background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+    background: linear-gradient(to right, var(--ink) var(--fill), color-mix(in srgb, var(--muted) 35%, transparent) var(--fill));
   }
   .range::-webkit-slider-thumb {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     margin-top: -3px;
     border: 0;
     border-radius: 999px;
-    background: var(--accent);
+    background: var(--ink);
     transform: scale(0);
     transition: transform 200ms var(--ease-out);
     appearance: none;
   }
   .range::-moz-range-thumb {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border: 0;
     border-radius: 999px;
-    background: var(--accent);
+    background: var(--ink);
     transform: scale(0);
     transition: transform 200ms var(--ease-out);
   }
@@ -169,7 +169,7 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
     outline: none;
   }
   .range:focus-visible::-webkit-slider-runnable-track {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 25%, transparent);
   }
 
   /* Volume: the slider opens to the left of the speaker on hover or focus. */
@@ -177,7 +177,7 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
     display: flex;
     flex: none;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
   .level {
     flex: none;
@@ -189,7 +189,7 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
   }
   .volume:hover .level,
   .volume:focus-within .level {
-    width: 52px;
+    width: 44px;
     opacity: 1;
   }
   @media (hover: none) {
@@ -224,12 +224,20 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
       input.style.setProperty('--fill', `${ratio * 100}%`);
     };
 
-    // Idle: hide the bar a moment after the pointer stops, while playing.
+    // The bar shows while the pointer is over the video, and hides a moment after
+    // it stops while playing. A tap (touch) shows it for a moment.
     let idle = 0;
+    let touchHide = 0;
     const wake = () => {
       root.removeAttribute('data-idle');
       clearTimeout(idle);
       if (!video.paused) idle = window.setTimeout(() => root.setAttribute('data-idle', ''), IDLE_MS);
+    };
+    const enter = (e: PointerEvent) => {
+      root.setAttribute('data-hover', '');
+      wake();
+      clearTimeout(touchHide);
+      if (e.pointerType !== 'mouse') touchHide = window.setTimeout(() => root.removeAttribute('data-hover'), IDLE_MS + 800);
     };
 
     const play = () => {
@@ -302,13 +310,16 @@ const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke
     });
     sound();
 
-    root.addEventListener('pointermove', wake);
-    root.addEventListener('pointerleave', () => !video.paused && root.setAttribute('data-idle', ''));
+    root.addEventListener('pointerenter', enter);
+    root.addEventListener('pointerdown', enter);
+    root.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && enter(e));
+    root.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && root.removeAttribute('data-hover'));
     root.addEventListener('focusin', wake);
 
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(idle);
+      clearTimeout(touchHide);
       video.pause();
       players.delete(video);
     };

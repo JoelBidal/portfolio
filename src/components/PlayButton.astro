@@ -1,8 +1,7 @@
 ---
 /**
- * The play button over a video that has sound (bookmarks and tweet videos): it
- * covers the poster; the page script plays the video with controls on click and
- * hides the button. Put it inside a positioned wrapper marked [data-clip].
+ * The play button over a video's poster (VideoPlayer). In ink, like the design
+ * slider's controls, never the accent. VideoPlayer starts the video and hides it.
  */
 ---
 
@@ -24,7 +23,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--on-accent);
+    color: var(--bg);
     cursor: pointer;
   }
   .play[hidden] {
@@ -37,13 +36,13 @@
     height: 36px;
     padding-left: 2px;
     border-radius: 999px;
-    background: var(--accent);
+    background: var(--ink);
+    box-shadow: var(--shadow-float);
     transition:
       transform 300ms var(--ease-out),
       background-color 200ms ease;
   }
   .play:hover .disc {
-    background: var(--accent-hover);
     transform: scale(1.08);
   }
   .play:active .disc {

@@ -9,7 +9,7 @@ import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TweetCard from '../components/TweetCard.astro';
-import PlayButton from '../components/PlayButton.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
 import { bookmarks, domain } from '../data/bookmarks';
 import { getTweet } from '../data/tweets';
 
@@ -50,7 +50,7 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
         <figure class="block" data-block data-kind={b.type} style={`animation-delay: ${Math.min(i, 8) * 40}ms`}>
           {b.type === 'tweet' &&
             (b.tweet ? (
-              <TweetCard tweet={b.tweet} />
+              <TweetCard tweet={b.tweet} text={b.text} />
             ) : (
               <a href={b.url} class="card link" target="_blank" rel="noopener noreferrer">
                 <span class="link-title">A post on X</span>
@@ -58,19 +58,28 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
               </a>
             ))}
 
-          {b.type === 'image' && <Image src={b.image} alt={b.alt} widths={[400, 800, 1200].filter((w) => w <= b.image.width)} sizes={sizes} class="frame" />}
+          {b.type === 'image' && (
+            <Image
+              src={b.image}
+              alt={b.alt}
+              widths={[400, 800, 1200].filter((w) => w <= b.image.width)}
+              sizes={sizes}
+              loading={i < 6 ? 'eager' : 'lazy'}
+              class="frame"
+            />
+          )}
 
           {b.type === 'video' && (
-            <div class="clip" data-clip>
-              <video class="frame" src={b.src} poster={b.poster} width={b.width} height={b.height} playsinline preload="none" aria-label={b.alt} />
-              <PlayButton />
+            <div class="frame clip">
+              <VideoPlayer src={b.src} poster={b.poster} width={b.width} height={b.height} label={b.alt} />
             </div>
           )}
 
           {b.type === 'note' && (
-            <div class="card note">
+            <blockquote class="note">
               <p>{b.text}</p>
-            </div>
+              {b.by && <footer class="label by">{b.by}</footer>}
+            </blockquote>
           )}
 
           {b.type === 'link' && (
@@ -147,7 +156,7 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
   }
 
   .clip {
-    position: relative;
+    overflow: hidden;
   }
   .card {
     display: flex;
@@ -157,11 +166,27 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
     border-radius: var(--radius);
     background: var(--surface);
   }
+  /* Notes: inverted (ink block, page-coloured text), no border: nothing like the
+     white tweet cards, so a quote never reads as a post. */
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 20px 20px 18px;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--bg);
+  }
   .note p {
     margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
     text-wrap: pretty;
+  }
+  .note .by {
+    color: color-mix(in srgb, var(--bg) 55%, transparent);
   }
   .link {
     gap: 20px;
@@ -249,7 +274,7 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
     observer.observe(grid);
     blocks.forEach((b) => observer.observe(b));
 
-    // ----- Videos and GIFs play, muted, only while on screen -----
+    // ----- GIFs (in tweets) loop, muted, only while on screen -----
     const autoplay = [...grid.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')];
     const watcher = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -260,18 +285,6 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
     });
     autoplay.forEach((v) => watcher.observe(v));
 
-    // ----- Videos with sound (and tweet videos, which stream from X only now):
-    // poster and a play button; once started they keep their controls. One at a time. -----
-    const clips = [...grid.querySelectorAll<HTMLVideoElement>('[data-clip] video:not([data-autoplay])')];
-    grid.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const video = button.closest('[data-clip]')!.querySelector('video')!;
-        button.hidden = true;
-        video.controls = true;
-        video.play().catch(() => {});
-      });
-    });
-    clips.forEach((v) => v.addEventListener('play', () => clips.forEach((o) => o !== v && o.pause())));
 
     document.addEventListener(
       'astro:before-swap',

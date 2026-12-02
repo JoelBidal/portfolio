@@ -5,16 +5,20 @@
  * link to the original. Data from src/data/tweets.ts.
  */
 import { Image, getImage } from 'astro:assets';
-import PlayButton from './PlayButton.astro';
+import VideoPlayer from './VideoPlayer.astro';
 import type { Tweet, TweetMedia } from '../data/tweets';
 
 interface Props {
   tweet: Tweet;
   /** Drawn inside another tweet: smaller, no footer. */
   quoted?: boolean;
+  /** The whole text, for long posts X only shares the start of. */
+  text?: string;
 }
 
-const { tweet, quoted = false } = Astro.props;
+const { tweet, quoted = false, text } = Astro.props;
+const parts = text ? [{ text }] : tweet.parts;
+const cut = !text && tweet.truncated;
 const date = tweet.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const avatar = quoted ? 16 : 24;
 const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 1200px) 33vw, 25vw';
@@ -50,9 +54,9 @@ const many = tweet.media.length > 1;
   </header>
 
   {
-    tweet.parts.length > 0 && (
+    parts.length > 0 && (
       <p class="text">
-        {tweet.parts.map((p) =>
+        {parts.map((p: { text: string; href?: string }) =>
           p.href ? (
             <a href={p.href} target="_blank" rel="noopener noreferrer">
               {p.text}
@@ -60,6 +64,14 @@ const many = tweet.media.length > 1;
           ) : (
             p.text
           ),
+        )}
+        {cut && (
+          <>
+            …{' '}
+            <a href={tweet.url} class="more" target="_blank" rel="noopener noreferrer">
+              Read more on X
+            </a>
+          </>
         )}
       </p>
     )
@@ -71,21 +83,12 @@ const many = tweet.media.length > 1;
         {tweet.media.map((m, i) =>
           m.type === 'photo' ? (
             <Image src={m.src} alt="" width={m.width} height={m.height} widths={[400, 800, 1200].filter((w) => w <= m.width)} sizes={sizes} class="photo" />
+          ) : m.type === 'video' && m.video ? (
+            <VideoPlayer src={m.video} poster={posters[i]?.src} width={m.width} height={m.height} label={`Video posted by @${tweet.handle}`} />
           ) : (
-            <div class="clip" data-kind={m.type} data-clip>
-              <video
-                src={m.video}
-                poster={posters[i]?.src}
-                width={m.width}
-                height={m.height}
-                playsinline
-                preload="none"
-                muted={m.type === 'gif'}
-                loop={m.type === 'gif'}
-                data-autoplay={m.type === 'gif' ? '' : undefined}
-              />
-              {m.type === 'video' && <PlayButton />}
-              {m.type === 'gif' && <span class="gif mono">GIF</span>}
+            <div class="clip">
+              <video src={m.video} poster={posters[i]?.src} width={m.width} height={m.height} playsinline preload="none" muted loop data-autoplay />
+              <span class="gif mono">GIF</span>
             </div>
           ),
         )}
@@ -188,6 +191,15 @@ const many = tweet.media.length > 1;
   .text a:hover {
     text-decoration-color: currentColor;
   }
+  .text .more {
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 200ms ease;
+  }
+  .text .more:hover {
+    color: var(--ink);
+  }
 
   .media {
     overflow: hidden;
@@ -203,7 +215,7 @@ const many = tweet.media.length > 1;
     grid-row: span 2;
   }
   .media :global(.photo),
-  .clip video {
+  .media :global(video) {
     display: block;
     width: 100%;
     height: auto;
@@ -211,7 +223,7 @@ const many = tweet.media.length > 1;
     object-fit: cover;
   }
   .media.is-grid :global(.photo),
-  .media.is-grid .clip video {
+  .media.is-grid :global(video) {
     height: 100%;
     aspect-ratio: 1;
   }

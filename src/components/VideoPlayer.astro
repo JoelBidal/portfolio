@@ -1,0 +1,321 @@
+---
+/**
+ * A video with sound and the site's own controls (bookmarks and tweet videos):
+ * poster and a play button first; once started, a small bar with play/pause, a
+ * timeline and the volume (mute, plus a slider that opens on hover). The bar
+ * hides after a moment of stillness while playing, and shows when paused, on
+ * pointer move or on focus. Clicking the picture toggles play. One player plays
+ * at a time. The video only loads when played (preload="none").
+ */
+import PlayButton from './PlayButton.astro';
+
+interface Props {
+  src: string;
+  poster?: string;
+  width: number;
+  height: number;
+  label: string;
+  class?: string;
+}
+
+const { src, poster, width, height, label, class: className } = Astro.props;
+const icon = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+
+<div class="player" data-player data-state="paused">
+  <video class:list={['video', className]} src={src} poster={poster} width={width} height={height} playsinline preload="none" aria-label={label} data-player-video></video>
+  <PlayButton />
+  <div class="bar" data-player-bar>
+    <button type="button" class="ctl" aria-label="Play" data-player-toggle>
+      <svg {...icon} class="i-play"><path d="M4 2.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1l-7-4.4a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none"></path></svg>
+      <svg {...icon} class="i-pause"><path d="M4.5 2.5v9M9.5 2.5v9" stroke-width="2"></path></svg>
+    </button>
+    <input type="range" class="range timeline" min="0" max="1000" step="1" value="0" aria-label="Seek" data-player-seek />
+    <div class="volume">
+      <input type="range" class="range level" min="0" max="1" step="0.05" value="1" aria-label="Volume" data-player-volume />
+      <button type="button" class="ctl" aria-label="Mute" data-player-mute>
+        <svg {...icon}>
+          <path d="M2.4 5.1h1.7l2.6-2.2a.5.5 0 0 1 .8.4v7.4a.5.5 0 0 1-.8.4L4.1 8.9H2.4a.9.9 0 0 1-.9-.9V6a.9.9 0 0 1 .9-.9Z"></path>
+          <path class="i-off" d="M10.2 5.6l2.8 2.8M13 5.6l-2.8 2.8"></path>
+          <path class="i-on" d="M9.9 5.2a2.6 2.6 0 0 1 0 3.6M11.5 3.6a4.8 4.8 0 0 1 0 6.8"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .player {
+    position: relative;
+  }
+  .video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .player[data-started] .video {
+    cursor: pointer;
+  }
+
+  /* ----- The bar: inset at the bottom of the picture ----- */
+  .bar {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 6px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+    backdrop-filter: blur(12px);
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      transform 350ms var(--ease-out);
+  }
+  .player[data-started]:not([data-idle]) .bar,
+  .player[data-started]:focus-within .bar {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .player[data-idle] .video {
+    cursor: none;
+  }
+
+  .ctl {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity 150ms ease;
+  }
+  .ctl:hover {
+    opacity: 0.65;
+  }
+  .player[data-state='playing'] .i-play,
+  .player:not([data-state='playing']) .i-pause {
+    display: none;
+  }
+  .player[data-muted] .i-on,
+  .player:not([data-muted]) .i-off {
+    display: none;
+  }
+
+  /* ----- Sliders: a thin track filled with the accent up to --fill ----- */
+  .range {
+    --fill: 0%;
+    flex: 1;
+    min-width: 0;
+    height: 16px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+  }
+  .range::-moz-range-track {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+  }
+  .range::-webkit-slider-thumb {
+    width: 9px;
+    height: 9px;
+    margin-top: -3px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform 200ms var(--ease-out);
+    appearance: none;
+  }
+  .range::-moz-range-thumb {
+    width: 9px;
+    height: 9px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform 200ms var(--ease-out);
+  }
+  .range:hover::-webkit-slider-thumb,
+  .range:focus-visible::-webkit-slider-thumb {
+    transform: scale(1);
+  }
+  .range:hover::-moz-range-thumb,
+  .range:focus-visible::-moz-range-thumb {
+    transform: scale(1);
+  }
+  .range:focus-visible {
+    outline: none;
+  }
+  .range:focus-visible::-webkit-slider-runnable-track {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  /* Volume: the slider opens to the left of the speaker on hover or focus. */
+  .volume {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+  }
+  .level {
+    flex: none;
+    width: 0;
+    opacity: 0;
+    transition:
+      width 300ms var(--ease-out),
+      opacity 200ms ease;
+  }
+  .volume:hover .level,
+  .volume:focus-within .level {
+    width: 52px;
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .level {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .level {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Bound once; every player on the page is wired on each page load.
+  const players = new Set<HTMLVideoElement>();
+  const IDLE_MS = 1800;
+
+  function wire(root: HTMLElement) {
+    const video = root.querySelector<HTMLVideoElement>('[data-player-video]')!;
+    const big = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-player-toggle]')!;
+    const seek = root.querySelector<HTMLInputElement>('[data-player-seek]')!;
+    const volume = root.querySelector<HTMLInputElement>('[data-player-volume]')!;
+    const mute = root.querySelector<HTMLButtonElement>('[data-player-mute]')!;
+    players.add(video);
+
+    const fill = (input: HTMLInputElement) => {
+      const ratio = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+      input.style.setProperty('--fill', `${ratio * 100}%`);
+    };
+
+    // Idle: hide the bar a moment after the pointer stops, while playing.
+    let idle = 0;
+    const wake = () => {
+      root.removeAttribute('data-idle');
+      clearTimeout(idle);
+      if (!video.paused) idle = window.setTimeout(() => root.setAttribute('data-idle', ''), IDLE_MS);
+    };
+
+    const play = () => {
+      players.forEach((other) => other !== video && other.pause());
+      video.play().catch(() => {});
+    };
+    big.addEventListener('click', () => {
+      root.setAttribute('data-started', '');
+      big.hidden = true;
+      play();
+      toggle.focus({ preventScroll: true });
+    });
+    const flip = () => (video.paused ? play() : video.pause());
+    toggle.addEventListener('click', flip);
+    video.addEventListener('click', () => root.hasAttribute('data-started') && flip());
+
+    video.addEventListener('play', () => {
+      root.dataset.state = 'playing';
+      toggle.setAttribute('aria-label', 'Pause');
+      wake();
+    });
+    video.addEventListener('pause', () => {
+      root.dataset.state = 'paused';
+      toggle.setAttribute('aria-label', 'Play');
+      wake();
+    });
+    video.addEventListener('ended', () => {
+      root.dataset.state = 'paused';
+      toggle.setAttribute('aria-label', 'Play');
+    });
+
+    // Timeline: follows playback smoothly; dragging it seeks.
+    let seeking = false;
+    let frame = 0;
+    const track = () => {
+      if (!seeking && video.duration) {
+        seek.value = String(Math.round((video.currentTime / video.duration) * 1000));
+        fill(seek);
+      }
+      frame = video.paused ? 0 : requestAnimationFrame(track);
+    };
+    video.addEventListener('play', () => (frame ||= requestAnimationFrame(track)));
+    video.addEventListener('seeked', track);
+    seek.addEventListener('input', () => {
+      seeking = true;
+      fill(seek);
+      if (video.duration) video.currentTime = (Number(seek.value) / 1000) * video.duration;
+    });
+    seek.addEventListener('change', () => (seeking = false));
+
+    // Volume: the slider sets the level; the speaker mutes and unmutes.
+    const sound = () => {
+      const off = video.muted || video.volume === 0;
+      root.toggleAttribute('data-muted', off);
+      mute.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+      volume.value = String(off ? 0 : video.volume);
+      fill(volume);
+    };
+    volume.addEventListener('input', () => {
+      video.volume = Number(volume.value);
+      video.muted = video.volume === 0;
+      sound();
+    });
+    mute.addEventListener('click', () => {
+      if (video.muted || video.volume === 0) {
+        video.muted = false;
+        if (video.volume === 0) video.volume = 1;
+      } else video.muted = true;
+      sound();
+    });
+    sound();
+
+    root.addEventListener('pointermove', wake);
+    root.addEventListener('pointerleave', () => !video.paused && root.setAttribute('data-idle', ''));
+    root.addEventListener('focusin', wake);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(idle);
+      video.pause();
+      players.delete(video);
+    };
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const unwire = [...document.querySelectorAll<HTMLElement>('[data-player]')].map(wire);
+    if (unwire.length) document.addEventListener('astro:before-swap', () => unwire.forEach((u) => u()), { once: true });
+  });
+</script>

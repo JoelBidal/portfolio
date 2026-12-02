@@ -1,6 +1,6 @@
 // Web version of a design video, with no extra tools (macOS only, uses AVFoundation).
 //
-//   swift scripts/encode-video.swift <source> <out.mp4> <poster.jpg> <maxSide> <bitrate> [--audio]
+//   swift scripts/encode-video.swift <source> <out.mp4> <poster.jpg> <maxSide> <bitrate> [--audio] [--poster-at <s>]
 //   swift scripts/encode-video.swift originals/thermal.mp4 \
 //     src/assets/designs/thermal/thermal-01.mp4 src/assets/designs/thermal/thermal-01.jpg 1600 4500000
 //
@@ -8,7 +8,9 @@
 //
 // Re-encodes to H.264 (fast start) at a set bitrate and writes the first frame as a
 // JPEG, used as the poster. Drops the audio unless --audio is given (then AAC, 128
-// kbps: bookmarks videos play with sound). Keep the full-quality source in originals/.
+// kbps: bookmarks videos play with sound). --poster-at takes the poster from that
+// second instead of the first frame (for videos that open on black). Keep the
+// full-quality source in originals/.
 import AVFoundation
 import AppKit
 
@@ -19,6 +21,7 @@ let posterURL = URL(fileURLWithPath: args[3])
 let maxSide = Double(args[4])!
 let bitrate = Int(args[5])!
 let keepAudio = args.contains("--audio")
+let posterAt = args.firstIndex(of: "--poster-at").flatMap { Double(args[$0 + 1]) } ?? 0
 
 /// A reader output and the writer input it feeds (used from one queue at a time).
 struct Feed: @unchecked Sendable {
@@ -42,13 +45,13 @@ Task {
   let h = Int((srcH * scale / 2).rounded()) * 2
   print("source \(Int(srcW))x\(Int(srcH)) @ \(fps)fps -> \(w)x\(h)")
 
-  // Poster: the first frame, at the size of the encoded video.
+  // Poster: the first frame (or the one at --poster-at), at the size of the encoded video.
   let gen = AVAssetImageGenerator(asset: asset)
   gen.appliesPreferredTrackTransform = true
   gen.maximumSize = CGSize(width: w, height: h)
   gen.requestedTimeToleranceBefore = .zero
   gen.requestedTimeToleranceAfter = .zero
-  let (cg, _) = try await gen.image(at: .zero)
+  let (cg, _) = try await gen.image(at: CMTime(seconds: posterAt, preferredTimescale: 600))
   let rep = NSBitmapImageRep(cgImage: cg)
   try rep.representation(using: .jpeg, properties: [.compressionFactor: 0.9])!.write(to: posterURL)
 

@@ -33,6 +33,8 @@ export interface Tweet {
   avatar: string;
   date: Date;
   parts: TweetPart[];
+  /** A long post: X only shares its first ~275 characters, so the text ends early. */
+  truncated: boolean;
   media: TweetMedia[];
   quoted?: Tweet;
 }
@@ -101,6 +103,7 @@ function normalize(raw: any, quoted = true): Tweet | null {
     avatar: String(raw.user.profile_image_url_https).replace('_normal', '_bigger'),
     date: new Date(raw.created_at),
     parts: parts(raw),
+    truncated: Boolean(raw.note_tweet),
     media: media(raw),
     quoted: quoted && raw.quoted_tweet ? (normalize(raw.quoted_tweet, false) ?? undefined) : undefined,
   };

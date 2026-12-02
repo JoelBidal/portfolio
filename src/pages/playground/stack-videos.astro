@@ -1,0 +1,798 @@
+---
+/**
+ * Stack Videos: a tribute site for photographer Aaron Mendoza (@aawoza). Five
+ * videos stacked on sticky sections: as the next one slides over, the last one
+ * shrinks and blurs, and the final video grows to fill the screen. A pill nav at
+ * the bottom hides while you scroll down (a small tab brings it back); the top
+ * bar shows your time and where the visit comes from (/api/geo, from Vercel's
+ * headers). Rebuilt from the Webflow version: IX2 ported to GSAP (same keyframes
+ * and timings), jQuery dropped, geo.js replaced. Credits as on the original.
+ *
+ * Music: the original played Øneheart's "apathy" from the nav. The player only
+ * appears when an .mp3 is placed in src/assets/playground/stack-videos/.
+ */
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/500-italic.css';
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+import lines from '../../assets/playground/stack-videos/lines.svg';
+import cover from '../../assets/playground/stack-videos/apathy-cover.jpg';
+
+const dir = '../../assets/playground/stack-videos';
+const videoUrls = import.meta.glob<string>('../../assets/playground/stack-videos/stack-video-*.mp4', { eager: true, query: '?url', import: 'default' });
+const posters = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/stack-videos/stack-video-*.jpg', { eager: true });
+const songs = import.meta.glob<string>('../../assets/playground/stack-videos/*.mp3', { eager: true, query: '?url', import: 'default' });
+const song = Object.values(songs)[0];
+
+const videos = await Promise.all(
+  [1, 2, 3, 4, 5].map(async (n) => ({
+    src: videoUrls[`${dir}/stack-video-${n}.mp4`],
+    poster: (await getImage({ src: posters[`${dir}/stack-video-${n}.jpg`].default, width: 1280, format: 'webp' })).src,
+  })),
+);
+---
+
+<Project
+  title="Stack Videos"
+  description="Five videos by Aaron Mendoza that stack, shrink and blur as you scroll."
+  nav={false}
+>
+  <div class="sv" data-sv style={`--lines: url(${lines.src})`}>
+    <div class="lines" aria-hidden="true"></div>
+
+    <div class="loader" data-loader aria-hidden="true">
+      <div class="loader-video">
+        <div class="loader-light"></div>
+        <div class="loader-cover"></div>
+      </div>
+    </div>
+
+    <div class="top">
+      <div class="top-inner">
+        <div class="data-area is-left" data-user><p class="data" data-clock>&nbsp;</p></div>
+        {
+          song && (
+            <div class="island" data-island aria-hidden="true">
+              <Image src={cover} alt="" width={40} height={40} class="island-cover" />
+              <div>
+                <p class="island-artist">Øneheart</p>
+                <p class="island-song">apathy</p>
+              </div>
+            </div>
+          )
+        }
+        <div class="data-area is-right" data-user><p class="data" data-geo hidden></p></div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <nav class="stack-nav" data-nav aria-label="Aaron Mendoza">
+        <a href="https://aawoza.com/projects" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">Projects</a>
+        <a href="https://aawoza.com/wallpapersv2" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">Wallpapers</a>
+        {
+          song && (
+            <button type="button" class="audio" data-audio data-src={song} aria-pressed="false" aria-label="Play Øneheart, apathy">
+              <span class="bar" data-bar />
+              <span class="bar" data-bar />
+              <span class="bar" data-bar />
+            </button>
+          )
+        }
+        <a href="https://aawoza.com/about" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">About</a>
+        <a href="https://aawoza.com/about" target="_blank" rel="noopener noreferrer" class="nav-link" data-sound="soft">Contact</a>
+      </nav>
+      <button type="button" class="indicator" data-indicator aria-label="Show the navigation" tabindex="-1">
+        <span class="indicator-hit"></span>
+      </button>
+    </div>
+
+    <section class="stack-main" aria-label="Videos by Aaron Mendoza">
+      <div class="wrapper" data-wrapper>
+        {
+          videos.map((v, i) => (
+            <div class:list={['section', { 'is-last': i === videos.length - 1 }]} data-section>
+              <div class:list={['holder', { 'is-last': i === videos.length - 1 }]} data-holder>
+                <video
+                  class="video"
+                  src={v.src}
+                  poster={v.poster}
+                  muted
+                  loop
+                  playsinline
+                  preload={i === 0 ? 'auto' : 'metadata'}
+                  aria-label={`Video ${i + 1} by Aaron Mendoza`}
+                  data-video
+                />
+                {i < videos.length - 1 && (
+                  <a href="https://www.instagram.com/aawoza/" target="_blank" rel="noopener noreferrer" class="pill is-tooltip" data-tooltip>
+                    @aawoza
+                  </a>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="credits">
+      <div class="credits-inner">
+        <p>
+          This website was created for practical purposes, the visual material belongs to the artist
+          <a href="https://www.instagram.com/aawoza/" target="_blank" rel="noopener noreferrer" class="pill">Aaron Mendoza</a>
+        </p>
+        <p>Born in the Philippines, he is a photographer based in Northern California specializing in travel, lifestyle and conceptual imagery.</p>
+        <p>His visual imagery seeks to inspire, engage and self-reflect. And he has succeeded with me.</p>
+        <p>
+          You can visit his <a href="https://aawoza.com/" target="_blank" rel="noopener noreferrer" class="pill">site</a> and see the rest of his work.
+        </p>
+        <p>
+          The development of this little project was made by me, you can see more <a href="/contact" class="pill" data-sound="soft">about me here</a>.
+          <em>You already know</em>.
+        </p>
+        <p>Or head back to the <a href="/playground" class="pill" data-sound="soft">playground</a>.</p>
+      </div>
+    </section>
+  </div>
+</Project>
+
+<style>
+  .sv {
+    --system: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    --glass: #ffffff0d;
+    position: relative;
+    min-height: 100dvh;
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+  }
+  .sv p {
+    margin: 0;
+  }
+  .lines {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image: radial-gradient(circle, #0a0a0ae6, #0a0a0af2 90%), var(--lines);
+    background-position:
+      0 0,
+      50%;
+    background-repeat: repeat, no-repeat;
+    background-size: auto, cover;
+  }
+
+  /* ----- Loader: a light runs round the frame of the first video ----- */
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 2vw;
+    background: #0a0a0a;
+    pointer-events: none;
+  }
+  .loader-video {
+    position: relative;
+    width: 70vw;
+    height: 73vh;
+    overflow: hidden;
+    border-radius: 30px;
+  }
+  .loader-light {
+    position: absolute;
+    inset: -50%;
+    z-index: 1;
+    background: conic-gradient(transparent, transparent, transparent, rgb(255 255 255 / 0.1));
+    animation: light 10s linear infinite;
+  }
+  .loader-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: 2px;
+    border-radius: 30px;
+    background: #0c0c0c;
+  }
+  @keyframes light {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ----- Top bar: time, now playing, where the visit comes from ----- */
+  .top,
+  .bottom {
+    position: fixed;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .top {
+    top: 15px;
+    height: 50px;
+  }
+  .top-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .data-area {
+    width: 30%;
+  }
+  .data-area.is-right {
+    text-align: right;
+  }
+  .data {
+    display: inline-block;
+    min-width: 89px;
+    padding: 1px 10px;
+    border: 1px solid var(--glass);
+    border-radius: 50px;
+    background: var(--glass);
+    backdrop-filter: blur(2px);
+    color: #fff3;
+    font: 400 10px/20px var(--system);
+    letter-spacing: 0.03em;
+    text-align: center;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .data[hidden] {
+    display: none;
+  }
+  .island {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+    padding: 10px 20px;
+    border: 1px solid var(--glass);
+    border-radius: 100px;
+    background: var(--glass);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transform: translateY(-100px) scale(0.8);
+  }
+  .island :global(.island-cover) {
+    border-radius: 6px;
+  }
+  .island-artist {
+    color: #fffc;
+    font: 400 15px/16px var(--system);
+  }
+  .island-song {
+    color: #ffffff80;
+    font: 300 14px/20px var(--system);
+  }
+
+  /* ----- Bottom nav, and the tab that brings it back ----- */
+  .bottom {
+    bottom: 20px;
+    height: 80px;
+  }
+  .stack-nav {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 0 20px;
+    border: 1px solid var(--glass);
+    border-radius: 100px;
+    background: var(--glass);
+    backdrop-filter: blur(2px);
+  }
+  .nav-link {
+    flex: none;
+    width: 100px;
+    padding: 18px 5px;
+    color: #ffffff80;
+    font: 400 14px/20px var(--system);
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.4s ease-in-out;
+  }
+  .nav-link:hover {
+    color: #fffc;
+  }
+  .nav-link:focus-visible,
+  .audio:focus-visible,
+  .pill:focus-visible {
+    outline: 1px solid #fff9;
+    outline-offset: 2px;
+  }
+  .audio {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    width: 50px;
+    height: 20px;
+    padding: 5px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .bar {
+    width: 2px;
+    height: 2px;
+    background: rgb(255 255 255 / 0.5);
+  }
+  .indicator {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 250px;
+    height: 6px;
+    padding: 0;
+    border: 0.5px solid var(--glass);
+    border-radius: 100px;
+    background: var(--glass);
+    backdrop-filter: blur(2px);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(80px);
+    transition: background-color 0.3s ease-in-out;
+  }
+  .indicator:hover {
+    background: #ffffff26;
+  }
+  .indicator-hit {
+    position: absolute;
+    inset: -18px 0 0;
+    height: 40px;
+  }
+
+  /* ----- The stack ----- */
+  .stack-main {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    height: 600vh;
+    margin: 0 auto;
+  }
+  .section {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100vh;
+    min-height: 210px;
+    padding-bottom: 2vw;
+    overflow: hidden;
+  }
+  .section.is-last {
+    min-height: 100vh;
+    padding-bottom: 0;
+  }
+  .holder {
+    position: relative;
+    overflow: hidden;
+  }
+  .holder.is-last {
+    position: absolute;
+  }
+  .video {
+    display: block;
+    width: 70vw;
+    height: 73vh;
+    margin: 0 auto;
+    border-radius: 30px;
+    background: #0c0c0c;
+    object-fit: cover;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 18px 5px;
+    border: 1px solid var(--glass);
+    border-radius: 100px;
+    background: var(--glass);
+    color: #ffffff80;
+    font-size: 25px;
+    font-weight: 400;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.5s ease-in-out;
+  }
+  .pill:hover {
+    background: #fff6;
+    color: #0a0a0a;
+  }
+  .pill.is-tooltip {
+    position: absolute;
+    right: 12px;
+    bottom: 15px;
+    padding: 6px 12px 7px;
+    border-color: #ffffff05;
+    background: #0000004d;
+    color: #ffffffb3;
+    font-size: 12px;
+    line-height: 12px;
+    opacity: 0;
+    transform: translateY(50px) scale(0.8);
+  }
+  .pill.is-tooltip:hover {
+    border-color: #ffffff1a;
+    background: #00000026;
+    color: #fff;
+  }
+
+  /* ----- Credits ----- */
+  .credits {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  .credits-inner {
+    width: 100%;
+    max-width: 900px;
+    padding: 0 20px;
+    text-align: justify;
+  }
+  .credits p {
+    margin: 10px 0;
+    color: #ffffff80;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 37px;
+    letter-spacing: -0.03em;
+  }
+
+  /* ----- Breakpoints (Webflow's) ----- */
+  @media (max-width: 991px) {
+    .section {
+      min-height: 240px;
+    }
+    .video,
+    .loader-video {
+      height: 50vh;
+    }
+    .credits p {
+      font-size: 25px;
+      line-height: 40px;
+    }
+    .pill {
+      padding-top: 0;
+      padding-bottom: 5px;
+      line-height: 32px;
+    }
+  }
+  @media (max-width: 767px) {
+    .section {
+      min-height: 200px;
+      margin-bottom: 20px;
+    }
+    .video,
+    .loader-video {
+      width: 90vw;
+      height: 45vh;
+    }
+  }
+  @media (max-width: 479px) {
+    .wrapper {
+      height: auto;
+    }
+    .section {
+      min-height: 210px;
+    }
+    .section.is-last {
+      padding-bottom: 2vw;
+    }
+    .video,
+    .loader-video {
+      height: 73vh;
+      border-radius: 20px;
+    }
+    .loader-cover {
+      border-radius: 20px;
+    }
+    .bottom {
+      padding: 0 10px;
+    }
+    .stack-nav {
+      gap: 10px;
+      max-width: 90%;
+      padding: 0 10px;
+    }
+    .nav-link {
+      width: auto;
+      font-size: 12px;
+      line-height: 14px;
+    }
+    .data {
+      min-width: auto;
+      font-size: 8px;
+      line-height: 15px;
+    }
+    .audio,
+    .island,
+    .data-area.is-left {
+      display: none;
+    }
+    .data-area.is-right {
+      width: 100%;
+      text-align: center;
+    }
+    .credits {
+      height: auto;
+      padding: 50px 0 150px;
+    }
+    .credits p {
+      font-size: 20px;
+      line-height: 33px;
+      text-align: left;
+    }
+    .pill {
+      padding: 0 10px;
+      font-size: 18px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loader-light {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Webflow easings: easeInOut = power1.inOut, outCirc/inCirc = circ.out/in.
+  const IO = 'power1.inOut';
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-sv]');
+    if (!root) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const all = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const one = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s);
+    const ctx = gsap.context(() => {});
+    const offs: Array<() => void> = [];
+    const on = (t: EventTarget, type: string, fn: (e: never) => void, opts?: AddEventListenerOptions) => {
+      t.addEventListener(type, fn as EventListener, opts);
+      offs.push(() => t.removeEventListener(type, fn as EventListener, opts));
+    };
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        offs.forEach((off) => off());
+        ctx.kill();
+      },
+      { once: true },
+    );
+
+    const users = all('[data-user]');
+    const videos = all<HTMLVideoElement>('[data-video]');
+    const sections = all('[data-section]');
+
+    // ----- Clock (12-hour, with seconds, as on Webflow) -----
+    const clock = one('[data-clock]')!;
+    const tick = () => {
+      clock.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    offs.push(() => clearInterval(timer));
+
+    // ----- Where the visit comes from (hidden when unknown, e.g. in local dev) -----
+    const geo = one('[data-geo]')!;
+    fetch('/api/geo')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { city?: string; country?: string } | null) => {
+        const place = [d?.city, d?.country].filter(Boolean).join(', ');
+        if (!place || !root.isConnected) return;
+        geo.textContent = `Last visit from ${place}`;
+        geo.hidden = false;
+      })
+      .catch(() => {});
+
+    // ----- Loader (IX2 "Remove Load Stack"): fades once the first video can play -----
+    const loader = one('[data-loader]')!;
+    ctx.add(() => gsap.set(users, { y: -50, opacity: 0 }));
+    const firstReady = new Promise<void>((resolve) => {
+      const v = videos[0];
+      if (!v || v.readyState >= 3) return resolve();
+      v.addEventListener('canplay', () => resolve(), { once: true });
+      setTimeout(resolve, 4000);
+    });
+    Promise.all([firstReady, new Promise((r) => setTimeout(r, reduced ? 0 : 1200))]).then(() => {
+      if (!root.isConnected) return;
+      ctx.add(() => {
+        gsap
+          .timeline()
+          .to(loader, { opacity: 0, duration: reduced ? 0.4 : 2.5, ease: IO }, 0)
+          .to(users, { y: 0, opacity: 1, duration: 0.3, ease: 'circ.out' }, reduced ? 0.2 : 1.5)
+          .set(loader, { display: 'none' });
+      });
+    });
+
+    // ----- Videos play only while they can be seen (a section is hidden once the next covers it) -----
+    let frame = 0;
+    const syncVideos = () => {
+      frame = 0;
+      if (reduced) return;
+      const vh = innerHeight;
+      sections.forEach((s, i) => {
+        const top = s.getBoundingClientRect().top;
+        const next = sections[i + 1]?.getBoundingClientRect().top ?? Infinity;
+        const visible = top < vh && s.getBoundingClientRect().bottom > 0 && next > 1;
+        const v = videos[i];
+        if (visible && v.paused) v.play().catch(() => {});
+        else if (!visible && !v.paused) v.pause();
+      });
+    };
+    const queue = () => (frame ||= requestAnimationFrame(syncVideos));
+    on(window, 'scroll', queue, { passive: true });
+    on(window, 'resize', queue);
+    syncVideos();
+    offs.push(() => cancelAnimationFrame(frame));
+
+    // ----- Scroll (IX2 "Stack Section Animation", smoothing 80): the covered video
+    // shrinks and blurs; the last one grows to fill the screen. Not on phones. -----
+    if (!reduced && matchMedia('(min-width: 480px)').matches) {
+      ctx.add(() => {
+        const holders = all('[data-holder]');
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: one('[data-wrapper]'), start: 'top bottom', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true },
+        });
+        gsap.set(holders.slice(0, 4), { filter: 'blur(0px)' });
+        const out: Array<[number, number]> = [
+          [0.2, 0.28],
+          [0.28, 0.45],
+          [0.45, 0.58],
+          [0.58, 0.75],
+        ];
+        out.forEach(([a, b], i) => tl.to(holders[i], { scale: 0.8, filter: 'blur(10px)', duration: b - a, ease: IO }, a));
+        tl.to(videos[4], { width: '103vw', height: '103vh', duration: 0.1, ease: 'none' }, 0.75);
+        tl.to({}, { duration: 0 }, 1);
+      });
+    }
+
+    // ----- The @aawoza tag on each video (IX2 "Tag Stack Video") -----
+    all('[data-holder]').forEach((holder) => {
+      const pill = holder.querySelector<HTMLElement>('[data-tooltip]');
+      if (!pill) return;
+      const show = () =>
+        ctx.add(() => gsap.to(pill, { y: 0, scale: 1, opacity: 1, duration: reduced ? 0.2 : 0.3, ease: 'circ.out', overwrite: true }));
+      const hide = () =>
+        ctx.add(() => gsap.to(pill, { y: 50, scale: 0.8, opacity: 0, duration: reduced ? 0.2 : 0.4, ease: 'circ.in', overwrite: true }));
+      on(holder, 'pointerenter', show);
+      on(holder, 'pointerleave', hide);
+      on(pill, 'focus', show);
+      on(pill, 'blur', hide);
+    });
+
+    // ----- Bottom nav: hides while scrolling down, back on scroll up or over its tab -----
+    const nav = one('[data-nav]')!;
+    const indicator = one('[data-indicator]')!;
+    let navShown = true;
+    const showNav = () => {
+      if (navShown) return;
+      navShown = true;
+      ctx.add(() =>
+        gsap
+          .timeline()
+          .to(indicator, { y: 80, opacity: 0, duration: 0.2, ease: IO, overwrite: true }, 0)
+          .to(nav, { y: 0, opacity: 1, duration: 0.3, ease: IO, overwrite: true }, 0),
+      );
+    };
+    const hideNav = () => {
+      if (!navShown || nav.contains(document.activeElement)) return;
+      navShown = false;
+      ctx.add(() =>
+        gsap
+          .timeline()
+          .to(nav, { y: 100, opacity: 0, duration: 0.3, ease: IO, overwrite: true }, 0)
+          .to(indicator, { y: 30, opacity: 1, duration: 0.3, ease: IO, overwrite: true }, 0),
+      );
+    };
+    let lastY = scrollY;
+    on(
+      window,
+      'scroll',
+      () => {
+        const y = scrollY;
+        if (Math.abs(y - lastY) < 8) return;
+        if (y > lastY && y > innerHeight * 0.1) hideNav();
+        else if (y < lastY) showNav();
+        lastY = y;
+      },
+      { passive: true },
+    );
+    on(indicator, 'pointerenter', showNav);
+    on(indicator, 'click', showNav);
+    on(nav, 'pointerleave', (e: PointerEvent) => e.pointerType === 'mouse' && hideNav());
+    on(nav, 'focusin', showNav);
+
+    // ----- Music (only when a song is in the folder): bars dance, the island shows what plays -----
+    const audioBtn = one<HTMLButtonElement>('[data-audio]');
+    const island = one('[data-island]');
+    if (audioBtn && island) {
+      const audio = new Audio(audioBtn.dataset.src);
+      audio.loop = true;
+      const bars = all('[data-bar]');
+      let hovered = false;
+      // IX2 "Audio Animation": the three bars rise and fall one after another, looping.
+      const dance = gsap.timeline({ repeat: -1, paused: true });
+      dance
+        .to(bars, { backgroundColor: 'rgb(255 255 255 / 0.8)', duration: 0.5 }, 0.5)
+        .to(bars, { height: 15, duration: 0.2, ease: IO, stagger: 0.1 }, 0.5)
+        .to(bars, { backgroundColor: 'rgb(255 255 255 / 0.5)', duration: 0.5 }, 1)
+        .to(bars, { height: 2, duration: 0.2, ease: IO, stagger: 0.1 }, 1);
+      offs.push(() => {
+        dance.kill();
+        audio.pause();
+      });
+      const update = () => {
+        const active = hovered || !audio.paused;
+        if (active && !reduced) dance.play();
+        else {
+          dance.pause();
+          gsap.to(bars, { height: 2, backgroundColor: 'rgb(255 255 255 / 0.5)', duration: 0.2, ease: IO });
+        }
+        gsap.to(
+          island,
+          hovered
+            ? { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: 'circ.out', overwrite: true }
+            : { y: -100, scale: 0.8, opacity: 0, duration: 0.4, ease: 'circ.in', overwrite: true },
+        );
+      };
+      const hover = (v: boolean) => () => {
+        hovered = v;
+        update();
+      };
+      on(audioBtn, 'pointerenter', hover(true));
+      on(audioBtn, 'pointerleave', hover(false));
+      on(audioBtn, 'focus', hover(true));
+      on(audioBtn, 'blur', hover(false));
+      on(audioBtn, 'click', () => {
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      });
+      on(audio, 'play', () => {
+        audioBtn.setAttribute('aria-pressed', 'true');
+        audioBtn.setAttribute('aria-label', 'Pause Øneheart, apathy');
+        update();
+      });
+      on(audio, 'pause', () => {
+        audioBtn.setAttribute('aria-pressed', 'false');
+        audioBtn.setAttribute('aria-label', 'Play Øneheart, apathy');
+        update();
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

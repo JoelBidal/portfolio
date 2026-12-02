@@ -6,6 +6,7 @@
  * Years come from the creation date of each Webflow page (its page id is a MongoDB
  * ObjectId, whose first 8 hex digits are a Unix timestamp), checked against the
  * upload dates of its images. The order within a year follows those dates too.
+ * Deadwax and Bluehue live elsewhere; their years are Joel's.
  */
 
 export interface Experiment {
@@ -18,11 +19,11 @@ export interface Experiment {
 }
 
 const list: Array<Omit<Experiment, 'href'> & { href?: string }> = [
+  { title: 'Deadwax', slug: 'deadwax', year: 2026, href: 'https://deadwax-app.vercel.app/', external: true },
   { title: 'Cursor Coordinates', slug: 'cursor-coordinates', year: 2026 },
   { title: 'Flip Animation', slug: 'flip-animation', year: 2026 },
   { title: 'Stamp Card', slug: 'stamp-card', year: 2026 },
   { title: 'Transaction Detail', slug: 'transaction-detail', year: 2025 },
-  // TODO: confirm Bluehue's year with Joel (it never lived on Webflow, so there is no date to read).
   { title: 'Bluehue', slug: 'bluehue', year: 2025, href: '/bluehue', external: true },
   { title: 'Perspective Cards', slug: 'perspective-cards', year: 2024 },
   { title: 'Scramble Animation', slug: 'scramble-animation', year: 2024 },

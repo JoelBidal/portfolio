@@ -74,7 +74,7 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 ## Playground list (final, confirmed Nov 30, 2026)
 
-- **Data**: `src/data/playground.ts`, newest first, with the year. Years come from each Webflow page's creation date (the page id is a MongoDB ObjectId: its first 8 hex digits are a Unix timestamp), checked against its image upload dates. Bluehue's year (2025) is unconfirmed.
+- **Data**: `src/data/playground.ts`, newest first, with the year. Years come from each Webflow page's creation date (the page id is a MongoDB ObjectId: its first 8 hex digits are a Unix timestamp), checked against its image upload dates. External ones, years from Joel: **Deadwax** (2026, https://deadwax-app.vercel.app/, first in the list) and **Bluehue** (2025).
 - **Originally featured** (rebuilt first): Flip Animation, Cursor Coordinates, Frames Archive, Stamp Card, The Carpentry Slide.
 - **Archive, mirror first, then rebuild one by one** (Joel wants all in Astro eventually, easiest first): Transaction Detail, Perspective Cards, Scramble Animation, Text Reveal, Scanner Text, Webflow Apps, Shoot By Me, Rio (+ its `/rio/gallery` page), Stack Videos.
 - **Bluehue**: lives on Netlify, `https://comforting-palmier-7d8f71.netlify.app/`; `/bluehue` redirects there.

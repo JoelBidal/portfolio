@@ -4,14 +4,18 @@
  * (data in src/data/bookmarks.ts). A masonry grid with wide gaps so each block
  * reads on its own; any block can carry a caption underneath. Tweets are fetched
  * at build time and drawn in the site's style (TweetCard). Images open large in a
- * viewer like the designs' one (←/→ through every image, Esc closes).
+ * viewer like the designs' one (←/→ through every image, Esc closes). Visitors can
+ * like any block (Like: in a card's footer, or a pill on images and videos; counts
+ * from /api/likes); without the Upstash env vars at build time there are no hearts.
  */
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TweetCard from '../components/TweetCard.astro';
 import VideoPlayer from '../components/VideoPlayer.astro';
-import { bookmarks, domain } from '../data/bookmarks';
+import Like from '../components/Like.astro';
+import { KV_REST_API_URL, KV_REST_API_TOKEN } from 'astro:env/server';
+import { bookmarks, bookmarkId, domain } from '../data/bookmarks';
 import { getTweet } from '../data/tweets';
 
 const dir = '../assets/bookmarks';
@@ -42,6 +46,8 @@ const blocks = await Promise.all(
     return b;
   }),
 );
+// Likes need the store (see /api/likes); without it the page carries no hearts.
+const likes = Boolean(KV_REST_API_URL && KV_REST_API_TOKEN);
 const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 1200px) 33vw, 25vw';
 ---
 
@@ -56,54 +62,73 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
         <figure class="block" data-block data-kind={b.type} style={`animation-delay: ${Math.min(i, 8) * 40}ms`}>
           {b.type === 'tweet' &&
             (b.tweet ? (
-              <TweetCard tweet={b.tweet} text={b.text} />
+              <TweetCard tweet={b.tweet} text={b.text} likeId={likes ? bookmarkId(b) : undefined} />
             ) : (
-              <a href={b.url} class="card link" target="_blank" rel="noopener noreferrer">
-                <span class="link-title">A post on X</span>
-                <span class="label">{b.url.replace(/^https?:\/\/(www\.)?/, '')}</span>
-              </a>
+              <div class="card link">
+                <a href={b.url} class="link-title stretched" target="_blank" rel="noopener noreferrer">
+                  A post on X
+                </a>
+                <div class="card-foot">
+                  <span class="label">{b.url.replace(/^https?:\/\/(www\.)?/, '')}</span>
+                  {likes && <Like id={bookmarkId(b)} />}
+                </div>
+              </div>
             ))}
 
           {b.type === 'image' && (
-            <button
-              type="button"
-              class="zoom"
-              aria-label={`Enlarge: ${b.alt}`}
-              data-zoom
-              data-large={b.large}
-              data-ar={(b.image.width / b.image.height).toFixed(4)}
-              data-caption={b.caption ?? ''}
-              data-sound="soft"
-            >
-              <Image
-                src={b.image}
-                alt={b.alt}
-                widths={[400, 800, 1200].filter((w) => w <= b.image.width)}
-                sizes={sizes}
-                loading={i < 6 ? 'eager' : 'lazy'}
-                class="frame"
-              />
-            </button>
+            <div class="media">
+              <button
+                type="button"
+                class="zoom"
+                aria-label={`Enlarge: ${b.alt}`}
+                data-zoom
+                data-large={b.large}
+                data-ar={(b.image.width / b.image.height).toFixed(4)}
+                data-caption={b.caption ?? ''}
+                data-sound="soft"
+              >
+                <Image
+                  src={b.image}
+                  alt={b.alt}
+                  widths={[400, 800, 1200].filter((w) => w <= b.image.width)}
+                  sizes={sizes}
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  class="frame"
+                />
+              </button>
+              {likes && <Like id={bookmarkId(b)} overlay />}
+            </div>
           )}
 
           {b.type === 'video' && (
-            <div class="frame clip">
+            <div class="frame clip media">
               <VideoPlayer src={b.src} poster={b.poster} width={b.width} height={b.height} label={b.alt} />
+              {likes && <Like id={bookmarkId(b)} overlay />}
             </div>
           )}
 
           {b.type === 'note' && (
             <blockquote class="note">
               <p>{b.text}</p>
-              {b.by && <footer class="label by">{b.by}</footer>}
+              {(b.by || likes) && (
+                <footer class="card-foot">
+                  {b.by && <span class="label by">{b.by}</span>}
+                  {likes && <Like id={bookmarkId(b)} />}
+                </footer>
+              )}
             </blockquote>
           )}
 
           {b.type === 'link' && (
-            <a href={b.url} class="card link" target="_blank" rel="noopener noreferrer" data-sound="soft">
-              <span class="link-title">{b.title}</span>
-              <span class="label">{domain(b.url)}</span>
-            </a>
+            <div class="card link">
+              <a href={b.url} class="link-title stretched" target="_blank" rel="noopener noreferrer" data-sound="soft">
+                {b.title}
+              </a>
+              <div class="card-foot">
+                <span class="label">{domain(b.url)}</span>
+                {likes && <Like id={bookmarkId(b)} />}
+              </div>
+            </div>
           )}
 
           {(b.caption || b.source) && (
@@ -232,8 +257,34 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
     text-wrap: pretty;
   }
   .link {
+    position: relative;
     gap: 20px;
     transition: border-color 200ms ease;
+  }
+  /* The whole card opens the link; the like sits above it. */
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .stretched:focus-visible {
+    outline: none;
+  }
+  .link:has(.stretched:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* A card's last row: a mono label on the left, the like on the right. */
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 18px;
+  }
+  .media {
+    position: relative;
   }
   .link:hover {
     border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
@@ -255,6 +306,7 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
     line-height: 1.5;
     text-wrap: pretty;
   }
+
   .source {
     transition: color 200ms ease;
   }
@@ -413,6 +465,8 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
 </style>
 
 <script>
+  import { play } from '../scripts/sound';
+
   function init() {
     const grid = document.querySelector<HTMLElement>('[data-bookmarks]');
     if (!grid) return;
@@ -521,6 +575,69 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
       show(at + dir, dir);
     };
     document.addEventListener('keydown', onKey, true);
+
+    // ----- Likes: counts for everyone, and the visitor's own likes remembered here -----
+    const hearts = [...grid.querySelectorAll<HTMLButtonElement>('[data-like]')];
+    const STORE = 'bookmarks:liked';
+    const mine = new Set<string>(JSON.parse(localStorage.getItem(STORE) ?? '[]'));
+    const counts: Record<string, number> = {};
+    const save = () => localStorage.setItem(STORE, JSON.stringify([...mine]));
+    const paint = (heart: HTMLButtonElement) => {
+      const id = heart.dataset.like!;
+      const n = counts[id] ?? 0;
+      const on = mine.has(id);
+      heart.setAttribute('aria-pressed', String(on));
+      heart.setAttribute('aria-label', `${on ? 'Unlike' : 'Like'}${n ? ` (${n} ${n === 1 ? 'like' : 'likes'})` : ''}`);
+      heart.querySelector('[data-like-count]')!.textContent = n ? String(n) : '';
+      heart.toggleAttribute('data-has-count', n > 0);
+    };
+    if (hearts.length) {
+      fetch('/api/likes')
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data: { counts: Record<string, number> }) => {
+          Object.assign(counts, data.counts);
+          hearts.forEach(paint);
+          grid.setAttribute('data-likes-ready', '');
+        })
+        // No store (or it's down): no hearts rather than hearts that don't work.
+        .catch(() => hearts.forEach((h) => (h.hidden = true)));
+    }
+    hearts.forEach((heart) =>
+      heart.addEventListener('click', async () => {
+        if (heart.dataset.busy) return;
+        const id = heart.dataset.like!;
+        const liked = !mine.has(id);
+        // At once, then settled by the server's count (or undone if it fails).
+        const step = (on: boolean) => {
+          if (on) mine.add(id);
+          else mine.delete(id);
+          counts[id] = Math.max(0, (counts[id] ?? 0) + (on ? 1 : -1));
+          save();
+          paint(heart);
+        };
+        step(liked);
+        play(liked ? 'confirm' : 'soft');
+        if (liked && !reduced) {
+          heart.removeAttribute('data-pop');
+          void heart.offsetWidth;
+          heart.setAttribute('data-pop', '');
+        }
+        heart.dataset.busy = '1';
+        try {
+          const res = await fetch('/api/likes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, liked }),
+          });
+          if (!res.ok) throw new Error();
+          counts[id] = ((await res.json()) as { count: number }).count;
+          paint(heart);
+        } catch {
+          step(!liked);
+        }
+        delete heart.dataset.busy;
+      }),
+    );
 
     document.addEventListener(
       'astro:before-swap',

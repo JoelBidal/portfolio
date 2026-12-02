@@ -7,6 +7,7 @@
 import { Image, getImage } from 'astro:assets';
 import VideoPlayer from './VideoPlayer.astro';
 import PlayButton from './PlayButton.astro';
+import Like from './Like.astro';
 import type { Tweet, TweetMedia } from '../data/tweets';
 
 interface Props {
@@ -15,9 +16,11 @@ interface Props {
   quoted?: boolean;
   /** The whole text, for long posts X only shares the start of. */
   text?: string;
+  /** The bookmark's like id: a heart at the right of the footer. */
+  likeId?: string;
 }
 
-const { tweet, quoted = false, text } = Astro.props;
+const { tweet, quoted = false, text, likeId } = Astro.props;
 const parts = text ? [{ text }] : tweet.parts;
 const cut = !text && tweet.truncated;
 const date = tweet.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -111,6 +114,7 @@ const many = tweet.media.length > 1;
         <a href={tweet.url} class="date mono" target="_blank" rel="noopener noreferrer">
           <time datetime={tweet.date.toISOString()}>{date}</time>
         </a>
+        {likeId && <Like id={likeId} />}
       </footer>
     )
   }
@@ -251,6 +255,9 @@ const many = tweet.media.length > 1;
 
   .foot {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 18px;
   }
   .date {
     color: var(--muted);

@@ -65,6 +65,9 @@ export default defineConfig({
         access: 'secret',
         default: 'Joel Bidal Website <contact@joelbidal.com.ar>',
       }),
+      // Upstash Redis (Vercel → Storage), for the likes on /bookmarks. Without them the hearts don't show.
+      KV_REST_API_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      KV_REST_API_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

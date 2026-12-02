@@ -1,13 +1,14 @@
 // Web version of a design video, with no extra tools (macOS only, uses AVFoundation).
 //
-//   swift scripts/encode-video.swift <source> <out.mp4> <poster.jpg> <maxSide> <bitrate>
+//   swift scripts/encode-video.swift <source> <out.mp4> <poster.jpg> <maxSide> <bitrate> [--audio]
 //   swift scripts/encode-video.swift originals/thermal.mp4 \
 //     src/assets/designs/thermal/thermal-01.mp4 src/assets/designs/thermal/thermal-01.jpg 1600 4500000
 //
 // maxSide caps the longest side in pixels (never upscales).
 //
-// Re-encodes to H.264 (no audio, fast start) at a set bitrate and writes the first
-// frame as a JPEG, used as the poster. Keep the full-quality source in originals/.
+// Re-encodes to H.264 (fast start) at a set bitrate and writes the first frame as a
+// JPEG, used as the poster. Drops the audio unless --audio is given (then AAC, 128
+// kbps: bookmarks videos play with sound). Keep the full-quality source in originals/.
 import AVFoundation
 import AppKit
 
@@ -17,6 +18,13 @@ let output = URL(fileURLWithPath: args[2])
 let posterURL = URL(fileURLWithPath: args[3])
 let maxSide = Double(args[4])!
 let bitrate = Int(args[5])!
+let keepAudio = args.contains("--audio")
+
+/// A reader output and the writer input it feeds (used from one queue at a time).
+struct Feed: @unchecked Sendable {
+  let out: AVAssetReaderOutput
+  let input: AVAssetWriterInput
+}
 
 let asset = AVURLAsset(url: input)
 let sem = DispatchSemaphore(value: 0)
@@ -68,14 +76,45 @@ Task {
   writerIn.expectsMediaDataInRealTime = false
   writer.add(writerIn)
 
+  // Audio (optional): decoded to PCM, re-encoded to AAC.
+  var feeds = [Feed(out: readerOut, input: writerIn)]
+  if keepAudio, let audio = try await asset.loadTracks(withMediaType: .audio).first {
+    let audioOut = AVAssetReaderTrackOutput(track: audio, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM])
+    reader.add(audioOut)
+    let audioIn = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+      AVFormatIDKey: kAudioFormatMPEG4AAC,
+      AVNumberOfChannelsKey: 2,
+      AVSampleRateKey: 44100,
+      AVEncoderBitRateKey: 128_000,
+    ])
+    audioIn.expectsMediaDataInRealTime = false
+    writer.add(audioIn)
+    feeds.append(Feed(out: audioOut, input: audioIn))
+  } else if keepAudio {
+    print("no audio track in the source")
+  }
+
   reader.startReading()
   writer.startWriting()
   writer.startSession(atSourceTime: .zero)
-  while let sample = readerOut.copyNextSampleBuffer() {
-    while !writerIn.isReadyForMoreMediaData { usleep(2000) }
-    writerIn.append(sample)
+  // Each track is fed on its own queue, so the writer can interleave them.
+  let group = DispatchGroup()
+  for (i, feed) in feeds.enumerated() {
+    group.enter()
+    feed.input.requestMediaDataWhenReady(on: DispatchQueue(label: "encode.\(i)")) {
+      while feed.input.isReadyForMoreMediaData {
+        guard let sample = feed.out.copyNextSampleBuffer() else {
+          feed.input.markAsFinished()
+          group.leave()
+          return
+        }
+        feed.input.append(sample)
+      }
+    }
   }
-  writerIn.markAsFinished()
+  await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+    group.notify(queue: .global()) { done.resume() }
+  }
   await writer.finishWriting()
   print("status \(writer.status.rawValue) \(writer.error?.localizedDescription ?? "")")
   sem.signal()

@@ -6,21 +6,23 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 ---
 
 <nav class="site-nav" aria-label="Main">
-  {
-    nav.map((item) => (
-      <a
-        href={item.href}
-        aria-current={isActive(item.href) ? 'page' : undefined}
-        aria-keyshortcuts={item.key}
-        data-sound="tick"
-      >
-        {item.label}
-        <span class="key mono" aria-hidden="true">
-          {item.key}
-        </span>
-      </a>
-    ))
-  }
+  <div class="track" data-nav-track>
+    {
+      nav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          aria-keyshortcuts={item.key}
+          data-sound="tick"
+        >
+          {item.label}
+          <span class="key mono" aria-hidden="true">
+            {item.key}
+          </span>
+        </a>
+      ))
+    }
+  </div>
 </nav>
 
 <style>
@@ -31,8 +33,6 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     z-index: 20;
     transform: translateX(-50%);
     display: flex;
-    align-items: center;
-    gap: 2px;
     padding: 3px;
     border-radius: var(--radius);
     background: var(--nav-bg);
@@ -40,6 +40,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     backdrop-filter: blur(10px);
     font-size: 13px;
     max-width: calc(100vw - 2 * var(--gutter));
+  }
+  .track {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
   }
   a {
     position: relative;
@@ -86,6 +92,31 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     .site-nav {
       font-size: 12px;
     }
+    /* Six items don't fit a phone: they slide inside the pill, faded at the edge that
+       has more, and the current page is brought into view on load. */
+    .track {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      --fade-start: 0px;
+      --fade-end: 0px;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-start),
+        #000 calc(100% - var(--fade-end)),
+        transparent
+      );
+    }
+    .track::-webkit-scrollbar {
+      display: none;
+    }
+    .track[data-more-start] {
+      --fade-start: 20px;
+    }
+    .track[data-more-end] {
+      --fade-end: 20px;
+    }
     a {
       padding: 8px 9px;
     }
@@ -94,3 +125,26 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     }
   }
 </style>
+
+<script>
+  // Phones: keep the current page in view and fade only the edge that has more.
+  function init() {
+    const track = document.querySelector<HTMLElement>('[data-nav-track]');
+    if (!track) return;
+    const fades = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      track.toggleAttribute('data-more-start', track.scrollLeft > 1);
+      track.toggleAttribute('data-more-end', track.scrollLeft < max - 1);
+    };
+    const current = track.querySelector<HTMLElement>('[aria-current="page"]');
+    if (current && track.scrollWidth > track.clientWidth) {
+      track.scrollLeft = current.offsetLeft - (track.clientWidth - current.offsetWidth) / 2;
+    }
+    fades();
+    track.addEventListener('scroll', fades, { passive: true });
+    const resize = new ResizeObserver(fades);
+    resize.observe(track);
+    document.addEventListener('astro:before-swap', () => resize.disconnect(), { once: true });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

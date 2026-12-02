@@ -5,6 +5,7 @@
  * link to the original. Data from src/data/tweets.ts.
  */
 import { Image, getImage } from 'astro:assets';
+import PlayButton from './PlayButton.astro';
 import type { Tweet, TweetMedia } from '../data/tweets';
 
 interface Props {
@@ -15,8 +16,8 @@ interface Props {
 
 const { tweet, quoted = false } = Astro.props;
 const date = tweet.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-const avatar = quoted ? 20 : 32;
-const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 33vw';
+const avatar = quoted ? 16 : 24;
+const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 1200px) 33vw, 25vw';
 
 // Video and GIF posters, optimized like the photos.
 const posters = await Promise.all(
@@ -37,7 +38,7 @@ const many = tweet.media.length > 1;
     {
       !quoted && (
         <a href={tweet.url} class="x" target="_blank" rel="noopener noreferrer" aria-label="Open on X">
-          <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">
             <path
               fill="currentColor"
               d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
@@ -71,7 +72,7 @@ const many = tweet.media.length > 1;
           m.type === 'photo' ? (
             <Image src={m.src} alt="" width={m.width} height={m.height} widths={[400, 800, 1200].filter((w) => w <= m.width)} sizes={sizes} class="photo" />
           ) : (
-            <div class="clip" data-kind={m.type} data-tweet-video>
+            <div class="clip" data-kind={m.type} data-clip>
               <video
                 src={m.video}
                 poster={posters[i]?.src}
@@ -83,13 +84,7 @@ const many = tweet.media.length > 1;
                 loop={m.type === 'gif'}
                 data-autoplay={m.type === 'gif' ? '' : undefined}
               />
-              {m.type === 'video' && (
-                <button type="button" class="play" aria-label="Play the video" data-play data-sound="soft">
-                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <path fill="currentColor" d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5Z" />
-                  </svg>
-                </button>
-              )}
+              {m.type === 'video' && <PlayButton />}
               {m.type === 'gif' && <span class="gif mono">GIF</span>}
             </div>
           ),
@@ -115,15 +110,15 @@ const many = tweet.media.length > 1;
   .tweet {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 20px;
+    gap: 12px;
+    padding: 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
   }
   .tweet.is-quoted {
-    gap: 10px;
-    padding: 14px;
+    gap: 8px;
+    padding: 12px;
     background: var(--bg);
   }
   .head {
@@ -135,14 +130,14 @@ const many = tweet.media.length > 1;
   .author {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
-    font-size: 14px;
+    font-size: 12px;
     line-height: 1.2;
   }
   .is-quoted .author {
-    gap: 8px;
-    font-size: 13px;
+    gap: 6px;
+    font-size: 11px;
   }
   .author :global(.avatar) {
     flex: none;
@@ -165,8 +160,8 @@ const many = tweet.media.length > 1;
     display: grid;
     flex: none;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     border-radius: var(--radius-sm);
     color: var(--muted);
     transition: color 200ms ease;
@@ -176,13 +171,13 @@ const many = tweet.media.length > 1;
   }
   .text {
     margin: 0;
-    font-size: 15px;
+    font-size: 12px;
     line-height: 1.5;
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
   .is-quoted .text {
-    font-size: 13px;
+    font-size: 11px;
   }
   .text a {
     text-decoration: underline;
@@ -212,7 +207,7 @@ const many = tweet.media.length > 1;
     display: block;
     width: 100%;
     height: auto;
-    max-height: 560px;
+    max-height: 440px;
     object-fit: cover;
   }
   .media.is-grid :global(.photo),
@@ -222,34 +217,6 @@ const many = tweet.media.length > 1;
   }
   .clip {
     position: relative;
-  }
-  .play {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--on-accent);
-    cursor: pointer;
-  }
-  .play svg {
-    box-sizing: content-box;
-    padding: 14px 13px 14px 15px;
-    border-radius: 999px;
-    background: var(--accent);
-    transition:
-      transform 300ms var(--ease-out),
-      background-color 200ms ease;
-  }
-  .play:hover svg {
-    background: var(--accent-hover);
-    transform: scale(1.06);
-  }
-  .clip[data-playing] .play {
-    display: none;
   }
   .gif {
     position: absolute;

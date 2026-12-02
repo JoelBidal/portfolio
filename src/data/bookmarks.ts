@@ -6,8 +6,9 @@
  *   fetched at build time and drawn in the site's style (see tweets.ts).
  * - image: a file in src/assets/bookmarks/ (jpg, png, webp), optimized on build.
  * - video: <name>.mp4 in src/assets/bookmarks/, with <name>.jpg (its first frame) as
- *   the poster. Encode with `swift scripts/encode-video.swift`. Plays muted, on loop,
- *   while on screen.
+ *   the poster. Shows the poster and a play button; plays with sound and controls.
+ *   Encode with `swift scripts/encode-video.swift <src> <name>.mp4 <name>.jpg 1600
+ *   4500000 --audio` (without --audio the sound is dropped).
  * - note: a few lines of text.
  * - link: a site or article, with its title.
  *
@@ -48,7 +49,7 @@ export const bookmarks: Bookmark[] = [
     type: 'video',
     file: 'example-clip.mp4',
     alt: 'Thermal printer animation',
-    caption: 'Example: a video, muted and looping while on screen, with a caption.',
+    caption: 'Example: a video with sound, a play button and a caption.',
   },
 
   // ----- References for this site (from the design direction) -----

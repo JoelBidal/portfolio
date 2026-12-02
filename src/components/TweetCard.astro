@@ -6,6 +6,7 @@
  */
 import { Image, getImage } from 'astro:assets';
 import VideoPlayer from './VideoPlayer.astro';
+import PlayButton from './PlayButton.astro';
 import type { Tweet, TweetMedia } from '../data/tweets';
 
 interface Props {
@@ -83,7 +84,13 @@ const many = tweet.media.length > 1;
         {tweet.media.map((m, i) =>
           m.type === 'photo' ? (
             <Image src={m.src} alt="" width={m.width} height={m.height} widths={[400, 800, 1200].filter((w) => w <= m.width)} sizes={sizes} class="photo" />
-          ) : m.type === 'video' && m.video ? (
+          ) : !m.video ? (
+            // Not copied (see scripts/tweet-media.mjs): the poster, and play opens it on X.
+            <div class="clip">
+              <img src={posters[i]?.src} alt="" width={m.width} height={m.height} loading="lazy" class="photo" />
+              <PlayButton href={tweet.url} />
+            </div>
+          ) : m.type === 'video' ? (
             <VideoPlayer src={m.video} poster={posters[i]?.src} width={m.width} height={m.height} label={`Video posted by @${tweet.handle}`} />
           ) : (
             <div class="clip">

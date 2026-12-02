@@ -82,8 +82,18 @@ export const bookmarks: Bookmark[] = [
     caption: 'Rams',
   },
   {
+    type: 'image',
+    file: 'bookmark_25.jpeg',
+    alt: 'A book page: “You need love. Hopefully it’s love for the people you’re cooking for…”',
+  },
+  {
     type: 'tweet',
     url: 'https://x.com/evilrabbit_/status/2061980602853945424',
+  },
+  {
+    type: 'note',
+    text: '“Eat at a local restaurant tonight. Get the cream sauce. Have a cold pint at 4 o’clock in a mostly empty bar. Go somewhere you’ve never been. Listen to someone you think may have nothing in common with you. Order the steak rare. Eat an oyster. Be open to a world where you may not understand or agree with the person next to you, but have a drink with them anyways. Eat slowly. Tip your server. Check in on your friends. Check in on yourself. Enjoy the ride.”',
+    by: 'Anthony Bourdain',
   },
   {
     type: 'image',
@@ -105,13 +115,14 @@ export const bookmarks: Bookmark[] = [
     alt: 'Steve Jobs and Jony Ive looking up and smiling',
   },
   {
-    type: 'tweet',
-    url: 'https://x.com/justinbieber/status/1944421439505109309',
-  },
-  {
     type: 'image',
     file: 'bookmark_05.png',
     alt: 'A transparent monitor on a clear glass stand',
+  },
+  {
+    type: 'video',
+    file: 'anthony.mp4',
+    alt: 'Hands opening an oyster with a knife',
   },
   {
     type: 'tweet',
@@ -126,6 +137,10 @@ export const bookmarks: Bookmark[] = [
     type: 'image',
     file: 'bookmark_07.png',
     alt: 'A bentwood chair wrapped around a white column',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/historyinmemes/status/1654287719084826630',
   },
   {
     type: 'image',
@@ -148,6 +163,10 @@ export const bookmarks: Bookmark[] = [
     alt: 'Steve Jobs smiling, close-up portrait in black and white',
   },
   {
+    type: 'note',
+    text: "Finish something. Anything. Stop researching, planning, and preparing to do the work and just do the work. It doesn't matter how good or how bad it is. You don't need to set the world on fire with your first try. You just need to prove to yourself that you have what it takes to produce something. There are no artists, athletes, entrepreneurs, or scientists who became great by half-finishing their work. Stop debating what you should make and just make something.",
+  },
+  {
     type: 'image',
     file: 'bookmark_12.png',
     alt: 'Two people at a white table under a large tree on a lawn',
@@ -161,6 +180,45 @@ export const bookmarks: Bookmark[] = [
     type: 'image',
     file: 'bookmark_14.png',
     alt: 'Two people in a room with a piano and a view of the sea',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/CharlesPattson/status/1698391107783037379',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_18.jpeg',
+    alt: 'A talk slide: “You need artists to make art. Because machines don’t suffer.”',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_19.jpeg',
+    alt: 'A white Super 8 film camera on a grey background',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_20.jpeg',
+    alt: 'Handwritten note: “Creative people need time to sit around and do nothing”',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_21.jpeg',
+    alt: 'A film still of two people in bed, subtitled “You dream in a language that I can’t understand.”',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_22.jpeg',
+    alt: 'A Breaking Bad still with the subtitle “Today is the first day of the rest of your life.”',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_23.jpeg',
+    alt: 'A man at a desk in a studio crowded with books and computers, black and white',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_24.jpeg',
+    alt: 'A hand holding a medium format camera, the street seen through its viewfinder',
   },
 ];
 

@@ -1,9 +1,11 @@
 /**
  * Tweets for /bookmarks, fetched at build time from X's public syndication endpoint
  * (the one its embed widget uses; no API key) and drawn with the site's own design.
- * Visitors never load X's widget: text, author and dates are baked into the page and
- * photos are downloaded and optimized by astro:assets (pbs.twimg.com is allowed in
- * astro.config.mjs). Only a tweet's video streams from X, and only once it plays.
+ * Visitors never load anything from X: text, author and dates are baked into the
+ * page, photos are downloaded and optimized by astro:assets (pbs.twimg.com is
+ * allowed in astro.config.mjs), and videos and GIFs are downloaded before dev/build
+ * by scripts/tweet-media.mjs into src/assets/tweet-media/ (X's video CDN refuses
+ * to play on other sites). A video that isn't there links to the tweet instead.
  *
  * If a tweet can't be fetched (deleted, private, X down), getTweet() returns null and
  * the page shows a plain link to it instead; the build carries on with a warning.
@@ -15,7 +17,7 @@ export interface TweetMedia {
   src: string;
   width: number;
   height: number;
-  /** mp4 for videos and GIFs. */
+  /** Our copy of a video or GIF (src/assets/tweet-media/); missing if it couldn't be had. */
   video?: string;
 }
 
@@ -38,6 +40,9 @@ export interface Tweet {
   media: TweetMedia[];
   quoted?: Tweet;
 }
+
+// Our copies of the tweets' videos and GIFs (scripts/tweet-media.mjs).
+const copies = import.meta.glob<string>('../assets/tweet-media/*.mp4', { eager: true, query: '?url', import: 'default' });
 
 /** The numeric id in an x.com / twitter.com status link. */
 export const tweetId = (url: string) => url.match(/\/status(?:es)?\/(\d+)/)?.[1];
@@ -79,14 +84,11 @@ function parts(raw: any): TweetPart[] {
 }
 
 function media(raw: any): TweetMedia[] {
-  return (raw.mediaDetails ?? []).map((m: any) => {
+  return (raw.mediaDetails ?? []).map((m: any, i: number) => {
     const base = { width: m.original_info?.width ?? 1200, height: m.original_info?.height ?? 675 };
     if (m.type === 'photo') return { type: 'photo', src: `${m.media_url_https}?name=medium`, ...base };
-    // Videos: the best mp4 up to ~2.5 Mbps (sharp enough for a card, light to stream).
-    const mp4 = (m.video_info?.variants ?? [])
-      .filter((v: any) => v.content_type === 'video/mp4')
-      .sort((a: any, b: any) => (b.bitrate ?? 0) - (a.bitrate ?? 0));
-    const video = (mp4.find((v: any) => (v.bitrate ?? 0) <= 2_500_000) ?? mp4.at(-1))?.url;
+    // Downloaded by scripts/tweet-media.mjs under this name.
+    const video = copies[`../assets/tweet-media/${raw.id_str}-${i}.mp4`];
     return { type: m.type === 'animated_gif' ? 'gif' : 'video', src: m.media_url_https, video, ...base };
   });
 }

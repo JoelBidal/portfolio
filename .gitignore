@@ -18,5 +18,8 @@ npm-debug.log*
 # Full-quality source media (too heavy for git), see scripts/encode-video.swift
 originals/
 
+# Tweet videos, downloaded before dev/build (scripts/tweet-media.mjs)
+src/assets/tweet-media/
+
 # Vercel
 .vercel/

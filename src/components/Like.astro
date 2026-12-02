@@ -1,0 +1,118 @@
+---
+/**
+ * A bookmark's like: a heart and its count (the page's script fills both and
+ * handles the click). Inline, it sits at the right of a card's footer (tweet date,
+ * note author, link domain). As `overlay`, a small glass pill in the top-right
+ * corner of an image or video: always there once it has likes (or the visitor
+ * liked it), otherwise only while the block is hovered; always on touch.
+ */
+interface Props {
+  id: string;
+  overlay?: boolean;
+}
+
+const { id, overlay = false } = Astro.props;
+---
+
+<button type="button" class:list={['like', { 'is-overlay': overlay }]} aria-pressed="false" aria-label="Like" data-like={id}>
+  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M7 12.2S2 9.1 2 5.6A2.7 2.7 0 0 1 7 4.1a2.7 2.7 0 0 1 5 1.5c0 3.5-5 6.6-5 6.6Z"></path>
+  </svg>
+  <span class="count mono" data-like-count></span>
+</button>
+
+<style>
+  .like {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+    margin: 0 -4px 0 auto;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      color 200ms ease,
+      opacity 250ms ease,
+      transform 300ms var(--ease-out);
+  }
+  /* Shown once the counts have loaded (the page sets data-likes-ready). */
+  :global([data-likes-ready]) .like:not(.is-overlay) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .like:hover {
+    color: var(--ink);
+  }
+  .like[aria-pressed='true'] {
+    color: var(--accent);
+  }
+  .like[aria-pressed='true'] path {
+    fill: currentColor;
+  }
+  .like[data-pop] svg {
+    animation: heart-pop 450ms var(--ease-out);
+  }
+  .count {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .count:empty {
+    display: none;
+  }
+
+  /* ----- Over an image or video: a glass pill in the top-right corner ----- */
+  .like.is-overlay {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    height: 22px;
+    margin: 0;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+  .like.is-overlay:hover {
+    color: var(--ink);
+    opacity: 0.85;
+  }
+  .like.is-overlay[aria-pressed='true'] {
+    color: var(--accent);
+  }
+  :global([data-likes-ready]) :is(.like.is-overlay[data-has-count], .like.is-overlay[aria-pressed='true'], .like.is-overlay:focus-visible),
+  :global([data-likes-ready] [data-block]:hover) .like.is-overlay {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+  @media (hover: none) {
+    :global([data-likes-ready]) .like.is-overlay {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+  }
+
+  @keyframes heart-pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .like {
+      transition: color 200ms ease;
+    }
+  }
+</style>

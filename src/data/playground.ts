@@ -1,41 +1,43 @@
 /**
- * Playground: sideprojects, grouped under /playground/<slug>. Featured ones are
- * rebuilt in Astro for launch; archived ones are mirrored first and rebuilt one by
- * one. Their old Webflow URLs redirect here (see `redirects` in astro.config.mjs).
+ * Playground: sideprojects, one list, newest first (Joel, Dec 1, 2026: no featured
+ * section). Each project lives at /playground/<slug>; old Webflow URLs redirect
+ * there (see `redirects` in astro.config.mjs).
+ *
+ * Years come from the creation date of each Webflow page (its page id is a MongoDB
+ * ObjectId, whose first 8 hex digits are a Unix timestamp), checked against the
+ * upload dates of its images. The order within a year follows those dates too.
+ * Deadwax and Bluehue live elsewhere; their years are Joel's.
  */
 
 export interface Experiment {
   title: string;
   slug: string;
-  status: 'featured' | 'archived' | 'external';
-  /** Short loop for the card. Empty = placeholder. */
-  video?: string;
+  year: number;
   href: string;
+  /** Lives elsewhere (opens in a new tab). */
+  external?: boolean;
 }
 
-// Slugs follow the titles; the old Webflow paths are in astro.config.mjs.
-const featured: Array<[title: string, slug: string]> = [
-  ['Flip Animation', 'flip-animation'],
-  ['Cursor Coordinates', 'cursor-coordinates'],
-  ['Frames Archive', 'frames-archive'],
-  ['Stamp Card', 'stamp-card'],
-  ['The Carpentry Slide', 'the-carpentry-slide'],
-];
-const archived: Array<[title: string, slug: string]> = [
-  ['Transaction Detail', 'transaction-detail'],
-  ['Perspective Cards', 'perspective-cards'],
-  ['Scramble Animation', 'scramble-animation'],
-  ['Text Reveal', 'text-reveal'],
-  ['Scanner Text', 'scanner-text'],
-  ['Webflow Apps', 'webflow-apps'],
-  ['Shoot By Me', 'shoot-by-me'],
-  ['Rio', 'rio'],
-  ['Stack Videos', 'stack-videos'],
+const list: Array<Omit<Experiment, 'href'> & { href?: string }> = [
+  { title: 'Deadwax', slug: 'deadwax', year: 2026, href: 'https://deadwax-app.vercel.app/', external: true },
+  { title: 'Cursor Coordinates', slug: 'cursor-coordinates', year: 2026 },
+  { title: 'Flip Animation', slug: 'flip-animation', year: 2026 },
+  { title: 'Stamp Card', slug: 'stamp-card', year: 2026 },
+  { title: 'Transaction Detail', slug: 'transaction-detail', year: 2025 },
+  { title: 'Bluehue', slug: 'bluehue', year: 2025, href: '/bluehue', external: true },
+  { title: 'Perspective Cards', slug: 'perspective-cards', year: 2024 },
+  { title: 'Scramble Animation', slug: 'scramble-animation', year: 2024 },
+  { title: 'Text Reveal', slug: 'text-reveal', year: 2024 },
+  { title: 'Scanner Text', slug: 'scanner-text', year: 2024 },
+  { title: 'Rio', slug: 'rio', year: 2024 },
+  { title: 'Frames Archive', slug: 'frames-archive', year: 2024 },
+  { title: 'Shoot By Me', slug: 'shoot-by-me', year: 2023 },
+  { title: 'Stack Videos', slug: 'stack-videos', year: 2023 },
+  { title: 'Webflow Apps', slug: 'webflow-apps', year: 2023 },
+  { title: 'The Carpentry Slide', slug: 'the-carpentry-slide', year: 2023 },
 ];
 
-export const experiments: Experiment[] = [
-  ...featured.map(([title, slug]) => ({ title, slug, status: 'featured' as const, href: `/playground/${slug}` })),
-  ...archived.map(([title, slug]) => ({ title, slug, status: 'archived' as const, href: `/playground/${slug}` })),
-  // Lives on Netlify; /bluehue redirects there.
-  { title: 'Bluehue', slug: 'bluehue', status: 'external', href: '/bluehue' },
-];
+export const experiments: Experiment[] = list.map((x) => ({ ...x, href: x.href ?? `/playground/${x.slug}` }));
+
+/** The newest year in the list: its projects get a "New" tag. */
+export const newestYear = Math.max(...experiments.map((x) => x.year));

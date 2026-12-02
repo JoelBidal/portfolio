@@ -23,7 +23,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 | Route          | Page        | Notes |
 | -------------- | ----------- | ----- |
 | `/`            | Index       | Clients + Designs in one grid (spread evenly), filter via `?filter=designs\|clients` (FLIP animation). Quiet counts on Clients/Designs, no role label. |
-| `/playground`  | Playground  | 5 featured (video cards) + archive list. No label, no hint, no archive header or status column, no row hover. Each project lives at `/playground/<slug>`. |
+| `/playground`  | Playground  | One list of every project, newest first (Dec 1, 2026: no featured section, no video cards): name, a `New` tag (same style as the client service tag) for the newest year's projects, and the year. No row hover. Each project lives at `/playground/<slug>`. |
 | `/photography` | Photography | Field of photos/videos with camera zoom. `?format=digital\|analog`. |
 | `/about`       | About       | Bio, experience, clients (hover preview), capabilities. |
 | `/contact`     | Contact     | Working form, email copy, CV download, socials. |
@@ -74,7 +74,8 @@ Fonts: **Geist Sans** + **Geist Mono** (`@fontsource`, self-hosted). Tokens live
 
 ## Playground list (final, confirmed Nov 30, 2026)
 
-- **Featured, rebuild in Astro for launch**: Flip Animation, Cursor Coordinates, Frames Archive, Stamp Card, The Carpentry Slide.
+- **Data**: `src/data/playground.ts`, newest first, with the year. Years come from each Webflow page's creation date (the page id is a MongoDB ObjectId: its first 8 hex digits are a Unix timestamp), checked against its image upload dates. External ones, years from Joel: **Deadwax** (2026, https://deadwax-app.vercel.app/, first in the list) and **Bluehue** (2025).
+- **Originally featured** (rebuilt first): Flip Animation, Cursor Coordinates, Frames Archive, Stamp Card, The Carpentry Slide.
 - **Archive, mirror first, then rebuild one by one** (Joel wants all in Astro eventually, easiest first): Transaction Detail, Perspective Cards, Scramble Animation, Text Reveal, Scanner Text, Webflow Apps, Shoot By Me, Rio (+ its `/rio/gallery` page), Stack Videos.
 - **Bluehue**: lives on Netlify, `https://comforting-palmier-7d8f71.netlify.app/`; `/bluehue` redirects there.
 - 9 others were discarded (Summer Camp, Nike Jordan, Dalmina, Crystallized Object, MacOS Switcher, Clip-path Buttons, Highlight Marker, Switch, Scroll Reveal).

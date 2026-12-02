@@ -101,15 +101,12 @@ const listOrder = ['unsplash', 'typeform', 'make', 'hubspot', 'finsweet'].map((i
             </div>
           </div>
           <div class="flash" data-flash aria-hidden="true"></div>
+          <!-- Inside the card: z-index -1 within the card's stacking context paints it
+               over the card's background and under its content, clipped to its edges. -->
+          <img src={circles.src} alt="" class="circles" aria-hidden="true" />
         </div>
-        <img src={circles.src} alt="" class="circles" aria-hidden="true" />
       </div>
       <div class="glow" data-glow aria-hidden="true"></div>
-
-      <p class="credit p is-small">
-        I recreated this section of <a href="https://webflow.com/" target="_blank" rel="noopener noreferrer">Webflow</a>’s website
-        just for fun. If you have anything to tell me, please let me know <a href="/contact">here</a>.
-      </p>
     </div>
   </section>
 </Project>
@@ -455,18 +452,6 @@ const listOrder = ['unsplash', 'typeform', 'make', 'hubspot', 'finsweet'].map((i
     pointer-events: none;
   }
 
-  .credit {
-    margin-top: 200px !important;
-    color: #252525;
-    text-align: center;
-  }
-  .credit a {
-    color: #252525;
-    transition: color 0.3s ease-in-out;
-  }
-  .credit a:hover {
-    color: #3f3f3f;
-  }
 
   @media (max-width: 991px) {
     .area {
@@ -594,9 +579,6 @@ const listOrder = ['unsplash', 'typeform', 'make', 'hubspot', 'finsweet'].map((i
     .find-app {
       max-width: 145px;
       margin-left: 6px;
-    }
-    .credit {
-      margin-top: 100px !important;
     }
   }
   @media (prefers-reduced-motion: reduce) {

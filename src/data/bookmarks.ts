@@ -12,7 +12,8 @@
  *   Keep the source in originals/bookmarks/ and encode with `swift
  *   scripts/encode-video.swift <src> <name>.mp4 <name>.jpg 1280 1200000 --audio`
  *   (without --audio the sound is dropped; add `--poster-at 5` if it opens on black).
- * - note: a few lines of text, and `by` for a quote's author.
+ * - note: a few lines of text, and `by` for a quote's author. `id`: a short, fixed
+ *   name for its likes (the text may change).
  * - link: a site or article, with its title.
  *
  * Any block takes a `caption` (shown under it) and a `source` (a link to where it
@@ -28,7 +29,7 @@ export type Bookmark =
   | ({ type: 'tweet'; url: string; text?: string } & Common)
   | ({ type: 'image'; file: string; alt: string } & Common)
   | ({ type: 'video'; file: string; alt: string } & Common)
-  | ({ type: 'note'; text: string; by?: string } & Common)
+  | ({ type: 'note'; id: string; text: string; by?: string } & Common)
   | ({ type: 'link'; url: string; title: string } & Common);
 
 export const bookmarks: Bookmark[] = [
@@ -62,6 +63,7 @@ export const bookmarks: Bookmark[] = [
   },
   {
     type: 'note',
+    id: 'finish-something',
     text: "Finish something. Anything. Stop researching, planning, and preparing to do the work and just do the work. It doesn't matter how good or how bad it is. You don't need to set the world on fire with your first try. You just need to prove to yourself that you have what it takes to produce something. There are no artists, athletes, entrepreneurs, or scientists who became great by half-finishing their work. Stop debating what you should make and just make something.",
   },
   {
@@ -95,6 +97,7 @@ export const bookmarks: Bookmark[] = [
   },
   {
     type: 'note',
+    id: 'bourdain-enjoy-the-ride',
     text: '“Eat at a local restaurant tonight. Get the cream sauce. Have a cold pint at 4 o’clock in a mostly empty bar. Go somewhere you’ve never been. Listen to someone you think may have nothing in common with you. Order the steak rare. Eat an oyster. Be open to a world where you may not understand or agree with the person next to you, but have a drink with them anyways. Eat slowly. Tip your server. Check in on your friends. Check in on yourself. Enjoy the ride.”',
     by: 'Anthony Bourdain',
   },
@@ -171,6 +174,7 @@ export const bookmarks: Bookmark[] = [
   },
   {
     type: 'note',
+    id: 'carson-trust-your-gut',
     text: '“You got to trust your gut and do what you feel is right, and that’s where the really great works come from.”',
     by: 'David Carson',
   },
@@ -241,6 +245,24 @@ export const bookmarks: Bookmark[] = [
     url: 'https://x.com/NostosLit/status/2116613981481893922',
   },
 ];
+
+/**
+ * A stable id for a bookmark's likes, the same wherever it sits in the list: the
+ * tweet's id, the file's name, the note's id, the link's address.
+ */
+export function bookmarkId(b: Bookmark): string {
+  switch (b.type) {
+    case 'tweet':
+      return `tweet-${b.url.match(/\/status(?:es)?\/(\d+)/)?.[1] ?? b.url}`;
+    case 'image':
+    case 'video':
+      return `file-${b.file.replace(/\.[^.]+$/, '')}`;
+    case 'note':
+      return `note-${b.id}`;
+    case 'link':
+      return `link-${b.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}`;
+  }
+}
 
 /** "open-systems.co" from "https://www.open-systems.co/about". */
 export const domain = (url: string) => {

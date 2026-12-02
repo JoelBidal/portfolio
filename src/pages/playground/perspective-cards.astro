@@ -157,6 +157,10 @@ const imgSizes = '190px';
     line-height: 1.4;
     text-align: left;
     text-decoration: none;
+    /* While scrambling, spaces turn into letters for a moment: one long "word"
+       that can't wrap. Let it break anywhere, and clip whatever still overflows. */
+    overflow: hidden;
+    overflow-wrap: anywhere;
     transition:
       color 0.4s var(--ease),
       border-color 0.4s var(--ease);

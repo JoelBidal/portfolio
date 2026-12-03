@@ -84,38 +84,6 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
           </ul>
         </dd>
       </div>
-      <div class="fact" id="playground">
-        <dt class="label">Playground</dt>
-        <dd>
-          <p class="muted pg-intro">Small interactions I build to learn, test ideas or just have fun.</p>
-          <div class="pg-years">
-            {
-              playgroundYears.map(({ year, items }) => (
-                <section class="pg-year" aria-label={String(year)}>
-                  <h2 class="pg-head mono">
-                    {year}
-                    {year === newestYear ? <span class="tag">New</span> : <span>{items.length}</span>}
-                  </h2>
-                  <ul>
-                    {items.map((x) => (
-                      <li>
-                        <a
-                          class="pg-link"
-                          href={x.href}
-                          data-sound="tick"
-                          {...(x.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        >
-                          {x.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))
-            }
-          </div>
-        </dd>
-      </div>
       <div class="fact">
         <dt class="label">Capabilities</dt>
         <dd class="chips">
@@ -127,6 +95,40 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
         <dd class="muted">[One personal line: what you do when you’re not designing or coding.]</dd>
       </div>
     </dl>
+
+    <!-- Playground: its own section (it had a page until Dec 2, 2026), one column per year. -->
+    <section class="playground" id="playground" aria-labelledby="playground-title">
+      <div class="heading">
+        <span class="label">Playground</span>
+        <h2 class="pg-title" id="playground-title">Small interactions I build to learn, test ideas or just have fun.</h2>
+      </div>
+      <div class="pg-years">
+        {
+          playgroundYears.map(({ year, items }) => (
+            <section class="pg-year" aria-label={String(year)}>
+              <h3 class="pg-head mono">
+                {year}
+                {year === newestYear ? <span class="tag">New</span> : <span>{items.length}</span>}
+              </h3>
+              <ul>
+                {items.map((x) => (
+                  <li>
+                    <a
+                      class="pg-link"
+                      href={x.href}
+                      data-sound="tick"
+                      {...(x.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {x.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </section>
 
     <a class="cta" href="/contact" data-sound="tick">Let’s work together <span class="mono key">5</span></a>
   </article>
@@ -266,18 +268,28 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
     opacity: 1;
     transform: none;
   }
-  /* ----- Playground: one column per year ----- */
-  #playground {
-    scroll-margin-top: 24px;
+  /* ----- Playground: its own section under the facts, one column per year ----- */
+  .playground {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    scroll-margin-top: 32px;
   }
-  .pg-intro {
-    margin: 0 0 18px;
+  /* The title it had as a page, at the size of About's own title (not bigger). */
+  .pg-title {
+    max-width: 640px;
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 34px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
-  /* Columns sized by their names (no "Scramble Animation" breaking in two). */
   .pg-years {
     display: grid;
-    grid-template-columns: repeat(4, auto);
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    font-size: 14px;
   }
   .pg-head {
     display: flex;

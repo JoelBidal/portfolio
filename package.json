@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/tweet-media.mjs",
+    "predev": "node scripts/tweet-media.mjs && node scripts/photos.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/tweet-media.mjs",
+    "prebuild": "node scripts/tweet-media.mjs && node scripts/photos.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"

@@ -23,3 +23,6 @@ src/assets/tweet-media/
 
 # Vercel
 .vercel/
+
+# Temp files AVFoundation leaves next to the videos it writes (scripts/*.swift)
+*.sb-*

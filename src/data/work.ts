@@ -71,6 +71,8 @@ function mediaOf(slug: string, title: string): DesignMedia[] {
 // Newest first, in the order of the Webflow /explorations page. Pieces of the same
 // project that read as separate work (an app, a poster series) get their own card.
 const designMeta: Array<{ slug: string; title: string; year: number }> = [
+  { slug: 'hanami', title: 'Hanami', year: 2026 },
+  { slug: 'icons-hanami', title: 'Icons Hanami', year: 2026 },
   { slug: 'mora', title: 'Mora', year: 2026 },
   { slug: 'lino', title: 'Lino', year: 2026 },
   { slug: 'brightloop', title: 'Brightloop', year: 2026 },

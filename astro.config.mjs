@@ -32,6 +32,10 @@ export default defineConfig({
     '/works/scanner-text': '/playground/scanner-text',
     '/works/webflow-apps': '/playground/webflow-apps',
     '/works/stack-videos': '/playground/stack-videos',
+    // Older Webflow redirects (exported Dec 3, 2026), pointed straight at the final page.
+    '/works/trendings': '/playground/the-carpentry-slide',
+    '/works/apps-animation': '/playground/webflow-apps',
+    '/works/stack-web': '/playground/stack-videos',
     '/shoot-by-me': '/playground/shoot-by-me',
     '/rio': '/playground/rio',
     '/rio/gallery': '/playground/rio/gallery',
@@ -46,9 +50,12 @@ export default defineConfig({
     '/works/clip-path-buttons': '/about#playground',
     '/works/highlight-marker': '/about#playground',
     '/works/reveal': '/about#playground',
+    '/works/nike-3d-hero': '/about#playground',
     // Bluehue lives on Netlify (Webflow already sends it there).
     '/bluehue': 'https://comforting-palmier-7d8f71.netlify.app/',
-    // TODO: point /resume at the PDF once it is copied from the Webflow CDN into /public.
+    // The link Joel shares for his CV. A 302, not a 301: browsers don't keep it, so the
+    // link always leads to the current file (public/joel-bidal-resume.pdf).
+    '/resume': { status: 302, destination: '/joel-bidal-resume.pdf' },
   },
   prefetch: {
     prefetchAll: true,

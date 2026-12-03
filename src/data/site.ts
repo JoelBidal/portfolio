@@ -5,7 +5,7 @@ export const site = {
   timeZone: 'America/Argentina/Cordoba',
   email: 'hello@joelbidal.com.ar',
   openToWork: true,
-  // TODO: copy the resume PDF from the Webflow CDN into /public and keep this path.
+  // public/joel-bidal-resume.pdf (copied from Webflow, Dec 3, 2026); /resume redirects here.
   resume: '/joel-bidal-resume.pdf',
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/joelbidal/' },

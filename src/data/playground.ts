@@ -27,7 +27,8 @@ const list: Array<Omit<Experiment, 'href'> & { href?: string }> = [
   { title: 'Stamp Card', slug: 'stamp-card', year: 2026 },
   // First within their year (Joel, Dec 1, 2026).
   { title: 'Rio', slug: 'rio', year: 2024 },
-  { title: 'Frames Archive', slug: 'frames-archive', year: 2024 },
+  // 2025 by Joel (Dec 2, 2026), over the Webflow page date.
+  { title: 'Frames Archive', slug: 'frames-archive', year: 2025 },
   { title: 'Shoot By Me', slug: 'shoot-by-me', year: 2023 },
   { title: 'Transaction Detail', slug: 'transaction-detail', year: 2025 },
   { title: 'Bluehue', slug: 'bluehue', year: 2025, href: '/bluehue', external: true },

@@ -98,10 +98,7 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
 
     <!-- Playground: its own section (it had a page until Dec 2, 2026), one column per year. -->
     <section class="playground" id="playground" aria-labelledby="playground-title">
-      <div class="heading">
-        <span class="label">Playground</span>
-        <h2 class="pg-title" id="playground-title">Small interactions I build to learn, test ideas or just have fun.</h2>
-      </div>
+      <h2 class="pg-title" id="playground-title">Small interactions I build to learn, test ideas or just have fun.</h2>
       <div class="pg-years">
         {
           playgroundYears.map(({ year, items }) => (
@@ -129,8 +126,6 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
         }
       </div>
     </section>
-
-    <a class="cta" href="/contact" data-sound="tick">Let’s work together <span class="mono key">5</span></a>
   </article>
 </Base>
 
@@ -336,30 +331,6 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
     border-radius: var(--radius-sm);
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
-  }
-  .cta {
-    align-self: flex-start;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-radius: var(--radius);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 14px;
-    transition:
-      background-color 150ms ease,
-      transform 150ms var(--ease-out);
-  }
-  .cta:hover {
-    background: var(--accent-hover);
-  }
-  .cta:active {
-    transform: scale(0.97);
-  }
-  .key {
-    font-size: 11px;
-    opacity: 0.75;
   }
 
   @media (max-width: 720px) {

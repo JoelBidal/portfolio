@@ -13,6 +13,8 @@ Context for working on Joel Bidal's portfolio (joelbidal.com.ar). Read this befo
 
 Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webflow subdomain kept) with this fully coded Astro site on **Vercel** (free Hobby plan). Deploys are previews for now; Vercel becomes the production host at launch.
 
+**Only `main` deploys** (Joel, Dec 3, 2026): `vercel.json` turns off automatic deployments for every other branch (`git.deploymentEnabled`: `*` and `**` false, `main` true; a branch matching any `true` rule deploys, `**` covers names with a slash like `feat/x`). Every deployment stores the whole build (~300 MB, mostly photography) and the free team has 10 GB of Deployment Storage (75% used by Dec 3, 2026). Work is checked locally (`npm run dev`) and pushed once per PR, when Joel asks; PRs have no preview link.
+
 - **Designs** (Joel's own design work; called "Explorations" on Webflow, renamed Dec 1, 2026) get the **same prominence as client work**.
 - Positioning: building websites is Joel's core skill and design is growing fast. Hero: "I build websites, and lately I design them too. Client sites and my own designs, side by side." Don't call him a designer first.
 - **Playground** (sideprojects) is secondary: practice and experiments.
@@ -30,7 +32,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 
 Redirects (in `astro.config.mjs`; must be real 301s on Vercel, not meta-refresh pages): `/lets-talk` → `/contact`, `/playground` and `/works` (the Webflow sideproject list) → `/about#playground`, `/explorations` → `/?filter=designs`, every old sideproject URL → its `/playground/<slug>` (discarded ones → `/about#playground`), `/bluehue` → its Netlify URL.
 
-**Playground has no page of its own** (Joel, Dec 2, 2026, after trying a standalone list and a year list with a video monitor): it is its own section of About, right under the facts table (not a row in it), with no label above: the title it had as a page ("Small interactions I build to learn, test ideas or just have fun.", at the size of About's title) and one column per year (Option C of the layouts artifact https://claude.ai/artifact/GJffmLo9nNv3tMesBnXZrD): the year with a line under it, the `New` tag on the newest year and the project count on the others, the names below (4 columns sized by content, 2 on phones). Projects still live at `/playground/<slug>`; their way back is `/about#playground`, and About is the current nav item there. TODO: `/resume` → CV PDF, `/bluehue` → its Netlify URL (unknown yet).
+**Playground has no page of its own** (Joel, Dec 2, 2026, after trying a standalone list and a year list with a video monitor): it is its own section of About, right under the facts table (not a row in it), with no label above: the title it had as a page ("Small interactions I build to learn, test ideas or just have fun.", at the size of About's title) and one column per year (Option C of the layouts artifact https://claude.ai/artifact/GJffmLo9nNv3tMesBnXZrD): the year with a line under it, the `New` tag on the newest year and the project count on the others, the names below (4 columns sized by content, 2 on phones). Projects still live at `/playground/<slug>`; their way back is `/about#playground`, and About is the current nav item there. `/resume` → `/joel-bidal-resume.pdf` is a **302** (the CV link Joel shares; a 301 would stick in browsers): to update the CV, replace `public/joel-bidal-resume.pdf` with the same name. The older Webflow redirects (`/works/trendings`, `/works/apps-animation`, `/works/stack-web`, `/works/nike-3d-hero`) point straight at their final pages.
 
 Global UI: floating pill nav at the bottom (keys **1–5**: Index, Photography, Bookmarks, About, Contact; from `nav` in `src/data/site.ts`, which also feeds the palette; on narrow phones the items slide inside the pill, faded on the edge that has more, with the current page brought into view), **⌘K / Ctrl+K** command palette, a clock sentence in the header (`It’s 1:12 PM in Rosario, Argentina`, sans 12px; on hover the sentence blurs out and the difference with the visitor's time focuses in letter by letter, e.g. `4 hours behind you`; no movement), theme toggle, sound toggle. Header tools are bare icons (no container, muted until hover). **No footer** (removed Dec 1, 2026).
 
@@ -148,7 +150,7 @@ IX2 = Webflow's older interactions: their config is the `Webflow.require('ix2').
 ## Open TODOs
 
 - Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), film stocks once analog photos arrive, About experience and personal lines.
-- Download the CV PDF and all other Webflow assets.
+- Download the remaining Webflow assets (the CV is done: `public/joel-bidal-resume.pdf`).
 - The Carpentry Slide fonts (Migra, Futura Std) stay as free stand-ins until Joel confirms web licences.
 - Sharing: every Vercel deployment (previews and the production `*.vercel.app`) is behind Vercel Authentication; share with a Share link from Vercel, or turn the protection off at launch.
 

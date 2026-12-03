@@ -20,9 +20,8 @@ export const projectTypes = ['Website', 'Design', 'Development', 'Photography', 
 /** Main navigation. `key` is the keyboard shortcut. */
 export const nav = [
   { label: 'Index', href: '/', key: '1' },
-  { label: 'Playground', href: '/playground', key: '2' },
-  { label: 'Photography', href: '/photography', key: '3' },
-  { label: 'Bookmarks', href: '/bookmarks', key: '4' },
-  { label: 'About', href: '/about', key: '5' },
-  { label: 'Contact', href: '/contact', key: '6' },
+  { label: 'Photography', href: '/photography', key: '2' },
+  { label: 'Bookmarks', href: '/bookmarks', key: '3' },
+  { label: 'About', href: '/about', key: '4' },
+  { label: 'Contact', href: '/contact', key: '5' },
 ] as const;

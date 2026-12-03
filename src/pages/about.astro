@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ClientLogo from '../components/ClientLogo.astro';
 import { clientList } from '../data/work';
+import { experiments, newestYear } from '../data/playground';
 
 // Placeholders: Joel fills these in.
 const experience = [
@@ -10,6 +11,11 @@ const experience = [
   { what: '[Role] · [Studio or company]', when: '[2020 – 2022]' },
 ];
 const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motion', 'Webflow & Astro', 'Photography'];
+
+// Playground (moved here from its own page, Dec 2, 2026): one column per year, newest first.
+const playgroundYears = [...new Set(experiments.map((x) => x.year))]
+  .sort((a, b) => b - a)
+  .map((year) => ({ year, items: experiments.filter((x) => x.year === year) }));
 ---
 
 <Base title="About" description="Joel Bidal is a web developer and designer based in Rosario, Argentina.">
@@ -90,7 +96,36 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
       </div>
     </dl>
 
-    <a class="cta" href="/contact" data-sound="tick">Let’s work together <span class="mono key">5</span></a>
+    <!-- Playground: its own section (it had a page until Dec 2, 2026), one column per year. -->
+    <section class="playground" id="playground" aria-labelledby="playground-title">
+      <h2 class="pg-title" id="playground-title">Small interactions I build to learn, test ideas or just have fun.</h2>
+      <div class="pg-years">
+        {
+          playgroundYears.map(({ year, items }) => (
+            <section class="pg-year" aria-label={String(year)}>
+              <h3 class="pg-head mono">
+                {year}
+                {year === newestYear ? <span class="tag">New</span> : <span>{items.length}</span>}
+              </h3>
+              <ul>
+                {items.map((x) => (
+                  <li>
+                    <a
+                      class="pg-link"
+                      href={x.href}
+                      data-sound="tick"
+                      {...(x.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {x.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </section>
   </article>
 </Base>
 
@@ -228,6 +263,63 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     opacity: 1;
     transform: none;
   }
+  /* ----- Playground: its own section under the facts, one column per year ----- */
+  .playground {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    scroll-margin-top: 32px;
+  }
+  /* The title it had as a page, at the size of About's own title (not bigger). */
+  .pg-title {
+    max-width: 640px;
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 34px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .pg-years {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    font-size: 14px;
+  }
+  .pg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 26px;
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .pg-year li + li {
+    margin-top: 6px;
+  }
+  .pg-link {
+    transition: color 150ms ease;
+  }
+  .pg-link:hover {
+    color: var(--accent);
+  }
+  /* Same as the client service tag on the index: mono uppercase on an accent wash. */
+  .tag {
+    padding: 4px 6px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -239,30 +331,6 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     border-radius: var(--radius-sm);
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
-  }
-  .cta {
-    align-self: flex-start;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-radius: var(--radius);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 14px;
-    transition:
-      background-color 150ms ease,
-      transform 150ms var(--ease-out);
-  }
-  .cta:hover {
-    background: var(--accent-hover);
-  }
-  .cta:active {
-    transform: scale(0.97);
-  }
-  .key {
-    font-size: 11px;
-    opacity: 0.75;
   }
 
   @media (max-width: 720px) {
@@ -283,6 +351,10 @@ const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motio
     }
     .preview {
       display: none;
+    }
+    .pg-years {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 20px;
     }
   }
 </style>

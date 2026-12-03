@@ -2,7 +2,9 @@
 import { nav } from '../data/site';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// Playground projects live in About (its "Playground" section), so About is current there.
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href) || (href === '/about' && path.startsWith('/playground'));
 ---
 
 <nav class="site-nav" aria-label="Main">

@@ -1,8 +1,9 @@
 /**
- * Playground: sideprojects, one list, newest first (Joel, Dec 1, 2026: no featured
- * section), except Rio, Frames Archive and Shoot By Me, lifted right after the
- * newest ones. Each project lives at /playground/<slug>; old Webflow URLs redirect
- * there (see `redirects` in astro.config.mjs).
+ * Playground: sideprojects, newest first. Listed in About's "Playground" section, one
+ * column per year (Joel, Dec 2, 2026: no page of their own, no nav item; /playground
+ * redirects to /about#playground). Within a year this order holds: Rio, Frames
+ * Archive and Shoot By Me come first in theirs. Each project lives at
+ * /playground/<slug>; old Webflow URLs redirect there (see astro.config.mjs).
  *
  * Years come from the creation date of each Webflow page (its page id is a MongoDB
  * ObjectId, whose first 8 hex digits are a Unix timestamp), checked against the
@@ -24,9 +25,10 @@ const list: Array<Omit<Experiment, 'href'> & { href?: string }> = [
   { title: 'Cursor Coordinates', slug: 'cursor-coordinates', year: 2026 },
   { title: 'Flip Animation', slug: 'flip-animation', year: 2026 },
   { title: 'Stamp Card', slug: 'stamp-card', year: 2026 },
-  // Lifted above their year (Joel, Dec 1, 2026): the photo projects come right after the new ones.
+  // First within their year (Joel, Dec 1, 2026).
   { title: 'Rio', slug: 'rio', year: 2024 },
-  { title: 'Frames Archive', slug: 'frames-archive', year: 2024 },
+  // 2025 by Joel (Dec 2, 2026), over the Webflow page date.
+  { title: 'Frames Archive', slug: 'frames-archive', year: 2025 },
   { title: 'Shoot By Me', slug: 'shoot-by-me', year: 2023 },
   { title: 'Transaction Detail', slug: 'transaction-detail', year: 2025 },
   { title: 'Bluehue', slug: 'bluehue', year: 2025, href: '/bluehue', external: true },

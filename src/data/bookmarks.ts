@@ -89,7 +89,8 @@ export const bookmarks: Bookmark[] = [
   {
     type: 'image',
     file: 'bookmark_25.jpeg',
-    alt: 'A book page: “You need love. Hopefully it’s love for the people you’re cooking for…”',
+    alt: "Anthony Bourdain's Les Halles Cookbook by Anthony Bourdain.",
+    caption: "Anthony Bourdain's Les Halles Cookbook by Anthony Bourdain."
   },
   {
     type: 'tweet',
@@ -109,7 +110,8 @@ export const bookmarks: Bookmark[] = [
   {
     type: 'image',
     file: 'bookmark_04.png',
-    alt: 'Steve Jobs’ email to himself: “You can’t plan to meet the people who will change your life”',
+    alt: "The image shows a screenshot of a June 7, 2005 email draft from Steve Jobs to himself with the subject 'You can't plan to meet the people who will change your life', part of The Steve Jobs Archive collection.",
+    caption: "The image shows a screenshot of a June 7, 2005 email draft from Steve Jobs to himself with the subject 'You can't plan to meet the people who will change your life', part of The Steve Jobs Archive collection.",
   },
   {
     type: 'tweet',
@@ -181,7 +183,8 @@ export const bookmarks: Bookmark[] = [
   {
     type: 'image',
     file: 'bookmark_12.png',
-    alt: 'Two people at a white table under a large tree on a lawn',
+    alt: 'Matthew McConaughey and Rick Rubin',
+    caption: 'Matthew McConaughey and Rick Rubin',
   },
   {
     type: 'tweet',
@@ -195,7 +198,8 @@ export const bookmarks: Bookmark[] = [
   {
     type: 'image',
     file: 'bookmark_14.png',
-    alt: 'Two people in a room with a piano and a view of the sea',
+    alt: 'Dunno / Mac Miller',
+    caption: 'Dunno / Mac Miller',
   },
   {
     type: 'tweet',
@@ -209,7 +213,8 @@ export const bookmarks: Bookmark[] = [
   {
     type: 'image',
     file: 'bookmark_19.jpeg',
-    alt: 'A white Super 8 film camera on a grey background',
+    alt: 'Braun Nizo Super 8',
+    caption: 'Braun Nizo Super 8',
   },
   {
     type: 'image',
@@ -220,6 +225,7 @@ export const bookmarks: Bookmark[] = [
     type: 'image',
     file: 'bookmark_21.jpeg',
     alt: 'A film still of two people in bed, subtitled “You dream in a language that I can’t understand.”',
+    caption: "Past Lives (2023) directed by Celine Song"
   },
   {
     type: 'image',

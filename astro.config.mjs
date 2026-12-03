@@ -16,8 +16,9 @@ export default defineConfig({
   redirects: {
     '/lets-talk': '/contact',
     '/explorations': '/?filter=designs',
-    // /works was the Webflow list of sideprojects.
-    '/works': '/playground',
+    // /works was the Webflow list of sideprojects; the playground now lives in About.
+    '/playground': '/about#playground',
+    '/works': '/about#playground',
     // Playground projects, now grouped under /playground.
     '/works/flip': '/playground/flip-animation',
     '/works/cursor-coordinates': '/playground/cursor-coordinates',
@@ -35,16 +36,16 @@ export default defineConfig({
     '/rio': '/playground/rio',
     '/rio/gallery': '/playground/rio/gallery',
     // Discarded sideprojects: back to the list.
-    '/works/summer-camp': '/playground',
-    '/works/switch': '/playground',
-    '/works/nike-jordan': '/playground',
-    '/works/dalmina': '/playground',
-    '/dalmina/lookbook': '/playground',
-    '/works/crystallized-object': '/playground',
-    '/works/macos-switcher': '/playground',
-    '/works/clip-path-buttons': '/playground',
-    '/works/highlight-marker': '/playground',
-    '/works/reveal': '/playground',
+    '/works/summer-camp': '/about#playground',
+    '/works/switch': '/about#playground',
+    '/works/nike-jordan': '/about#playground',
+    '/works/dalmina': '/about#playground',
+    '/dalmina/lookbook': '/about#playground',
+    '/works/crystallized-object': '/about#playground',
+    '/works/macos-switcher': '/about#playground',
+    '/works/clip-path-buttons': '/about#playground',
+    '/works/highlight-marker': '/about#playground',
+    '/works/reveal': '/about#playground',
     // Bluehue lives on Netlify (Webflow already sends it there).
     '/bluehue': 'https://comforting-palmier-7d8f71.netlify.app/',
     // TODO: point /resume at the PDF once it is copied from the Webflow CDN into /public.

@@ -1,14 +1,15 @@
 ---
 /**
  * A playground project: the demo fills the screen, without the header. The floating
- * nav stays (keys 1–6, Playground shows as current) and Esc goes back to the list.
+ * nav stays (keys 1–5, About shows as current) and Esc goes back to the list, in
+ * About's Playground section.
  */
 import Base from './Base.astro';
 
 interface Props {
   title: string;
   description: string;
-  /** false for demos with their own bottom bar, which then needs a way back to /playground. */
+  /** false for demos with their own bottom bar, which then needs a way back to /about#playground. */
   nav?: boolean;
 }
 
@@ -31,6 +32,6 @@ const { title, description, nav = true } = Astro.props;
     const t = e.target;
     if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
     play('soft');
-    navigate('/playground');
+    navigate('/about#playground');
   });
 </script>

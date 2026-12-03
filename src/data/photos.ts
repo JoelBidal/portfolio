@@ -1,38 +1,115 @@
 /**
- * Photography: mixed photos and short videos, no categories.
- * Only filter is the format. Placeholders until the real selection is in.
+ * Photography: no categories, only the format (digital or analog).
+ *
+ * Add photos by dropping the camera files into originals/photography/<digital|analog>/
+ * (gitignored) and running `node scripts/photos.mjs` (it also runs before dev and
+ * build): it writes a 2400px copy into src/assets/photography/<format>/ and the EXIF
+ * (camera, lens, settings, date) into photo-meta.json. Every file there shows up here,
+ * in a random (but stable) order; astro:assets serves them as WebP.
+ *
+ * Videos sit next to their poster: <name>.mp4 (1600px, shown zoomed), <name>-small.mp4
+ * (480px, the field) and <name>.jpg (the first frame). They play muted, in a loop,
+ * without controls.
  */
+import type { ImageMetadata } from 'astro';
+import exif from './photo-meta.json';
 
-export interface Frame {
-  code: string;
-  format: 'digital' | 'analog';
-  type: 'photo' | 'video';
-  orientation: 'portrait' | 'landscape';
-  /** Image path, or video path when type is 'video'. Empty = placeholder. */
-  src?: string;
-  poster?: string;
-  /** Video length in seconds (videos are under 30 s). */
+export type Format = 'digital' | 'analog';
+
+export interface Photo {
+  /** "<format>/<file name>", also the key in photo-meta.json and `details`. */
+  id: string;
+  format: Format;
+  /** The photo, or the video's poster. */
+  image: ImageMetadata;
+  /** URL of the clip, for a video (1600px), and of its small version (480px). */
+  video?: string;
+  videoSmall?: string;
+  /** Length of the clip in seconds. */
   seconds?: number;
   camera?: string;
-  medium?: string; // lens for digital, film stock for analog
-  place?: string;
-  year?: number;
+  /** Lens for digital, film stock for analog. */
+  medium?: string;
+  /** e.g. "35mm f/1.4 1/250 ISO 800" (digital only). */
+  settings?: string;
+  /** ISO date (yyyy-mm-dd), from the EXIF. */
+  date?: string;
 }
 
-// Deterministic placeholder set so the layout is stable between builds.
-let seed = 7;
-const rnd = () => {
-  seed = (seed * 1664525 + 1013904223) % 4294967296;
-  return seed / 4294967296;
+interface Exif {
+  video?: boolean;
+  seconds?: number;
+  camera?: string;
+  lens?: string;
+  focal?: number;
+  aperture?: number;
+  shutter?: string;
+  iso?: number;
+  date?: string;
+}
+
+/** What the EXIF can't tell (film stock, a camera without EXIF), by id. No places (Joel). */
+const details: Record<string, Partial<Pick<Photo, 'camera' | 'medium' | 'date'>>> = {
+  // 'analog/roll-01-12': { camera: 'Olympus OM-1', medium: 'Portra 400' },
 };
 
-export const frames: Frame[] = Array.from({ length: 48 }, (_, i) => {
-  const isVideo = i % 7 === 3;
-  return {
-    code: `JB.${String(i + 1).padStart(3, '0')}`,
-    format: rnd() < 0.5 ? 'digital' : 'analog',
-    type: isVideo ? 'video' : 'photo',
-    orientation: rnd() < 0.55 ? 'portrait' : 'landscape',
-    seconds: isVideo ? 8 + Math.floor(rnd() * 20) : undefined,
-  };
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photography/{digital,analog}/*.jpg', {
+  eager: true,
 });
+
+const clips = import.meta.glob<string>('../assets/photography/{digital,analog}/*.mp4', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+const shuffled: Photo[] = Object.entries(files)
+  .map(([path, mod]) => {
+    const [, format, name] = path.match(/photography\/(digital|analog)\/(.+)\.jpg$/)!;
+    const id = `${format}/${name}`;
+    const e: Exif = (exif as Record<string, Exif>)[id] ?? {};
+    const settings = [e.focal && `${e.focal}mm`, e.aperture && `f/${e.aperture}`, e.shutter, e.iso && `ISO ${e.iso}`]
+      .filter(Boolean)
+      .join(' ');
+    return {
+      id,
+      format: format as Format,
+      image: mod.default,
+      video: clips[path.replace(/\.jpg$/, '.mp4')],
+      videoSmall: clips[path.replace(/\.jpg$/, '-small.mp4')],
+      seconds: e.seconds,
+      camera: e.camera,
+      medium: e.lens,
+      settings: format === 'digital' ? settings || undefined : undefined,
+      date: e.date,
+      ...details[id],
+    };
+  })
+  // In random order (Joel, Dec 3, 2026), but a stable one: each photo sorts by a hash of
+  // its id, so the order only changes where a new photo slots in.
+  .sort((a, b) => hash(a.id) - hash(b.id));
+
+/**
+ * Videos never sit together (Joel): they are dealt evenly through the shuffled photos,
+ * one every n / videos places. Frames close in this order are close in the field
+ * (scatter.ts fills it row by row), so spread here means apart there.
+ */
+function spread(list: Photo[]) {
+  const videos = list.filter((p) => p.video);
+  const stills = list.filter((p) => !p.video);
+  if (!videos.length || !stills.length) return list;
+  const step = list.length / videos.length;
+  const out = [...stills];
+  // From the last slot back, so earlier insertions don't shift the later ones.
+  for (let k = videos.length - 1; k >= 0; k--) out.splice(Math.floor(step * k + step / 2), 0, videos[k]);
+  return out;
+}
+
+export const photos = spread(shuffled);
+
+/** FNV-1a: a cheap, stable number per string. */
+function hash(text: string) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}

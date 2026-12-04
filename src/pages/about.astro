@@ -1,16 +1,67 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import ClientLogo from '../components/ClientLogo.astro';
-import { clientList } from '../data/work';
+import portrait from '../assets/about/portrait.jpg';
 import { experiments, newestYear } from '../data/playground';
 
-// Placeholders: Joel fills these in.
+// From Joel's CV (public/joel-bidal-resume.pdf) and his own notes (Dec 4, 2026):
+// ideas from it, not a copy of it. Newest first.
 const experience = [
-  { what: '[Role] · [Studio or company]', when: '[2024 – Now]' },
-  { what: '[Role] · [Studio or company]', when: '[2022 – 2024]' },
-  { what: '[Role] · [Studio or company]', when: '[2020 – 2022]' },
+  {
+    role: 'Web developer & designer',
+    where: 'Freelance',
+    // About a year (Joel, Dec 4, 2026); the month is an estimate.
+    from: '2025-12',
+    note: [
+      'Websites for brands and founders who want one person from the first layout to launch.',
+      'Designing and building in the same hands means the details survive: there’s no handoff to lose them in.',
+    ],
+  },
+  {
+    role: 'Front-end & Webflow developer',
+    where: 'ElipseAgency',
+    from: '2021-02',
+    note: [
+      'Leading client websites, mostly for startups, from planning to launch and the upkeep after it.',
+      'Webflow is the main platform, with custom HTML, CSS and JavaScript wherever a design asks for more, and I take part in the creative phase to keep design and build close.',
+    ],
+  },
+  {
+    role: 'Web development tutor',
+    where: 'Coderhouse',
+    from: '2020-08',
+    to: '2021-02',
+    note: [
+      'Tutored the Web development course twice: HTML, CSS, GitHub and everything around them.',
+      'Mostly answering questions and reviewing exercises, helping each student get unstuck.',
+    ],
+  },
+  {
+    role: 'Photographer',
+    where: 'Freelance',
+    from: '2015-04',
+    note: [
+      'Campaigns and productions for brands, mostly in fashion and clothing.',
+      'Some of my portraits were featured in PhotoVogue, Vogue’s photography platform. Today I shoot mostly street and travel, some of it on the <a class="inline" href="/photography">Photography page</a>.',
+    ],
+  },
 ];
-const capabilities = ['UI Design', 'Front-end Development', 'Interaction & Motion', 'Webflow & Astro', 'Photography'];
+/** "2021 – Now", and on hover how long it's been ("5 years", "7 months"), as of the build. */
+const months = (from: string, to?: string) => {
+  const [fy, fm] = from.split('-').map(Number);
+  const end = to ? to.split('-').map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1];
+  // A finished role counts both its first and last month (Aug–Feb is 7 months, as on the CV).
+  return (end[0] - fy) * 12 + (end[1] - fm) + (to ? 1 : 0);
+};
+const span = (m: number) =>
+  m < 12 ? `${Math.max(m, 1)} ${m === 1 ? 'month' : 'months'}` : `${Math.floor(m / 12)} ${m < 24 ? 'year' : 'years'}`;
+const roles = experience.map((e) => ({
+  ...e,
+  when: `${e.from.slice(0, 4)} – ${e.to ? e.to.slice(0, 4) : 'Now'}`,
+  long: span(months(e.from, e.to)),
+}));
+
+const tools = 'Webflow, Astro, Figma, Sanity, Photoshop, JavaScript, GSAP, Anime.js, Rive, WordPress, Shopify and HubSpot.';
 
 // Playground (moved here from its own page, Dec 2, 2026): one column per year, newest first.
 const playgroundYears = [...new Set(experiments.map((x) => x.year))]
@@ -18,22 +69,39 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
   .map((year) => ({ year, items: experiments.filter((x) => x.year === year) }));
 ---
 
-<Base title="About" description="Joel Bidal is a web developer and designer based in Rosario, Argentina.">
+<Base title="About" description="Joel Bidal builds websites in Rosario, Argentina, and lately designs them too.">
   <article class="about">
     <header class="intro">
-      <div class="portrait mono" aria-hidden="true">[ portrait · self-shot ]</div>
-      <div class="heading">
-        <span class="label">About</span>
-        <h1>I’m Joel, a designer and developer based in Rosario, Argentina.</h1>
-      </div>
+      <Image
+        class="portrait"
+        src={portrait}
+        alt="Joel smiling with his hands up, in a park in London"
+        widths={[132, 176, 264, 352, 396, 528]}
+        width={528}
+        sizes="(max-width: 720px) 132px, 176px"
+        format="webp"
+        quality={92}
+        loading="eager"
+      />
+      <!-- Echoes the home hero: a builder first, designing lately (Joel, Dec 4, 2026). No
+           city: he works with people anywhere. -->
+      <h1>I’m Joel. I build websites, and lately I design them too.</h1>
     </header>
 
     <div class="bio">
       <p>
-        I design interfaces and build them myself, so nothing gets lost between the idea and the browser. Most of what I
-        make lives where those two meet: layouts with care for detail and interactions that feel right.
+        For more than five years I’ve been building and launching websites, mostly for startups, and staying with them
+        after launch. Webflow, Claude and Figma are where I spend most days, with HTML, CSS and JavaScript, and lately
+        Astro, for whatever a project needs beyond them.
       </p>
-      <p class="muted">Away from the screen I photograph on digital and film. [Edit this line in your own words.]</p>
+      <p>
+        Design came in sideways. Working close to the creative phase of every project, I started shaping layouts and
+        interactions myself; now <a class="inline" href="/?filter=designs">my own designs</a> sit next to client work. I care most about the details you feel before
+        you notice them.
+      </p>
+      <p class="muted">
+        Before code there was a camera: I studied audiovisual production, and I still photograph whenever I can.
+      </p>
     </div>
 
     <dl class="facts">
@@ -42,10 +110,24 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
         <dd>
           <ul class="list">
             {
-              experience.map((e) => (
+              roles.map((e) => (
                 <li class="exp">
-                  <span>{e.what}</span>
-                  <span class="mono muted small">{e.when}</span>
+                  <div class="exp-head">
+                    <span class="role">
+                      {e.role} <span class="muted">· {e.where}</span>
+                    </span>
+                    {/* Hover: the years blur out and how long it's been focuses in, letter by
+                        letter, like the header clock. */}
+                    <span class="label when">
+                      <span class="range">{e.when}</span>
+                      <span class="long" aria-hidden="true">
+                        {[...e.long].map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}
+                      </span>
+                      <span class="visually-hidden">({e.long})</span>
+                    </span>
+                  </div>
+                  {/* Notes are our own strings; they may hold a link to another page. */}
+                  <p class="note muted" set:html={e.note.join(' ')} />
                 </li>
               ))
             }
@@ -53,46 +135,27 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
         </dd>
       </div>
       <div class="fact">
-        <dt class="label">Clients</dt>
-        <dd>
-          <ul class="clients">
-            {
-              clientList.map((c) => {
-                // Hover preview: the client's logo.
-                const preview = (
-                  <span class="preview" aria-hidden="true">
-                    {c.logo ? <ClientLogo logo={c.logo} area={700} max={70} /> : <span class="logo-ph">{c.name}</span>}
-                  </span>
-                );
-                return (
-                  <li>
-                    {c.url ? (
-                      <a class="client" href={c.url} target="_blank" rel="noopener noreferrer">
-                        {c.name}
-                        {preview}
-                      </a>
-                    ) : (
-                      <span class="client">
-                        {c.name}
-                        {preview}
-                      </span>
-                    )}
-                  </li>
-                );
-              })
-            }
-          </ul>
+        <dt class="label">Tools</dt>
+        <dd class="stack">
+          <p>{tools}</p>
+          <!-- AI, said quietly and where it belongs: next to the tools (Joel, Dec 4, 2026). -->
+          <p class="note muted">
+            AI is part of my process too, from planning a project to taking on the groundwork, so more of my time goes to
+            the details.
+          </p>
         </dd>
       </div>
       <div class="fact">
-        <dt class="label">Capabilities</dt>
-        <dd class="chips">
-          {capabilities.map((c) => <span class="chip">{c}</span>)}
-        </dd>
+        <dt class="label">Languages</dt>
+        <dd>Spanish, my native language, and English at a B2 level, getting better with the classes I’m taking.</dd>
       </div>
       <div class="fact">
         <dt class="label">Off-screen</dt>
-        <dd class="muted">[One personal line: what you do when you’re not designing or coding.]</dd>
+        <dd>
+          Away from the computer and the camera, I’m usually out for a run or at home with a record on, listening start to
+          finish, side A then side B. Some of my favourites are on{' '}
+          <a class="inline" href="https://deadwax-app.vercel.app/" target="_blank" rel="noopener noreferrer">Deadwax</a>.
+        </dd>
       </div>
     </dl>
 
@@ -143,22 +206,14 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
     gap: 28px;
     align-items: flex-end;
   }
-  .portrait {
+  .intro :global(.portrait) {
+    display: block;
     width: 176px;
     height: 220px;
     flex-shrink: 0;
-    display: flex;
-    align-items: flex-end;
-    padding: 10px;
+    object-fit: cover;
     border-radius: var(--radius);
     background: var(--ph);
-    font-size: 10.5px;
-    color: var(--muted);
-  }
-  .heading {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
   }
   h1 {
     margin: 0;
@@ -208,60 +263,89 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
     flex-direction: column;
     gap: 10px;
   }
-  .exp {
+  .list {
+    gap: 28px;
+  }
+  .exp-head {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 16px;
   }
-  .clients {
+  /* Years in the label style; on hover, how long it's been (the header clock's effect). */
+  .when {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 24px;
+    justify-items: end;
+    white-space: nowrap;
+    cursor: default;
   }
-  .client {
-    position: relative;
-    display: inline-flex;
-    gap: 6px;
-    align-items: baseline;
-    transition: color 150ms ease;
+  .range,
+  .long {
+    grid-area: 1 / 1;
   }
-  a.client:hover {
-    color: var(--accent);
+  .range {
+    transition:
+      opacity 350ms ease 120ms,
+      filter 350ms ease 120ms;
   }
-  .preview {
-    position: absolute;
-    left: calc(100% + 16px);
-    top: -60px;
-    z-index: 2;
+  .when:hover .range {
+    opacity: 0;
+    filter: blur(4px);
+    transition-delay: 0ms;
+  }
+  .long span {
+    display: inline-block;
+    white-space: pre;
+    opacity: 0;
+    filter: blur(4px);
+    transition:
+      opacity 260ms ease,
+      filter 260ms ease;
+  }
+  .when:hover .long span {
+    opacity: 1;
+    filter: none;
+    transition-delay: calc(60ms + var(--i) * 14ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .range,
+    .long span {
+      filter: none !important;
+    }
+  }
+  /* Links to other pages: the text's own colour, underline included (Joel). On hover
+     only the underline drops a little further; nothing changes colour. */
+  .about :global(a.inline) {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-underline-offset 200ms var(--ease-out);
+  }
+  .about :global(a.inline:hover) {
+    text-underline-offset: 5px;
+  }
+  /* No one-word last lines. */
+  .about p,
+  .about dd {
+    text-wrap: pretty;
+  }
+  .exp-head + .note {
+    margin-top: 6px;
+  }
+  .note {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .stack {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    width: 200px;
-    height: 130px;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    background: var(--surface);
-    box-shadow: var(--shadow-float);
-    font-size: 10.5px;
-    color: var(--muted);
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
-    pointer-events: none;
-    transition:
-      opacity 200ms ease,
-      transform 300ms var(--ease-out);
+    gap: 8px;
   }
-  .preview .logo-ph {
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-  }
-  .client:hover .preview {
-    opacity: 1;
-    transform: none;
+  .stack p {
+    margin: 0;
   }
   /* ----- Playground: its own section under the facts, one column per year ----- */
   .playground {
@@ -320,18 +404,7 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 13px;
-  }
-  .chip {
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
-  }
+
 
   @media (max-width: 720px) {
     .about {
@@ -341,16 +414,13 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
       flex-direction: column;
       align-items: flex-start;
     }
-    .portrait {
+    .intro :global(.portrait) {
       width: 132px;
       height: 165px;
     }
     .fact {
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
-    }
-    .preview {
-      display: none;
     }
     .pg-years {
       grid-template-columns: repeat(2, minmax(0, 1fr));

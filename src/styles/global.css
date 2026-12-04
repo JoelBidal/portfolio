@@ -247,6 +247,80 @@ video {
   opacity: 0.45;
 }
 
+/* Buttons: the size of a nav item (13px, 8px 12px), in the accent. Reuse for any new
+   button. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    transform 150ms var(--ease-out),
+    opacity 150ms ease;
+}
+.btn:hover:not([disabled]) {
+  background: var(--accent-hover);
+}
+.btn:active:not([disabled]) {
+  transform: scale(0.97);
+}
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Text swap, the header clock's effect: one line blurs out and another focuses in
+   letter by letter (each letter a span with --i). On hover with .swap-hover, or while
+   [data-swapped] is set (Contact: Copied, Downloaded). */
+.swap {
+  display: inline-grid;
+}
+.swap-a,
+.swap-b {
+  grid-area: 1 / 1;
+}
+.swap-a {
+  transition:
+    opacity 350ms ease 120ms,
+    filter 350ms ease 120ms;
+}
+.swap-b > span {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 260ms ease,
+    filter 260ms ease;
+}
+.swap[data-swapped] .swap-a,
+.swap-hover:hover .swap-a {
+  opacity: 0;
+  filter: blur(4px);
+  transition-delay: 0ms;
+}
+.swap[data-swapped] .swap-b > span,
+.swap-hover:hover .swap-b > span {
+  opacity: 1;
+  filter: none;
+  transition-delay: calc(60ms + var(--i) * 14ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap-a,
+  .swap-b > span {
+    filter: none !important;
+  }
+}
+
 /* Entry animation for lists of cards. */
 @keyframes card-in {
   from {

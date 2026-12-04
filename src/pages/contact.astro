@@ -1,15 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, projectTypes } from '../data/site';
+import { site, albums } from '../data/site';
+
+/** Letters as spans for the text swap (global .swap): "Copied", "Downloaded". */
+const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
 ---
 
 <Base title="Contact" description="Get in touch with Joel Bidal about a project, a role or a collaboration.">
   <div class="contact">
+    <!-- Across both columns, broken after the first clause (two even lines on a laptop). -->
+    <h1>Tell me what you’re working on,<br class="br" /> and what you’ve been listening to lately.</h1>
+
     <section class="main">
-      <div class="heading">
-        <span class="label">Contact</span>
-        <h1>Tell me what you’re working on.</h1>
-      </div>
 
       <!-- The only form on the site that really sends: posts to the Resend endpoint in src/pages/api/contact.ts. -->
       <form name="contact" method="POST" action="/api/contact" data-contact-form>
@@ -18,75 +20,70 @@ import { site, projectTypes } from '../data/site';
         </p>
         <div class="two">
           <label class="field">
-            <span>Name</span>
+            <span class="label">Name <span aria-hidden="true">*</span></span>
             <input type="text" name="name" placeholder="Your name" autocomplete="name" required />
           </label>
           <label class="field">
-            <span>Email</span>
+            <span class="label">Email <span aria-hidden="true">*</span></span>
             <input type="email" name="email" placeholder="you@company.com" autocomplete="email" required />
           </label>
         </div>
-        <fieldset class="types">
-          <legend>Project type (optional)</legend>
-          <div class="chips">
-            {
-              projectTypes.map((t) => (
-                <label class="chip">
-                  <input type="radio" name="type" value={t} data-sound="tick" />
-                  <span>{t}</span>
-                </label>
-              ))
-            }
-          </div>
-        </fieldset>
         <label class="field">
-          <span>Message</span>
-          <textarea name="message" rows="6" placeholder="A few lines about the project, timing and budget." required></textarea>
+          <span class="label">Favourite album</span>
+          <!-- The placeholder is drawn on top (data-album-ph) so it can change with the blur swap. -->
+          <span class="album">
+            <input type="text" name="album" placeholder=" " autocomplete="off" maxlength="200" data-album />
+            <span class="album-ph" aria-hidden="true" data-album-ph data-albums={JSON.stringify(albums)}>{albums[0]}</span>
+          </span>
+        </label>
+        <label class="field">
+          <span class="label">Message <span aria-hidden="true">*</span></span>
+          <textarea name="message" rows="5" placeholder="A few lines about the project, timing and budget." required></textarea>
         </label>
         <div class="actions">
-          <span class="note mono" data-form-status aria-live="polite">Name, email and message are required · ⌘↵ to send</span>
-          <button type="submit" class="send" data-send>Send message</button>
+          <span class="note label" data-form-status aria-live="polite">Fields marked with * are required</span>
+          <button type="submit" class="btn" data-send>Send message</button>
         </div>
       </form>
 
       <div class="sent" data-sent hidden tabindex="-1">
         <span class="sent-title">Message sent. Thanks!</span>
         <span class="muted">I usually reply within two working days.</span>
-        <button type="button" class="again mono" data-again>Send another</button>
+        <button type="button" class="again" data-again>Send another</button>
       </div>
     </section>
 
     <aside class="side">
       {
         site.openToWork && (
-          <div class="status">
+          <p class="status">
             <span class="pulse" aria-hidden="true" />
-            <span>Open to work</span>
-            <span class="mono muted small">
-              <span data-local-time data-tz={site.timeZone}>--:--</span> in Rosario
-            </span>
-          </div>
+            Open to new projects and roles
+          </p>
         )
       }
       <div class="group">
-        <span class="label">Email</span>
-        <button type="button" class="box" data-copy={site.email} aria-label={`Copy ${site.email}`}>
-          {site.email} <span class="mono small muted" data-copy-label>Copy</span>
+        <span class="label">Drop me a message</span>
+        <!-- Click copies; the address blurs out and "Copied" focuses in. -->
+        <button type="button" class="action swap" data-copy={site.email} aria-label={`Copy ${site.email}`}>
+          <span class="swap-a">{site.email}</span>
+          <span class="swap-b" aria-hidden="true">{letters('Copied').map(({ ch, i }) => <span style={`--i:${i}`}>{ch}</span>)}</span>
         </button>
       </div>
       <div class="group">
-        <span class="label">Resume</span>
-        <a class="box" href={site.resume} download data-sound="soft">
-          Download CV <span class="mono small muted">PDF ↓</span>
+        <span class="label">Check my experience</span>
+        <a class="action swap" href={site.resume} download data-download data-sound="soft">
+          <span class="swap-a">Download my resume</span>
+          <span class="swap-b" aria-hidden="true">{letters('Downloaded').map(({ ch, i }) => <span style={`--i:${i}`}>{ch}</span>)}</span>
         </a>
       </div>
       <div class="group">
-        <span class="label">Elsewhere</span>
+        <span class="label">Find me elsewhere</span>
         <ul class="links">
           {
             site.socials.map((s) => (
               <li>
-                <a class="lnk" href={s.href} target="_blank" rel="noopener noreferrer">
+                <a class="action" href={s.href} target="_blank" rel="noopener noreferrer">
                   {s.label}
                 </a>
               </li>
@@ -99,118 +96,119 @@ import { site, projectTypes } from '../data/site';
 </Base>
 
 <style>
+  /* Same container as About (760px, centred, 40px from the header). */
   .contact {
-    width: min(1080px, 100% - 2 * var(--gutter));
+    width: min(760px, 100% - 2 * var(--gutter));
     margin: 0 auto;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: 64px;
-    padding-top: 32px;
-  }
-  .main {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-  .heading {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 244px;
+    gap: 40px 64px;
+    padding-top: 40px;
   }
   h1 {
+    grid-column: 1 / -1;
     margin: 0;
-    font-size: clamp(28px, 4.4vw, 40px);
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+    font-size: clamp(26px, 3.6vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
     font-weight: 500;
   }
+  /* Open to work: the first line of the side, with a live dot. */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .pulse {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #2ea05a;
+    animation: pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse {
+    from {
+      box-shadow: 0 0 0 0 rgb(46 160 90 / 0.5);
+    }
+    to {
+      box-shadow: 0 0 0 7px rgb(46 160 90 / 0);
+    }
+  }
+
   form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 18px;
   }
   .two {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
-  .field,
-  legend {
+  .field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--muted);
+    gap: 8px;
   }
-  input:not([type='radio']),
+  input,
   textarea {
+    width: 100%;
     border: 0;
     border-radius: var(--radius);
-    padding: 12px 14px;
+    padding: 11px 13px;
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 14px;
     transition: box-shadow 150ms ease;
   }
-  input:not([type='radio']):focus,
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.7;
+  }
+  input:focus,
   textarea:focus {
     outline: none;
     box-shadow: 0 0 0 1.5px var(--accent);
   }
   textarea {
-    resize: vertical;
+    resize: none;
   }
-  fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
+  /* Favourite album: the placeholder is a layer over the input, so a new album can
+     blur in. Hidden as soon as there's text. */
+  .album {
+    position: relative;
+    display: block;
   }
-  legend {
-    padding: 0 0 6px;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .chip input {
+  .album-ph {
     position: absolute;
-    opacity: 0;
+    left: 13px;
+    right: 13px;
+    top: 50%;
+    translate: 0 -50%;
+    overflow: hidden;
+    color: var(--muted);
+    opacity: 0.7;
+    font-size: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     pointer-events: none;
-  }
-  .chip span {
-    display: inline-block;
-    padding: 8px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
-    font-size: 13px;
-    cursor: pointer;
     transition:
-      background-color 150ms ease,
-      color 150ms ease,
-      transform 150ms var(--ease-out);
+      opacity 300ms ease,
+      filter 300ms ease;
   }
-  .chip span:active {
-    transform: scale(0.95);
+  .album-ph[data-out] {
+    opacity: 0;
+    filter: blur(4px);
   }
-  .chip:hover span {
-    background: var(--ph);
-  }
-  .chip:hover input:checked + span {
-    background: var(--accent-hover);
-  }
-  .chip input:checked + span {
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: 0 0 0 1px var(--accent);
-  }
-  .chip input:focus-visible + span {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  .album input:not(:placeholder-shown) + .album-ph {
+    opacity: 0;
+    transition: none;
   }
   .actions {
     display: flex;
@@ -218,35 +216,9 @@ import { site, projectTypes } from '../data/site';
     align-items: center;
     gap: 16px;
   }
-  .note {
-    font-size: 11px;
-    color: var(--muted);
-  }
+  /* Same treatment as the field labels (.label); errors show here too, in red. */
   .note[data-error] {
     color: #d14343;
-  }
-  .send {
-    border: 0;
-    border-radius: var(--radius);
-    padding: 12px 18px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 14px;
-    white-space: nowrap;
-    transition:
-      background-color 150ms ease,
-      transform 150ms var(--ease-out),
-      opacity 150ms ease;
-  }
-  .send:hover:not([disabled]) {
-    background: var(--accent-hover);
-  }
-  .send:active {
-    transform: scale(0.97);
-  }
-  .send[disabled] {
-    opacity: 0.6;
-    cursor: progress;
   }
   .sent {
     display: flex;
@@ -265,13 +237,16 @@ import { site, projectTypes } from '../data/site';
     font-size: 18px;
     font-weight: 500;
   }
+  .muted {
+    color: var(--muted);
+  }
   .again {
     align-self: flex-start;
     margin-top: 8px;
     border: 0;
     background: transparent;
     padding: 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--accent);
   }
   @keyframes pop {
@@ -288,87 +263,42 @@ import { site, projectTypes } from '../data/site';
     }
   }
 
+  /* Side: plain text actions under the labels, no boxes. */
+  /* Side: its first line sits on the first inputs' centre line, not on their labels
+     (label 13.5px + gap 8px + half of input 39px minus line 23px). */
   .side {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding-top: 34px;
-  }
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
-    font-size: 14px;
-  }
-  .status .small {
-    margin-left: auto;
-  }
-  .pulse {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: #2ea05a;
-    animation: pulse 1.6s ease-out infinite;
-  }
-  @keyframes pulse {
-    from {
-      box-shadow: 0 0 0 0 rgb(46 160 90 / 0.5);
-    }
-    to {
-      box-shadow: 0 0 0 8px rgb(46 160 90 / 0);
-    }
+    gap: 28px;
+    padding-top: 29.5px;
   }
   .group {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
   }
-  .box {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+  .action {
     border: 0;
-    padding: 12px 14px;
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: 0 0 0 1px var(--line);
+    padding: 0;
+    background: none;
     font-size: 15px;
     text-align: left;
-    transition: box-shadow 150ms ease;
+    transition: color 150ms ease;
   }
-  .box:hover {
-    box-shadow: 0 0 0 1px var(--muted);
-  }
-  .small {
-    font-size: 11px;
-  }
-  .muted {
-    color: var(--muted);
-  }
-  [data-copied] [data-copy-label] {
+  .action:hover {
     color: var(--accent);
   }
+  .action.swap {
+    justify-items: start;
+  }
   .links {
-    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
     margin: 0;
     padding: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .lnk {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 2px;
-    border-top: 1px solid var(--line);
-    font-size: 15px;
-    transition: padding 250ms var(--ease-out);
-  }
-  .lnk:hover {
-    padding-left: 8px;
+    list-style: none;
   }
 
   @media (max-width: 860px) {
@@ -376,6 +306,13 @@ import { site, projectTypes } from '../data/site';
       grid-template-columns: minmax(0, 1fr);
       gap: 40px;
       padding-top: 16px;
+    }
+    /* Narrow: no forced break; lines fill naturally (balance made odd shapes). */
+    .br {
+      display: none;
+    }
+    h1 {
+      text-wrap: pretty;
     }
     .side {
       padding-top: 0;
@@ -385,12 +322,10 @@ import { site, projectTypes } from '../data/site';
     .two {
       grid-template-columns: minmax(0, 1fr);
     }
-    .actions {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-    .note {
-      text-align: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      animation: none;
     }
   }
 </style>
@@ -398,13 +333,19 @@ import { site, projectTypes } from '../data/site';
 <script>
   import { play } from '../scripts/sound';
 
-  document.addEventListener('astro:page-load', () => {
+  let cleanup: (() => void) | null = null;
+
+  function init() {
+    cleanup?.();
+    cleanup = null;
     const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
     if (!form) return;
     const sent = document.querySelector<HTMLElement>('[data-sent]')!;
     const status = form.querySelector<HTMLElement>('[data-form-status]')!;
-    const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
     const defaultNote = status.textContent;
+    const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timers: number[] = [];
 
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -421,7 +362,7 @@ import { site, projectTypes } from '../data/site';
         sent.focus();
       } catch {
         status.setAttribute('data-error', '');
-        status.textContent = 'That didn’t go through. Try again, or write to the email on the right.';
+        status.textContent = 'That didn’t go through. Try again, or write to the email on the side';
       } finally {
         send.disabled = false;
         send.textContent = 'Send message';
@@ -440,12 +381,42 @@ import { site, projectTypes } from '../data/site';
       form.reset();
       sent.hidden = true;
       form.hidden = false;
-      form.querySelector('input:not([type=hidden])')?.parentElement?.querySelector<HTMLInputElement>('input')?.focus();
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
     };
 
+    // Favourite album: a random record from Joel's shelf, then another every few
+    // seconds while the field is empty (blur out, blur in).
+    const ph = form.querySelector<HTMLElement>('[data-album-ph]')!;
+    const albumInput = form.querySelector<HTMLInputElement>('[data-album]')!;
+    const albums: string[] = JSON.parse(ph.dataset.albums ?? '[]');
+    let current = Math.floor(Math.random() * albums.length);
+    ph.textContent = albums[current];
+    const next = () => {
+      if (albumInput.value || document.activeElement === albumInput || albums.length < 2) return;
+      let k = current;
+      while (k === current) k = Math.floor(Math.random() * albums.length);
+      current = k;
+      if (reduced) {
+        ph.textContent = albums[current];
+        return;
+      }
+      ph.setAttribute('data-out', '');
+      timers.push(
+        window.setTimeout(() => {
+          ph.textContent = albums[current];
+          ph.removeAttribute('data-out');
+        }, 300),
+      );
+    };
+    const rotate = window.setInterval(next, 3200);
+
+    // Copy the email: "Copied" swaps in for a moment.
+    const flash = (el: HTMLElement) => {
+      el.setAttribute('data-swapped', '');
+      timers.push(window.setTimeout(() => el.removeAttribute('data-swapped'), 1600));
+    };
     const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
     if (copy) {
-      let timer = 0;
       copy.onclick = async () => {
         try {
           await navigator.clipboard.writeText(copy.dataset.copy ?? '');
@@ -454,14 +425,22 @@ import { site, projectTypes } from '../data/site';
           return;
         }
         play('confirm');
-        copy.setAttribute('data-copied', '');
-        copy.querySelector('[data-copy-label]')!.textContent = 'Copied ✓';
-        clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          copy.removeAttribute('data-copied');
-          copy.querySelector('[data-copy-label]')!.textContent = 'Copy';
-        }, 1600);
+        flash(copy);
       };
     }
+    // Download the resume: "Downloaded" swaps in (the download itself is the browser's).
+    const download = document.querySelector<HTMLAnchorElement>('[data-download]');
+    if (download) download.addEventListener('click', () => flash(download));
+
+    cleanup = () => {
+      clearInterval(rotate);
+      timers.forEach(clearTimeout);
+    };
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = null;
   });
 </script>

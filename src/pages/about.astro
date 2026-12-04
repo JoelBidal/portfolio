@@ -117,13 +117,13 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
                     </span>
                     {/* Hover: the years blur out and how long it's been focuses in, letter by
                         letter, like the header clock. */}
-                    <span class="label when">
+                    <span class="label when swap swap-hover">
                       {/* Current roles: "Now" in the accent tag (like the Playground's "New"). */}
-                      <span class="range">
+                      <span class="range swap-a">
                         {e.from.slice(0, 4)} –{' '}
                         {e.to ? e.to.slice(0, 4) : <span class="tag">Now</span>}
                       </span>
-                      <span class="long" aria-hidden="true">
+                      <span class="swap-b" aria-hidden="true">
                         {[...e.long].map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}
                       </span>
                       <span class="visually-hidden">({e.long})</span>
@@ -277,49 +277,16 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
   }
   /* Years in the label style; on hover, how long it's been (the header clock's effect). */
   .when {
-    display: grid;
     justify-items: end;
     white-space: nowrap;
     cursor: default;
   }
-  .range,
-  .long {
-    grid-area: 1 / 1;
+  .when > * {
     align-self: center;
   }
   .range .tag {
     display: inline-block;
     margin-left: 2px;
-  }
-  .range {
-    transition:
-      opacity 350ms ease 120ms,
-      filter 350ms ease 120ms;
-  }
-  .when:hover .range {
-    opacity: 0;
-    filter: blur(4px);
-    transition-delay: 0ms;
-  }
-  .long span {
-    display: inline-block;
-    white-space: pre;
-    opacity: 0;
-    filter: blur(4px);
-    transition:
-      opacity 260ms ease,
-      filter 260ms ease;
-  }
-  .when:hover .long span {
-    opacity: 1;
-    filter: none;
-    transition-delay: calc(60ms + var(--i) * 14ms);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .range,
-    .long span {
-      filter: none !important;
-    }
   }
   /* Links to other pages: at rest the underline is the text's own colour; on hover
      text and underline turn the brand accent (Joel). */

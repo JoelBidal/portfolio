@@ -313,17 +313,17 @@ const playgroundYears = [...new Set(experiments.map((x) => x.year))]
       filter: none !important;
     }
   }
-  /* Links to other pages: the text's own colour, underline included (Joel). On hover
-     only the underline drops a little further; nothing changes colour. */
+  /* Links to other pages: at rest the underline is the text's own colour; on hover
+     text and underline turn the brand accent (Joel). */
   .about :global(a.inline) {
     text-decoration: underline;
     text-decoration-color: currentColor;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    transition: text-underline-offset 200ms var(--ease-out);
+    transition: color 150ms ease;
   }
   .about :global(a.inline:hover) {
-    text-underline-offset: 5px;
+    color: var(--accent);
   }
   /* No one-word last lines. */
   .about p,

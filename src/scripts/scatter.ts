@@ -76,4 +76,4 @@ export function scatter(count: number, cols: number, seed = 7): Spot[] {
 }
 
 /** Column counts per breakpoint (matched by the page's CSS). */
-export const FIELD_COLS = [10, 6, 4] as const;
+export const FIELD_COLS = [9, 6, 4] as const;

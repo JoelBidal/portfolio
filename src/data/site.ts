@@ -11,11 +11,23 @@ export const site = {
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/joelbidal/' },
     { label: 'X', href: 'https://twitter.com/joelbidal5' },
     { label: 'GitHub', href: 'https://github.com/joelbidal' },
+    { label: 'Instagram', href: 'https://www.instagram.com/joelbidal/' },
   ],
 } as const;
 
-/** Contact form chips. Shared by the page and the endpoint, which rejects anything else. */
-export const projectTypes = ['Website', 'Design', 'Development', 'Photography', 'Other'] as const;
+/** Placeholders for the contact form's "Favourite album": Joel's shelf on Deadwax
+ * (https://deadwax-app.vercel.app/, Dec 4, 2026), shown in random order. */
+export const albums = [
+  'Frank Ocean, Blonde',
+  'Mac Miller, Swimming',
+  'The Smiths, The Queen Is Dead',
+  'Kanye West, My Beautiful Dark Twisted Fantasy',
+  'Arctic Monkeys, AM',
+  'The Weeknd, Hurry Up Tomorrow',
+  'Tems, Love Is A Kingdom',
+  'The Killers, Hot Fuss',
+  'Parcels, LOVED',
+] as const;
 
 /** Main navigation. `key` is the keyboard shortcut. */
 export const nav = [

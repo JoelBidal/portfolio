@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
 import { RESEND_API_KEY, CONTACT_TO, CONTACT_FROM } from 'astro:env/server';
-import { site, projectTypes } from '../../data/site';
+import { site } from '../../data/site';
 
 // The only on-demand route: runs as a Vercel function, everything else is static.
 export const prerender = false;
 
-const MAX = { name: 120, email: 254, message: 5000 };
+const MAX = { name: 120, email: 254, album: 200, message: 5000 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (status: number, body: Record<string, unknown>) =>
@@ -33,7 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
   const name = field('name').replace(/\s+/g, ' ');
   const email = field('email');
   const message = field('message');
-  const type = field('type');
+  const album = field('album').replace(/\s+/g, ' ');
 
   const valid =
     name.length > 0 &&
@@ -42,7 +42,7 @@ export const POST: APIRoute = async ({ request }) => {
     EMAIL.test(email) &&
     message.length > 0 &&
     message.length <= MAX.message &&
-    (type === '' || (projectTypes as readonly string[]).includes(type));
+    album.length <= MAX.album;
   if (!valid) return json(422, { error: 'invalid_fields' });
 
   if (!RESEND_API_KEY) {
@@ -56,12 +56,12 @@ export const POST: APIRoute = async ({ request }) => {
     .map((address) => address.trim())
     .filter(Boolean);
 
-  const meta = [`${name} <${email}>`, type && `Project type: ${type}`].filter(Boolean);
+  const meta = [`${name} <${email}>`, album && `Favourite album: ${album}`].filter(Boolean);
   const { error } = await new Resend(RESEND_API_KEY).emails.send({
     from: CONTACT_FROM,
     to,
     replyTo: email,
-    subject: `New message from ${name}${type ? ` · ${type}` : ''}`,
+    subject: `New message from ${name}`,
     text: `${message}\n\n—\n${meta.join('\n')}`,
     html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#111">
 <p style="white-space:pre-wrap;margin:0 0 24px">${escapeHtml(message)}</p>

@@ -105,7 +105,20 @@ function spread(list: Photo[]) {
   return out;
 }
 
-export const photos = spread(shuffled);
+/**
+ * Photos that shouldn't open the field (Joel): taken out of the random order and put
+ * back further down, each at its own share of the way (so a pair doesn't meet again).
+ */
+const later = ['digital/DSCF9078', 'digital/DSCF9069', 'digital/DSCF8446'];
+
+function holdBack(list: Photo[]) {
+  const held = later.map((id) => list.find((p) => p.id === id)).filter((p): p is Photo => !!p);
+  const rest = list.filter((p) => !held.includes(p));
+  held.forEach((p, k) => rest.splice(Math.floor(rest.length * (0.4 + 0.25 * k)), 0, p));
+  return rest;
+}
+
+export const photos = spread(holdBack(shuffled));
 
 /** FNV-1a: a cheap, stable number per string. */
 function hash(text: string) {

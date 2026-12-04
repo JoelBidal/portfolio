@@ -5,7 +5,7 @@ import { photos } from '../data/photos';
 import { scatter, FIELD_COLS } from '../scripts/scatter';
 
 /*
- * The field (after nicotherin.com): small frames, one per cell of a 10-column grid
+ * The field (after nicotherin.com): small frames, one per cell of a 9-column grid
  * (6 on tablets, 4 on phones), drawing figures down the page (see scatter.ts). The
  * page scrolls normally. A click moves the camera onto a frame: every frame scales
  * and moves together until the clicked one is a bit over half the screen, so its
@@ -75,7 +75,7 @@ const filter = counts.digital > 0 && counts.analog > 0;
               alt=""
               widths={p.video ? [240, 480, 960] : [240, 480, 960, 1600]}
               width={p.video ? 960 : 1600}
-              sizes="(max-width: 600px) 24vw, (max-width: 1024px) 16vw, 10vw"
+              sizes="(max-width: 600px) 24vw, (max-width: 1024px) 16vw, 11vw"
               format="webp"
               quality={80}
               loading={i < 30 ? 'eager' : 'lazy'}
@@ -132,7 +132,7 @@ const filter = counts.digital > 0 && counts.analog > 0;
   }
 
   .field {
-    --cols: 10;
+    --cols: 9;
     --gap: 6px;
     /* The frames' offsets (the camera's maths) are measured from here. */
     position: relative;
@@ -148,9 +148,9 @@ const filter = counts.digital > 0 && counts.analog > 0;
    * scaled layer gets drawn at a lower resolution mid-move and visibly re-drawn after.
    */
   .frame {
-    grid-column: var(--c10);
-    grid-row: var(--r10);
-    align-self: var(--a10);
+    grid-column: var(--c9);
+    grid-row: var(--r9);
+    align-self: var(--a9);
     aspect-ratio: var(--ar);
     position: relative;
     display: block;

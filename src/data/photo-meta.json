@@ -1,19 +1,5 @@
 {
-  "digital/DSCF5741": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/50",
-    "iso": 12800,
-    "date": "2025-10-30"
-  },
   "digital/DSCF5748": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/50",
-    "iso": 12800,
-    "date": "2025-10-30"
-  },
-  "digital/DSCF5753": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
     "shutter": "1/50",
@@ -27,32 +13,11 @@
     "iso": 12800,
     "date": "2025-10-30"
   },
-  "digital/DSCF5800": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/125",
-    "iso": 12800,
-    "date": "2025-10-30"
-  },
-  "digital/DSCF5831": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/160",
-    "iso": 12800,
-    "date": "2025-10-30"
-  },
   "digital/DSCF5897": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
     "shutter": "1/500",
     "iso": 500,
-    "date": "2025-10-31"
-  },
-  "digital/DSCF5902": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/640",
-    "iso": 6400,
     "date": "2025-10-31"
   },
   "digital/DSCF5915": {
@@ -118,13 +83,6 @@
     "iso": 12800,
     "date": "2025-11-06"
   },
-  "digital/DSCF6039": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/2500",
-    "iso": 6400,
-    "date": "2025-11-09"
-  },
   "digital/DSCF6049": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
@@ -132,35 +90,7 @@
     "iso": 10000,
     "date": "2025-11-09"
   },
-  "digital/DSCF6054": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/100",
-    "iso": 10000,
-    "date": "2025-11-09"
-  },
-  "digital/DSCF6086": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/2000",
-    "iso": 2000,
-    "date": "2025-11-09"
-  },
-  "digital/DSCF6100": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/2000",
-    "iso": 2000,
-    "date": "2025-11-09"
-  },
   "digital/DSCF6107": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/2500",
-    "iso": 2000,
-    "date": "2025-11-09"
-  },
-  "digital/DSCF6120": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
     "shutter": "1/2500",
@@ -265,13 +195,6 @@
     "iso": 1600,
     "date": "2025-11-10"
   },
-  "digital/DSCF6281": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/800",
-    "iso": 1600,
-    "date": "2025-11-10"
-  },
   "digital/DSCF6293": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
@@ -279,24 +202,10 @@
     "iso": 1600,
     "date": "2025-11-10"
   },
-  "digital/DSCF6301": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/6400",
-    "iso": 1600,
-    "date": "2025-11-10"
-  },
   "digital/DSCF6302": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
     "shutter": "1/6400",
-    "iso": 1600,
-    "date": "2025-11-10"
-  },
-  "digital/DSCF6327": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/2000",
     "iso": 1600,
     "date": "2025-11-10"
   },
@@ -320,13 +229,6 @@
     "shutter": "1/800",
     "iso": 2000,
     "date": "2025-11-10"
-  },
-  "digital/DSCF6484": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/500",
-    "iso": 2000,
-    "date": "2025-11-11"
   },
   "digital/DSCF6486": {
     "camera": "Fujifilm X-T2",
@@ -353,59 +255,10 @@
     "iso": 12800,
     "date": "2025-11-11"
   },
-  "digital/DSCF6810": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/640",
-    "iso": 2500,
-    "date": "2025-11-12"
-  },
-  "digital/DSCF6831": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/500",
-    "iso": 2500,
-    "date": "2025-11-12"
-  },
-  "digital/DSCF6847": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/500",
-    "iso": 2500,
-    "date": "2025-11-12"
-  },
-  "digital/DSCF6855": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/800",
-    "iso": 2500,
-    "date": "2025-11-12"
-  },
-  "digital/DSCF6856": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/800",
-    "iso": 2500,
-    "date": "2025-11-12"
-  },
-  "digital/DSCF6871": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/640",
-    "iso": 2500,
-    "date": "2025-11-12"
-  },
   "digital/DSCF6891": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
     "shutter": "1/500",
-    "iso": 6400,
-    "date": "2025-11-12"
-  },
-  "digital/DSCF6916": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/320",
     "iso": 6400,
     "date": "2025-11-12"
   },
@@ -438,31 +291,10 @@
     "iso": 6400,
     "date": "2025-11-13"
   },
-  "digital/DSCF6980": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/125",
-    "iso": 800,
-    "date": "2025-11-14"
-  },
   "digital/DSCF6981": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
     "shutter": "1/250",
-    "iso": 800,
-    "date": "2025-11-14"
-  },
-  "digital/DSCF6982": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/250",
-    "iso": 800,
-    "date": "2025-11-14"
-  },
-  "digital/DSCF6984": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/320",
     "iso": 800,
     "date": "2025-11-14"
   },
@@ -540,15 +372,6 @@
     "iso": 200,
     "date": "2025-11-14"
   },
-  "digital/DSCF7046": {
-    "camera": "Fujifilm X-T2",
-    "lens": "XF35mmF1.4 R",
-    "focal": 35,
-    "aperture": 1.4,
-    "shutter": "1/2000",
-    "iso": 200,
-    "date": "2025-11-14"
-  },
   "digital/DSCF7049": {
     "camera": "Fujifilm X-T2",
     "lens": "XF35mmF1.4 R",
@@ -594,31 +417,258 @@
     "iso": 200,
     "date": "2025-11-14"
   },
-  "digital/DSCF7078": {
-    "camera": "Fujifilm X-T2",
-    "lens": "XF35mmF1.4 R",
-    "focal": 35,
-    "aperture": 1.4,
-    "shutter": "1/3200",
-    "iso": 200,
-    "date": "2025-11-14"
-  },
   "digital/DSCF7097": {
     "video": true,
     "seconds": 8.3
   },
-  "digital/DSCF7105": {
+  "digital/DSCF7133": {
     "camera": "Fujifilm X-T2",
-    "lens": "XF35mmF1.4 R",
-    "focal": 35,
-    "aperture": 10,
-    "shutter": "1/800",
+    "focal": 50,
+    "shutter": "1/250",
+    "iso": 6400,
+    "date": "2025-11-16"
+  },
+  "digital/DSCF7172": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1000",
     "iso": 1600,
-    "date": "2025-11-14"
+    "date": "2025-11-16"
+  },
+  "digital/DSCF7185": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1250",
+    "iso": 1600,
+    "date": "2025-11-16"
+  },
+  "digital/DSCF7201": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/320",
+    "iso": 1600,
+    "date": "2025-11-16"
+  },
+  "digital/DSCF7204": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/100",
+    "iso": 1600,
+    "date": "2025-11-16"
+  },
+  "digital/DSCF7249": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/40",
+    "iso": 4000,
+    "date": "2025-11-16"
+  },
+  "digital/DSCF7258": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/40",
+    "iso": 4000,
+    "date": "2025-11-16"
+  },
+  "digital/DSCF7288": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/100",
+    "iso": 12800,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7297": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 8000,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7309": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/500",
+    "iso": 1600,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7418": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/250",
+    "iso": 6400,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7484": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/20",
+    "iso": 6400,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7594": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/640",
+    "iso": 12800,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7635": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/500",
+    "iso": 12800,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7647": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/125",
+    "iso": 12800,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7683": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/2000",
+    "iso": 640,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7741": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/6400",
+    "iso": 1600,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7759": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/2500",
+    "iso": 1600,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7761": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/2500",
+    "iso": 1600,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7776": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/2000",
+    "iso": 1600,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7779": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1600",
+    "iso": 1600,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7780": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1600",
+    "iso": 1600,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7784": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1250",
+    "iso": 800,
+    "date": "2025-11-17"
   },
   "digital/DSCF7786": {
     "video": true,
     "seconds": 9.4
+  },
+  "digital/DSCF7791": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1250",
+    "iso": 640,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7793": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/800",
+    "iso": 640,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7797": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1000",
+    "iso": 640,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7798": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1000",
+    "iso": 640,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7801": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/500",
+    "iso": 640,
+    "date": "2025-11-17"
+  },
+  "digital/DSCF7830": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/125",
+    "iso": 6400,
+    "date": "2025-11-18"
+  },
+  "digital/DSCF7833": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 6400,
+    "date": "2025-11-18"
+  },
+  "digital/DSCF7864": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1250",
+    "iso": 2500,
+    "date": "2025-11-18"
+  },
+  "digital/DSCF7865": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/800",
+    "iso": 2500,
+    "date": "2025-11-18"
+  },
+  "digital/DSCF7874": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/320",
+    "iso": 2000,
+    "date": "2025-11-18"
+  },
+  "digital/DSCF7878": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/125",
+    "iso": 2500,
+    "date": "2025-11-19"
+  },
+  "digital/DSCF7902": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/400",
+    "iso": 10000,
+    "date": "2025-11-19"
   },
   "digital/DSCF7908": {
     "video": true,
@@ -632,9 +682,226 @@
     "video": true,
     "seconds": 9.2
   },
+  "digital/DSCF7919": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/60",
+    "iso": 10000,
+    "date": "2025-11-19"
+  },
+  "digital/DSCF7929": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1s",
+    "iso": 250,
+    "date": "2025-11-19"
+  },
   "digital/DSCF7951": {
     "video": true,
     "seconds": 7.4
+  },
+  "digital/DSCF7969": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1.3s",
+    "iso": 200,
+    "date": "2025-11-19"
+  },
+  "digital/DSCF7991": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/200",
+    "iso": 500,
+    "date": "2025-11-19"
+  },
+  "digital/DSCF8016": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/60",
+    "iso": 400,
+    "date": "2025-11-19"
+  },
+  "digital/DSCF8017": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/50",
+    "iso": 400,
+    "date": "2025-11-19"
+  },
+  "digital/DSCF8026": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/125",
+    "iso": 1600,
+    "date": "2025-11-20"
+  },
+  "digital/DSCF8030": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/50",
+    "iso": 1600,
+    "date": "2025-11-20"
+  },
+  "digital/DSCF8039": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/10",
+    "iso": 12800,
+    "date": "2025-11-20"
+  },
+  "digital/DSCF8139": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/2500",
+    "iso": 2500,
+    "date": "2025-11-22"
+  },
+  "digital/DSCF8181": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1000",
+    "iso": 2500,
+    "date": "2025-11-22"
+  },
+  "digital/DSCF8240": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/500",
+    "iso": 2000,
+    "date": "2025-11-22"
+  },
+  "digital/DSCF8251": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/500",
+    "iso": 2000,
+    "date": "2025-11-22"
+  },
+  "digital/DSCF8269": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 6400,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8299": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/2000",
+    "iso": 10000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8383": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 4000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8396": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 4000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8397": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 4000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8400": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 4000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8409": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/500",
+    "iso": 4000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8415": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/6400",
+    "iso": 2000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8446": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/8000",
+    "iso": 2000,
+    "date": "2025-11-23"
+  },
+  "digital/DSCF8531": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/5000",
+    "iso": 1600,
+    "date": "2025-11-24"
+  },
+  "digital/DSCF8588": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1000",
+    "iso": 1250,
+    "date": "2025-11-24"
+  },
+  "digital/DSCF8589": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1000",
+    "iso": 1250,
+    "date": "2025-11-24"
+  },
+  "digital/DSCF8608": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/160",
+    "iso": 6400,
+    "date": "2025-11-24"
+  },
+  "digital/DSCF8687": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/6400",
+    "iso": 3200,
+    "date": "2025-11-25"
+  },
+  "digital/DSCF8779": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1250",
+    "iso": 6400,
+    "date": "2025-11-25"
+  },
+  "digital/DSCF8808": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/400",
+    "iso": 8000,
+    "date": "2025-11-26"
+  },
+  "digital/DSCF8820": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1250",
+    "iso": 8000,
+    "date": "2025-11-26"
+  },
+  "digital/DSCF8822": {
+    "camera": "Fujifilm X-T2",
+    "focal": 50,
+    "shutter": "1/1250",
+    "iso": 8000,
+    "date": "2025-11-26"
   },
   "digital/DSCF8868": {
     "camera": "Fujifilm X-T2",
@@ -670,13 +937,6 @@
     "shutter": "1/400",
     "iso": 1600,
     "date": "2025-12-04"
-  },
-  "digital/DSCF8954": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/160",
-    "iso": 1600,
-    "date": "2025-12-05"
   },
   "digital/DSCF8960": {
     "camera": "Fujifilm X-T2",
@@ -727,13 +987,6 @@
     "iso": 2500,
     "date": "2026-01-16"
   },
-  "digital/DSCF9098-2": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/1250",
-    "iso": 2500,
-    "date": "2026-01-16"
-  },
   "digital/DSCF9115": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
@@ -773,20 +1026,6 @@
     "video": true,
     "seconds": 9
   },
-  "digital/DSCF9530": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/5000",
-    "iso": 10000,
-    "date": "2016-02-15"
-  },
-  "digital/DSCF9534": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/8000",
-    "iso": 10000,
-    "date": "2016-02-15"
-  },
   "digital/DSCF9560": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
@@ -802,13 +1041,6 @@
     "date": "2016-02-15"
   },
   "digital/DSCF9566": {
-    "camera": "Fujifilm X-T2",
-    "focal": 50,
-    "shutter": "1/6400",
-    "iso": 5000,
-    "date": "2016-02-15"
-  },
-  "digital/DSCF9567": {
     "camera": "Fujifilm X-T2",
     "focal": 50,
     "shutter": "1/6400",

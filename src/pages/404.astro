@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 <Base title="Not found">
   <section class="not-found">
     <p class="code" aria-hidden="true">404</p>
-    <h1>This page doesn’t exist, or it moved when the site did.</h1>
+    <h1>This page doesn’t exist,<br /> or it moved when the site did.</h1>
     <a class="btn" href="/" data-sound="tick">Back home</a>
   </section>
 </Base>
@@ -24,16 +24,15 @@ import Base from '../layouts/Base.astro';
     margin: 0 auto;
     text-align: center;
   }
-  /* Display size, in the titles' weight and tracking; muted, so the title reads first. */
+  /* Up to 120px, in the titles' weight and tracking, in the theme's accent. */
   .code {
-    margin: 0 0 4px;
-    font-size: clamp(150px, 34vw, 340px);
+    margin: 0;
+    font-size: clamp(88px, 24vw, 120px);
     font-weight: 500;
     line-height: 0.8;
     letter-spacing: -0.06em;
     font-variant-numeric: tabular-nums;
-    /* Quiet through its colour, not opacity: the entrance animation ends at opacity 1. */
-    color: color-mix(in srgb, var(--muted) 40%, var(--bg));
+    color: var(--accent);
     animation: card-in 700ms var(--ease-out) both;
   }
   h1 {
@@ -42,7 +41,6 @@ import Base from '../layouts/Base.astro';
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.03em;
-    text-wrap: balance;
     animation: card-in 700ms 80ms var(--ease-out) both;
   }
   .btn {

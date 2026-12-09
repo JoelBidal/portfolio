@@ -14,6 +14,22 @@ const widths = [640, 960, 1440, 2160, 2880];
 const CLIENT_RATIO = 4 / 3;
 const ratioOf = (src: { width: number; height: number }) => src.width / src.height;
 
+// Design images: AVIF first (q60: ~22% lighter than WebP q80 and sharper, measured on
+// these files Dec 9, 2026), WebP for browsers without it. `width` sets the fallback
+// src to one of the widths, so no extra full-size file is generated.
+const fallbackWidth = (src: { width: number }) => Math.min(1440, src.width);
+const avif = new Map(
+  await Promise.all(
+    designList
+      .flatMap((d) => d.media)
+      .filter((m) => !m.video)
+      .map(async (m) => {
+        const img = await getImage({ src: m.src, widths, width: fallbackWidth(m.src), format: 'avif', quality: 60 });
+        return [m.src, img.srcSet.attribute] as const;
+      }),
+  ),
+);
+
 // Video posters: one optimized frame each.
 const posters = new Map(
   await Promise.all(
@@ -71,7 +87,8 @@ const posters = new Map(
                   >
                     {m.video ? (
                       <video
-                        src={m.video}
+                        src={m.videoSmall ?? m.video}
+                        data-full={m.videoSmall ? m.video : undefined}
                         poster={posters.get(m.video)}
                         width={m.src.width}
                         height={m.src.height}
@@ -83,14 +100,18 @@ const posters = new Map(
                         aria-label={m.alt}
                       />
                     ) : (
-                      <Image
-                        src={m.src}
-                        alt={m.alt}
-                        widths={widths}
-                        sizes={cardSizes}
-                        loading={i < 3 && j === 0 ? 'eager' : 'lazy'}
-                        fetchpriority={i === 0 && j === 0 ? 'high' : 'auto'}
-                      />
+                      <picture>
+                        <source type="image/avif" srcset={avif.get(m.src)} sizes={cardSizes} />
+                        <Image
+                          src={m.src}
+                          alt={m.alt}
+                          widths={widths}
+                          width={fallbackWidth(m.src)}
+                          sizes={cardSizes}
+                          loading={i < 3 && j === 0 ? 'eager' : 'lazy'}
+                          fetchpriority={i === 0 && j === 0 ? 'high' : 'auto'}
+                        />
+                      </picture>
                     )}
                   </button>
                 ))}
@@ -248,6 +269,10 @@ const posters = new Map(
     overflow: hidden;
     scroll-snap-align: start;
     cursor: zoom-in;
+  }
+  /* The <picture> only picks the format: the image lays out as if it weren't there. */
+  .slide picture {
+    display: contents;
   }
   .slide :is(img, video) {
     width: 100%;
@@ -541,11 +566,11 @@ const posters = new Map(
     transform: none;
   }
   /* The sharp file fades in over the card-sized one once it is decoded: no flash, no pop. */
-  .viewer-media .slide img.hi {
+  .viewer-media .slide :is(img, video).hi {
     opacity: 0;
     transition: opacity 400ms ease;
   }
-  .viewer-media .slide img.hi.ready {
+  .viewer-media .slide :is(img, video).hi.ready {
     opacity: 1;
   }
   .viewer-media .slide[data-step-anim] {
@@ -829,15 +854,24 @@ const posters = new Map(
     // ----- Sharp images for the viewer -----
     const VIEWER_SIZES = '(max-width: 1800px) 100vw, 1800px';
     const warmed = new WeakSet<HTMLElement>();
+    /** The card's <picture> (AVIF + WebP), sized for the viewer and loading now. */
+    function viewerCopy(img: HTMLImageElement) {
+      const copy = (img.closest('picture') ?? img).cloneNode(true) as HTMLElement;
+      const hi = copy instanceof HTMLImageElement ? copy : copy.querySelector('img')!;
+      // Detached, a lazy image would never load; set before sizes, so it picks once.
+      hi.loading = 'eager';
+      copy.querySelectorAll('source').forEach((source) => (source.sizes = VIEWER_SIZES));
+      hi.sizes = VIEWER_SIZES;
+      return { copy, hi };
+    }
+    const warmCopies: HTMLElement[] = [];
     /** Start downloading the viewer-sized file early (hover, focus, neighbours). */
     function warm(slide?: HTMLElement) {
       const img = slide?.querySelector('img');
       if (!slide || !img || warmed.has(slide)) return;
       warmed.add(slide);
-      const pre = new Image();
-      pre.sizes = VIEWER_SIZES;
-      pre.srcset = img.srcset;
-      pre.src = img.src;
+      // Kept, so the download isn't dropped with the element.
+      warmCopies.push(viewerCopy(img).copy);
     }
     entries.forEach(({ slide }) => {
       slide.addEventListener('pointerenter', () => warm(slide), { passive: true });
@@ -857,18 +891,19 @@ const posters = new Map(
       const low = clone.querySelector('img');
       if (low) {
         low.loading = 'eager';
-        const hi = low.cloneNode() as HTMLImageElement;
+        const { copy, hi } = viewerCopy(low);
         hi.classList.add('hi');
         hi.alt = '';
         hi.setAttribute('aria-hidden', 'true');
-        hi.sizes = VIEWER_SIZES;
         hi.decode().then(
           () => hi.classList.add('ready'),
           () => {},
         );
-        clone.append(hi);
+        clone.append(copy);
       }
-      // Videos carry on from the frame the card was showing.
+      // Videos carry on from the frame the card was showing. The card plays a light
+      // encode; the full one starts underneath at the same time and fades in once it
+      // plays, so the switch never shows (as on Photography).
       const video = clone.querySelector('video');
       if (video) {
         const card = slide.querySelector('video')!;
@@ -876,6 +911,29 @@ const posters = new Map(
         video.preload = 'auto';
         video.currentTime = card.currentTime;
         video.play().catch(() => {});
+        const full = card.dataset.full;
+        if (full && !reduced) {
+          const hi = document.createElement('video');
+          // Made here, so it lacks the scope attribute the page's CSS matches on.
+          for (const { name } of video.attributes) if (name.startsWith('data-astro-cid')) hi.setAttribute(name, '');
+          hi.className = 'hi';
+          hi.muted = true;
+          hi.loop = true;
+          hi.playsInline = true;
+          hi.disablePictureInPicture = true;
+          hi.setAttribute('aria-hidden', 'true');
+          hi.src = full;
+          hi.addEventListener(
+            'loadedmetadata',
+            () => {
+              hi.currentTime = video.currentTime;
+              hi.play().catch(() => {});
+            },
+            { once: true },
+          );
+          hi.addEventListener('playing', () => hi.classList.add('ready'), { once: true });
+          clone.append(hi);
+        }
       }
       if (dir) {
         clone.setAttribute('data-step-anim', '');

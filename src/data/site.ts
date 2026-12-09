@@ -5,6 +5,13 @@ export const site = {
   timeZone: 'America/Argentina/Cordoba',
   email: 'hello@joelbidal.com.ar',
   openToWork: true,
+  // Google Analytics 4 and Hotjar (Joel's accounts, from the Webflow site). They load
+  // only on the real domain and only after the visitor accepts cookies (CookieNotice).
+  analytics: {
+    hosts: ['joelbidal.com.ar', 'www.joelbidal.com.ar'],
+    gaId: 'G-CVGVG6TWBR',
+    hotjarId: 3824181,
+  },
   // public/joel-bidal-resume.pdf (copied from Webflow, Dec 3, 2026); /resume redirects here.
   resume: '/joel-bidal-resume.pdf',
   socials: [

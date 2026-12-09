@@ -1,7 +1,6 @@
 ---
 import { nav } from '../data/site';
 import { designList, clientList } from '../data/work';
-import { experiments } from '../data/playground';
 
 interface Entry {
   label: string;
@@ -12,23 +11,23 @@ interface Entry {
   action?: 'theme' | 'sound' | 'cookies';
 }
 
-// Grouped, each under a quiet title (Joel, Dec 9, 2026). Settings right after the
-// pages, so Cookie settings is in view without scrolling.
+// Grouped, each under a title in the tags' style with its count (Joel, Dec 9, 2026).
+// Settings right after the pages, so Cookie settings is in view without scrolling.
+// Playground projects aren't listed: they live in About.
 const groups: { title: string; entries: Entry[] }[] = [
   { title: 'Pages', entries: nav.map((n) => ({ label: n.label, href: n.href })) },
   {
     title: 'Settings',
     entries: [
-      // Labels say what happens next; Base.astro updates them each time it opens.
+      // Toggled in place; the state on the right says what happened (Base.astro).
       { label: 'Dark mode', href: '#theme', keywords: 'theme light dark appearance', action: 'theme' },
-      { label: 'Sound off', href: '#sound', keywords: 'sound audio mute on off', action: 'sound' },
+      { label: 'Sound', href: '#sound', keywords: 'sound audio mute', action: 'sound' },
       { label: 'Cookie settings', href: '#cookies', keywords: 'cookies privacy analytics consent', action: 'cookies' },
     ],
   },
-  { title: 'Designs', entries: designList.map((d) => ({ label: d.title, href: `/?filter=designs#${d.slug}` })) },
   // Clients with a live site open it; the rest open their info card on the index.
   { title: 'Clients', entries: clientList.map((c) => ({ label: c.name, href: c.url ?? `/?filter=clients#${c.slug}` })) },
-  { title: 'Playground', entries: experiments.map((x) => ({ label: x.title, href: x.href })) },
+  { title: 'Designs', entries: designList.map((d) => ({ label: d.title, href: `/?filter=designs#${d.slug}` })) },
 ];
 const external = (href: string) => href.startsWith('http');
 let first = true;
@@ -39,7 +38,7 @@ let first = true;
     <input
       type="text"
       data-palette-input
-      placeholder="Jump to a page, design or experiment"
+      placeholder="Jump to a page, client or design"
       aria-label="Search"
       autocomplete="off"
       spellcheck="false"
@@ -48,8 +47,13 @@ let first = true;
       {
         groups.map((g, gi) => (
           <div class="group" role="group" aria-labelledby={`palette-group-${gi}`} data-palette-group>
-            <p class="group-title" id={`palette-group-${gi}`}>
-              {g.title}
+            <p class="group-head">
+              <span class="group-title" id={`palette-group-${gi}`}>
+                {g.title}
+              </span>
+              <span class="group-count" data-palette-count aria-hidden="true">
+                {g.entries.length}
+              </span>
             </p>
             <ul role="none">
               {g.entries.map((e) => {
@@ -68,7 +72,8 @@ let first = true;
                       target={external(e.href) ? '_blank' : undefined}
                       rel={external(e.href) ? 'noopener noreferrer' : undefined}
                     >
-                      <span data-palette-text>{e.label}</span>
+                      <span>{e.label}</span>
+                      {(e.action === 'theme' || e.action === 'sound') && <span class="state" data-palette-state />}
                     </a>
                   </li>
                 );
@@ -137,16 +142,49 @@ let first = true;
   .group[hidden] {
     display: none;
   }
-  /* The group's title: the site's label style (mono uppercase 9px, muted). */
-  .group-title {
+  /* Group title in the tags' style (accent on its 10% wash), its count on the right. */
+  .group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin: 0;
     padding: 8px 12px 6px;
+  }
+  .group-title,
+  .group-count,
+  .state {
     font-family: var(--font-mono);
     font-size: 9px;
     line-height: 1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+  .group-title {
+    padding: 4px 6px;
+    margin-left: -6px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+  }
+  .group-count {
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  /* On / Off for theme and sound; right after a toggle it says so, in the accent,
+     and blurs back to the plain state. */
+  .state {
+    color: var(--muted);
+    transition:
+      opacity 180ms ease,
+      filter 180ms ease,
+      color 300ms ease;
+  }
+  .state[data-out] {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  .state[data-done] {
+    color: var(--accent);
   }
   li a {
     display: flex;

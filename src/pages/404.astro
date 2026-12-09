@@ -1,66 +1,57 @@
 ---
 import Base from '../layouts/Base.astro';
-import { nav } from '../data/site';
 ---
 
+<!-- A big 404, the title and one way back (Joel, Dec 9, 2026). Centred on screen. -->
 <Base title="Not found">
   <section class="not-found">
-    <span class="label">404</span>
-    <h1>This page doesn’t exist, or it moved when the site did.</h1>
-    <p class="mono">Try one of these, or press ⌘K to search.</p>
-    <ul>
-      {
-        nav.map((n) => (
-          <li>
-            <a href={n.href} data-sound="tick">
-              {n.label} <span class="key mono">{n.key}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <p class="code" aria-hidden="true">404</p>
+    <h1>This page doesn’t exist,<br /> or it moved when the site did.</h1>
+    <a class="btn" href="/" data-sound="tick">Back home</a>
   </section>
 </Base>
 
 <style>
   .not-found {
-    width: min(640px, 100% - 2 * var(--gutter));
-    margin: 0 auto;
-    padding-top: 96px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: min(640px, 100% - 2 * var(--gutter));
+    /* The screen minus the header above and the nav below. */
+    min-height: calc(100svh - 200px);
+    margin: 0 auto;
+    text-align: center;
+  }
+  /* Up to 120px, in the titles' weight and tracking, in the theme's accent. */
+  .code {
+    margin: 0;
+    font-size: clamp(88px, 24vw, 120px);
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    animation: card-in 700ms var(--ease-out) both;
   }
   h1 {
     margin: 0;
-    font-size: clamp(26px, 4vw, 34px);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
+    font-size: clamp(22px, 3.2vw, 30px);
     font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    animation: card-in 700ms 80ms var(--ease-out) both;
   }
-  p {
-    margin: 0;
-    font-size: 12px;
-    color: var(--muted);
+  .btn {
+    margin-top: 8px;
+    animation: card-in 700ms 160ms var(--ease-out) both;
   }
-  ul {
-    list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  a {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 2px;
-    border-bottom: 1px solid var(--line);
-    transition: padding 250ms var(--ease-out);
-  }
-  a:hover {
-    padding-left: 8px;
-  }
-  .key {
-    font-size: 11px;
-    color: var(--muted);
+  @media (prefers-reduced-motion: reduce) {
+    .code,
+    h1,
+    .btn {
+      animation: none;
+    }
   }
 </style>

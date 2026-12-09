@@ -1,6 +1,7 @@
 /**
  * Bookmarks (/bookmarks): references, notes, tweets, images and videos that spark
- * something. Shown newest first, in this order: add new ones at the top.
+ * something. Newest first: add new ones at the top. On the page the tweets are dealt
+ * evenly among the other blocks (they came in runs), and `first` always opens it.
  *
  * - tweet: just the link (x.com or twitter.com). Text, author, date and media are
  *   fetched at build time and drawn in the site's style (see tweets.ts). Long posts
@@ -32,7 +33,22 @@ export type Bookmark =
   | ({ type: 'note'; id: string; text: string; by?: string } & Common)
   | ({ type: 'link'; url: string; title: string } & Common);
 
-export const bookmarks: Bookmark[] = [
+const list: Bookmark[] = [
+  { type: 'tweet', url: 'https://x.com/linkinpark/status/1831845910084776081' },
+  { type: 'tweet', url: 'https://x.com/9th/status/1831724176090026046' },
+  { type: 'tweet', url: 'https://x.com/colderoshay/status/1830719199251177634' },
+  { type: 'tweet', url: 'https://x.com/kotecinho/status/1829123684260364630' },
+  {
+    type: 'image',
+    file: 'bookmark_32.jpeg',
+    alt: 'A man in a hoodie playing a small mixer on the street, its coiled cable running to the headphones of a woman walking past',
+  },
+  { type: 'tweet', url: 'https://x.com/tyron_shi/status/1806719316823355640' },
+  { type: 'tweet', url: 'https://x.com/creativedeprtmt/status/1805071608031359112' },
+  { type: 'tweet', url: 'https://x.com/4AAAAart/status/1804896080103973353' },
+  { type: 'tweet', url: 'https://x.com/jaden/status/1804270281026089402' },
+  { type: 'tweet', url: 'https://x.com/Danieldalen/status/1797988051379253729' },
+  { type: 'tweet', url: 'https://x.com/adamfuhrer/status/1791164263471415551' },
   { type: 'tweet', url: 'https://x.com/rehamfio/status/2129194123773038986' },
   { type: 'tweet', url: 'https://x.com/vidsthatgohard/status/1821548640378241520' },
   { type: 'tweet', url: 'https://x.com/justinbieber/status/2114494793313358197' },
@@ -294,6 +310,28 @@ export const bookmarks: Bookmark[] = [
     url: 'https://x.com/NostosLit/status/2116613981481893922',
   },
 ];
+
+/** Always the first block (Joel). */
+const first = 'https://x.com/MacMiller/status/1024527616789889024';
+
+/**
+ * Tweets were bookmarked in runs, and side by side they read as a timeline: deal
+ * them evenly through the other blocks, each kind keeping its own order (newest
+ * first). The masonry fills columns in list order, so apart here means apart there.
+ */
+function spread(items: Bookmark[]) {
+  const tweets = items.filter((b) => b.type === 'tweet');
+  const rest = items.filter((b) => b.type !== 'tweet');
+  if (!tweets.length || !rest.length) return items;
+  const step = items.length / tweets.length;
+  const out: Bookmark[] = [...rest];
+  // From the last slot back, so earlier insertions don't shift the later ones.
+  for (let k = tweets.length - 1; k >= 0; k--) out.splice(Math.floor(step * k + step / 2), 0, tweets[k]);
+  return out;
+}
+
+const pinned = list.filter((b) => b.type === 'tweet' && b.url === first);
+export const bookmarks: Bookmark[] = [...pinned, ...spread(list.filter((b) => !pinned.includes(b)))];
 
 /**
  * A stable id for a bookmark's likes, the same wherever it sits in the list: the

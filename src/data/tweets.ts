@@ -108,7 +108,9 @@ function normalize(raw: any, quoted = true): Tweet | null {
     avatar: String(raw.user.profile_image_url_https).replace('_normal', '_bigger'),
     date: new Date(raw.created_at),
     parts: parts(raw),
-    truncated: Boolean(raw.note_tweet),
+    // A long post comes cut at ~275 characters. Some short posts also carry a
+    // note_tweet (formatted ones, it seems) and arrive whole: no "Read more" for them.
+    truncated: Boolean(raw.note_tweet) && (raw.display_text_range?.[1] ?? 0) - (raw.display_text_range?.[0] ?? 0) > 200,
     media: media(raw),
     quoted: quoted && raw.quoted_tweet ? (normalize(raw.quoted_tweet, false) ?? undefined) : undefined,
   };

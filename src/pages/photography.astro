@@ -129,10 +129,6 @@ const filter = counts.digital > 0 && counts.analog > 0;
     overflow-x: clip;
     padding: 24px var(--gutter) 0;
   }
-  /* Locking the scroll while zoomed must not move anything (classic scrollbars). */
-  :global(html:has([data-photography])) {
-    scrollbar-gutter: stable;
-  }
   .toolbar {
     margin-bottom: 32px;
   }

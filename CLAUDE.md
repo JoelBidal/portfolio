@@ -159,7 +159,7 @@ IX2 = Webflow's older interactions: their config is the `Webflow.require('ix2').
 - **Videos**: `preload="none"`, poster first, played by an IntersectionObserver; fields and cards play a light encode, a full one only where it's seen large. All encodes are faststart (moov first).
 - **Client logos** (`src/assets/clients/`): optimized with svgo (`floatPrecision: 2`, viewBox and ids kept; pixel-checked against the originals in `originals/clients/`). Run new logos through it too.
 - **Caching**: Vercel serves `/_astro/*` as `immutable` for a year (hashed names); nothing to configure.
-- **Analytics**: GA4 + Hotjar (`site.analytics`, `src/scripts/analytics.ts`) load only on the real domain, only after **Accept** in the cookie notice (`CookieNotice.astro`, bottom-left; centred above the nav under 1100px), and only when the browser is idle after load. "Cookie settings" in the command palette brings the notice back.
+- **Analytics**: GA4 + Hotjar (`site.analytics`, `src/scripts/analytics.ts`) load only on the real domain and only when the browser is idle after load. Cookie notice (`CookieNotice.astro`, always centred just above the nav; Accept in the tags' accent wash, not a solid button) in two modes (Joel, Dec 9, 2026: keep as many visits as the law allows): visitors from the EU/EEA, the UK and Switzerland are **asked** (Decline + Accept, nothing loads before Accept; Decline also clears GA/Hotjar cookies); everyone else gets a **notice** (Accept only, analytics load right away). The country comes from `/api/geo` (Vercel's IP geolocation, `code`), once per visit; if it fails, the time zone decides (Europe/* and the EU's overseas zones ask); in doubt, ask. "Cookie settings" in the command palette brings the notice back.
 
 ## Open TODOs
 

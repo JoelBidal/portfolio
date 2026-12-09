@@ -1,8 +1,10 @@
 /**
  * Google Analytics 4 + Hotjar, loaded only on the real domain (never in dev or on
- * Vercel previews) and only once the visitor has accepted cookies (CookieNotice).
- * The tags are added when the browser is idle, after the page has loaded, so they
- * never compete with the page's own images and videos.
+ * Vercel previews). Visitors from the EU/EEA, the UK and Switzerland (GDPR and its
+ * copies) are asked first: nothing loads until they accept. Everyone else gets a
+ * notice and analytics load right away (Joel, Dec 9, 2026: keep as many visits as
+ * the law allows). The tags are added when the browser is idle, after the page has
+ * loaded, so they never compete with the page's own images and videos.
  *
  * Page views on client-side navigations (ClientRouter uses the History API) are
  * picked up by GA4's enhanced measurement ("page changes based on browser history
@@ -27,6 +29,43 @@ export function storeConsent(value: Consent) {
     localStorage.setItem(KEY, value);
   } catch {
     /* private mode: the choice lasts this visit */
+  }
+}
+
+/** EU members and their outermost regions (own ISO codes), the EEA, the UK, Switzerland. */
+const ASK_FIRST = new Set(
+  (
+    'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
+    'AX GF GP MQ RE YT MF IS LI NO GB CH'
+  ).split(' '),
+);
+/** Time zones of the same places, for when the country isn't known (dev, a failed request). */
+const askFirstZone = (tz: string) =>
+  tz.startsWith('Europe/') ||
+  /^(Atlantic\/(Canary|Madeira|Azores|Reykjavik)|Africa\/Ceuta|Indian\/(Reunion|Mayotte)|America\/(Cayenne|Guadeloupe|Martinique|Marigot))$/.test(tz);
+
+/**
+ * Whether this visitor must accept before analytics load. The country comes from
+ * Vercel's IP geolocation (/api/geo, no third party); without it, the time zone
+ * decides. When in doubt, ask.
+ */
+let asking: Promise<boolean> | undefined;
+export function mustAsk(): Promise<boolean> {
+  // Once per visit (the notice and the palette both ask).
+  return (asking ??= lookUp());
+}
+async function lookUp(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/geo', { signal: AbortSignal.timeout(2500) });
+    const { code } = (await res.json()) as { code?: string };
+    if (code) return ASK_FIRST.has(code.toUpperCase());
+  } catch {
+    /* fall through to the time zone */
+  }
+  try {
+    return askFirstZone(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');
+  } catch {
+    return true;
   }
 }
 

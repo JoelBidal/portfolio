@@ -1,8 +1,11 @@
 ---
 /**
- * Cookies (Joel, Dec 9, 2026): a small, quiet notice, not a wall. Analytics (GA4 and
- * Hotjar, src/scripts/analytics.ts) load only after "Accept"; "Decline" keeps the
- * site cookie-free. The choice is remembered (localStorage.consent) and can be changed
+ * Cookies (Joel, Dec 9, 2026): a small, quiet notice above the nav, not a wall.
+ * Two modes (src/scripts/analytics.ts decides which):
+ * - Ask: visitors from the EU/EEA, the UK and Switzerland. GA4 and Hotjar load only
+ *   after "Accept"; "Decline" keeps the site cookie-free.
+ * - Notice: everyone else. Analytics load right away; "Accept" just dismisses it.
+ * The choice is remembered (localStorage.consent) and the notice can be brought back
  * from the command palette ("Cookie settings"). Persisted across page swaps, so it
  * doesn't replay its entrance on every navigation.
  */
@@ -12,20 +15,23 @@
   <p>This site uses cookies to see how it’s used.</p>
   <div class="actions">
     <button type="button" class="decline" data-consent-choice="denied" data-sound="tick">Decline</button>
-    <button type="button" class="btn" data-consent-choice="granted" data-sound="confirm">Accept</button>
+    <button type="button" class="accept" data-consent-choice="granted" data-sound="confirm">Accept</button>
   </div>
 </div>
 
 <style>
+  /* Always centred just above the floating nav (bottom 20px + ~40px pill). */
   .consent {
     position: fixed;
-    left: var(--gutter);
-    bottom: 20px;
+    left: 50%;
+    bottom: 72px;
     z-index: 21;
+    translate: -50% 0;
     display: flex;
     align-items: center;
     gap: 16px;
-    max-width: min(460px, calc(100vw - 2 * var(--gutter)));
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--gutter));
     padding: 4px 4px 4px 14px;
     border-radius: var(--radius);
     background: var(--nav-bg);
@@ -52,22 +58,34 @@
     gap: 2px;
     flex-shrink: 0;
   }
-  .consent .btn {
-    padding: 6px 10px;
-    font-size: 12px;
-  }
-  .decline {
+  button {
     padding: 6px 10px;
     border: 0;
     border-radius: var(--radius-sm);
-    background: none;
-    color: var(--muted);
     font: inherit;
     cursor: pointer;
-    transition: color 150ms ease;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+  /* Only where the law asks for a choice. */
+  .consent:not([data-mode='ask']) .decline {
+    display: none;
+  }
+  .decline {
+    background: none;
+    color: var(--muted);
   }
   .decline:hover {
     color: var(--ink);
+  }
+  /* Quieter than a button: the accent wash of the tags (Joel). */
+  .accept {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+  }
+  .accept:hover {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
   }
   @keyframes consent-in {
     from {
@@ -81,15 +99,6 @@
       transform: translateY(8px);
     }
   }
-  /* Narrower screens: centred above the nav instead of beside it. */
-  @media (max-width: 1100px) {
-    .consent {
-      left: 50%;
-      bottom: 72px;
-      translate: -50% 0;
-      width: max-content;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .consent,
     .consent[data-leaving] {
@@ -99,22 +108,36 @@
 </style>
 
 <script>
-  import { loadAnalytics, storeConsent, storedConsent, type Consent } from '../scripts/analytics';
+  import { loadAnalytics, mustAsk, storeConsent, storedConsent, type Consent } from '../scripts/analytics';
 
   const notice = () => document.querySelector<HTMLElement>('[data-consent]');
 
-  function show(now = false) {
+  async function show(now = false) {
     const el = notice();
     if (!el) return;
+    el.dataset.mode = (await mustAsk()) ? 'ask' : 'notice';
     // The first time it waits a moment after the page; asked for, it comes at once.
     if (now) el.style.animationDelay = '0s';
     el.removeAttribute('data-leaving');
     el.hidden = false;
   }
 
+  /** GA and Hotjar cookies, for a visitor who takes their consent back. */
+  function clearAnalyticsCookies() {
+    const host = location.hostname.replace(/^www\./, '');
+    for (const pair of document.cookie.split(';')) {
+      const name = pair.split('=')[0].trim();
+      if (!/^(_ga|_gid|_gat|_hj)/.test(name)) continue;
+      for (const domain of ['', `; domain=${host}`, `; domain=.${host}`]) {
+        document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+      }
+    }
+  }
+
   function choose(value: Consent) {
     storeConsent(value);
     if (value === 'granted') loadAnalytics();
+    else clearAnalyticsCookies();
     const el = notice();
     if (!el) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -127,7 +150,13 @@
 
   const consent = storedConsent();
   if (consent === 'granted') loadAnalytics();
-  else if (!consent) show();
+  else if (!consent) {
+    // Outside the GDPR's reach analytics start now; the notice just informs.
+    mustAsk().then((ask) => {
+      if (!ask) loadAnalytics();
+      show();
+    });
+  }
 
   // Once for the whole visit: the notice is persisted across navigations. Capture
   // phase: the router's own click listener would otherwise follow "#cookies" first.

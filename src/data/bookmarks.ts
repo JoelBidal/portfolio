@@ -33,6 +33,49 @@ export type Bookmark =
   | ({ type: 'link'; url: string; title: string } & Common);
 
 export const bookmarks: Bookmark[] = [
+  { type: 'tweet', url: 'https://x.com/rehamfio/status/2129194123773038986' },
+  { type: 'tweet', url: 'https://x.com/vidsthatgohard/status/1821548640378241520' },
+  { type: 'tweet', url: 'https://x.com/justinbieber/status/2114494793313358197' },
+  {
+    type: 'image',
+    file: 'bookmark_26.jpeg',
+    alt: 'A study with tables stacked with magazines, opening through a glass wall onto a garden, a calligraphy scroll on the wall',
+  },
+  { type: 'tweet', url: 'https://x.com/liamgallagher/status/2078935450278826111' },
+  { type: 'tweet', url: 'https://x.com/fpsdesign_/status/2079205881363755380' },
+  { type: 'tweet', url: 'https://x.com/kogisorio/status/2071883628771201280' },
+  {
+    type: 'image',
+    file: 'bookmark_27.jpeg',
+    alt: 'A boy in an Argentina shirt juggling a football in front of a stone relief of a horseman',
+  },
+  { type: 'tweet', url: 'https://x.com/justinbieber/status/2039062210853609912' },
+  {
+    type: 'image',
+    file: 'bookmark_28.jpeg',
+    alt: 'A lone figure on a huge dome under a ring of lights and falling beams, in smoke, above the crowd',
+    caption: 'YE live at SoFi LA (2026) Photographed by Cactus Kish.',
+  },
+  { type: 'tweet', url: 'https://x.com/matsefcik/status/1995924973488406735' },
+  {
+    type: 'image',
+    file: 'bookmark_29.jpeg',
+    alt: 'A film still: a man with a moustache in low light, an earpiece in his ear',
+  },
+  { type: 'tweet', url: 'https://x.com/emmards/status/1910254735262904573' },
+  { type: 'tweet', url: 'https://x.com/billydeee_/status/1907488630047711621' },
+  { type: 'tweet', url: 'https://x.com/FigsFromPlums/status/1893375455434248640' },
+  { type: 'tweet', url: 'https://x.com/elan_miller/status/1867601569832972763' },
+  {
+    type: 'image',
+    file: 'bookmark_30.jpeg',
+    alt: 'A glass-walled room above a wooded valley, a red Nord Lead 2 and a small keyboard on the floor among cables and headphones',
+  },
+  {
+    type: 'image',
+    file: 'bookmark_31.jpeg',
+    alt: 'Rocket engines firing at dusk, a column of flame and orange smoke above the sea',
+  },
   {
     type: 'tweet',
     url: 'https://x.com/MacMiller/status/1024527616789889024',

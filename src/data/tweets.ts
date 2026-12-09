@@ -56,8 +56,11 @@ const decode = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').repl
 function parts(raw: any): TweetPart[] {
   // Indices count code points, so slice an array of them, not the string.
   const chars = Array.from(raw.text as string);
-  const [start, end] = raw.display_text_range ?? [0, chars.length];
   const e = raw.entities ?? {};
+  const [start, rangeEnd] = raw.display_text_range ?? [0, chars.length];
+  // X miscounts some emoji (flags) in display_text_range, so the range can run past
+  // the start of the media link ("Vintage Tokyo 🇯🇵 h"): the text ends where it begins.
+  const end = Math.min(rangeEnd, ...(e.media ?? []).map((m: any) => m.indices[0]).filter((i: number) => i >= start));
   const links: Array<{ from: number; to: number; text: string; href?: string }> = [
     ...(e.urls ?? []).map((u: any) => ({ from: u.indices[0], to: u.indices[1], text: u.display_url, href: u.expanded_url })),
     ...(e.user_mentions ?? []).map((m: any) => ({ from: m.indices[0], to: m.indices[1], text: `@${m.screen_name}`, href: `https://x.com/${m.screen_name}` })),

@@ -162,6 +162,17 @@ IX2 = Webflow's older interactions: their config is the `Webflow.require('ix2').
 - **Caching**: Vercel serves `/_astro/*` as `immutable` for a year (hashed names); nothing to configure.
 - **Analytics**: GA4 + Hotjar (`site.analytics`, `src/scripts/analytics.ts`) load only on the real domain and only when the browser is idle after load. Cookie notice (`CookieNotice.astro`, always centred just above the nav; Accept in the tags' accent wash, not a solid button) in two modes (Joel, Dec 9, 2026: keep as many visits as the law allows): visitors from the EU/EEA, the UK and Switzerland are **asked** (Decline + Accept, nothing loads before Accept; Decline also clears GA/Hotjar cookies); everyone else gets a **notice** (Accept only, analytics load right away). The country comes from `/api/geo` (Vercel's IP geolocation, `code`), once per visit; if it fails, the time zone decides (Europe/* and the EU's overseas zones ask); in doubt, ask. "Cookie settings" in the command palette brings the notice back.
 
+## Launch (connecting the domain)
+
+`site` is `https://www.joelbidal.com.ar` (canonical URLs, sitemap, link previews): **www is the primary**, as on Webflow today (the bare domain 301s to www). `sitemap.xml` and `robots.txt` are static endpoints in `src/pages/` (every page file except 404, API and redirects; `/api/` disallowed).
+
+DNS stays at DonWeb (nameservers `ns3/ns4.hostmar.com`); don't move the nameservers. Checked Dec 9, 2026:
+1. Vercel → Project → Domains: add `www.joelbidal.com.ar` and `joelbidal.com.ar` (set to redirect to www).
+2. DonWeb DNS: point `www` (today a CNAME to `cdn.webflow.com`) and the bare domain (today an A record to Webflow, `198.202.211.1`) at the values Vercel shows. **Leave everything else alone**: MX `mail` / `mx1`, the root SPF, and Resend's `send` records (MX + SPF) and `resend._domainkey` DKIM, or mail and the contact form break.
+3. Vercel → Deployment Protection: production on the custom domain must be public (Standard Protection covers previews only).
+4. Vercel production env vars: `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`.
+5. Then: Webflow → unpublish the custom domain and cancel the plan; Google Search Console (domain property, TXT record at DonWeb) + submit `sitemap.xml`; check the GA4 data stream and Hotjar site URLs; test the link preview (LinkedIn Post Inspector, opengraph.xyz).
+
 ## Open TODOs
 
 - Real content: client descriptions marked `[...]` in `src/data/work.ts` (older-client descriptions are drafts to verify), film stocks once analog photos arrive.

@@ -29,6 +29,7 @@ Replace the current Webflow site (Basic plan, to be cancelled entirely, no Webfl
 | `/bookmarks`   | Bookmarks   | References, notes, tweets, images and videos that spark something (added Dec 1–2, 2026). Masonry, any block can be liked. See Key interactions. |
 | `/about`       | About       | Portrait + title (no pretitle), bio, facts (Experience, Education, Capabilities, Languages, Off-screen); then the **Playground** section (`#playground`). **No client list** (it lives on the index; removed Dec 4, 2026). No closing call-to-action button (removed Dec 2, 2026). |
 | `/contact`     | Contact     | Title (no pretitle) across both columns; form (Name, Email, Favourite album, Message; labels in the `.label` style, no hint line); side: "Open to new projects and roles." with a live dot, then Email (click copies), Resume (download), Elsewhere (LinkedIn, X, GitHub, Instagram in a row), plain text, no boxes. See Key interactions. |
+| (any other)    | 404         | Centred on screen: a big "404" (titles' weight, 150–340px, muted through its colour), the title "This page doesn’t exist, or it moved when the site did." and a `.btn` "Back home" (Joel, Dec 9, 2026; no page list, no ⌘K hint). |
 
 Redirects (in `astro.config.mjs`; must be real 301s on Vercel, not meta-refresh pages): `/lets-talk` → `/contact`, `/playground` and `/works` (the Webflow sideproject list) → `/about#playground`, `/explorations` → `/?filter=designs`, every old sideproject URL → its `/playground/<slug>` (discarded ones → `/about#playground`), `/bluehue` → its Netlify URL.
 

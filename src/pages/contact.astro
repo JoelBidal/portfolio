@@ -147,6 +147,10 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
     flex-direction: column;
     gap: 18px;
   }
+  /* display: flex above would otherwise beat the hidden attribute once it's sent. */
+  form[hidden] {
+    display: none;
+  }
   .two {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -379,6 +383,12 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
         form.hidden = true;
         sent.hidden = false;
         sent.focus({ preventScroll: true });
+        // Whoever scrolled down to Send still sees it, whole, with some air above
+        // (the nav covers the bottom of the screen).
+        const box = sent.getBoundingClientRect();
+        if (box.top < 16 || box.bottom > innerHeight - 90) {
+          window.scrollBy({ top: box.top - 24, behavior: reduced ? 'auto' : 'smooth' });
+        }
       } catch {
         status.setAttribute('data-error', '');
         status.textContent = 'That didn’t go through. Try again, or write to the email on the side';

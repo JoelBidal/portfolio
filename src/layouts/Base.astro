@@ -129,11 +129,9 @@ const structured =
       import { navigate } from 'astro:transitions/client';
       import { bindSoundClicks, isSoundOn, setSound, play } from '../scripts/sound';
       import { syncThemeColor, toggleTheme } from '../scripts/theme';
-      import { animateFavicon } from '../scripts/favicon';
       import { nav } from '../data/site';
 
       bindSoundClicks();
-      animateFavicon();
 
       // Local time in the header (and anywhere else that asks for it), e.g. "1:12 PM".
       const offsetMinutes = (timeZone?: string) => {

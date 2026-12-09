@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/tweet-media.mjs && node scripts/photos.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/headers.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },

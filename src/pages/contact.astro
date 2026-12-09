@@ -46,7 +46,7 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
         </div>
       </form>
 
-      <!-- Takes the form's place and height once it's sent (Joel, Dec 9, 2026): thanks,
+      <!-- Takes the form's place once it's sent (its own height) (Joel, Dec 9, 2026): thanks,
            and a record to put on meanwhile, from Joel's shelf. The script fills it in. -->
       <div class="sent" data-sent hidden tabindex="-1">
         <p class="sent-title" data-sent-title>Thanks for writing.</p>
@@ -231,8 +231,7 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
   .sent {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 12px;
+    gap: 16px;
     padding: 32px;
     border-radius: var(--radius);
     background: var(--surface);
@@ -247,9 +246,9 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
   }
   .sent-title {
     margin: 0;
-    font-size: 22px;
+    font-size: 30px;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: -0.02em;
   }
   .sent-body {
@@ -281,7 +280,6 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
     display: flex;
     flex-direction: column;
     gap: 28px;
-    padding-top: 29.5px;
   }
   .group {
     display: flex;
@@ -378,8 +376,7 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
         if (!res.ok) throw new Error(String(res.status));
         play('confirm');
         thank(data);
-        // In the form's place, at its height: nothing below moves.
-        sent.style.minHeight = `${form.offsetHeight}px`;
+        // In the form's place, as tall as its words.
         form.hidden = true;
         sent.hidden = false;
         sent.focus({ preventScroll: true });
@@ -416,11 +413,14 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
     function thank(data: FormData) {
       const name = String(data.get('name') ?? '').trim().split(/\s+/)[0];
       sent.querySelector('[data-sent-title]')!.textContent = name ? `Thanks for writing, ${name}.` : 'Thanks for writing.';
+      const theirs = String(data.get('album') ?? '').trim();
+      // Never recommend the record they just named.
+      const named = (album: string) => theirs.toLowerCase().includes(album.split(', ').slice(1).join(', ').toLowerCase());
+      const shelf = albums.filter((a) => !theirs || !named(a));
+      const pick = shelf[Math.floor(Math.random() * shelf.length)] ?? 'Frank Ocean, Blonde';
       // "Frank Ocean, Blonde" → "Blonde by Frank Ocean".
-      const pick = albums[Math.floor(Math.random() * albums.length)] ?? 'Frank Ocean, Blonde';
       const [artist, ...title] = pick.split(', ');
       sent.querySelector('[data-sent-record]')!.textContent = title.length ? `${title.join(', ')} by ${artist}` : pick;
-      const theirs = String(data.get('album') ?? '').trim();
       sent.querySelector<HTMLElement>('[data-sent-theirs]')!.hidden = !theirs;
       sent.querySelector('[data-sent-album]')!.textContent = theirs;
     }

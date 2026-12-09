@@ -110,6 +110,7 @@ const posters = new Map(
                           sizes={cardSizes}
                           loading={i < 3 && j === 0 ? 'eager' : 'lazy'}
                           fetchpriority={i === 0 && j === 0 ? 'high' : 'auto'}
+                          data-fade={i < 3 && j === 0 ? undefined : ''}
                         />
                       </picture>
                     )}
@@ -286,8 +287,13 @@ const posters = new Map(
   .slide:hover :is(img, video) {
     transform: scale(1.02);
   }
+  /* No ring on the cards (Joel): keyboard focus shows as the hover's slight zoom
+     (designs) or the open info panel (clients, below). */
   .slide:focus-visible {
-    outline-offset: -4px;
+    outline: none;
+  }
+  .slide:focus-visible :is(img, video) {
+    transform: scale(1.02);
   }
 
   .step {
@@ -384,7 +390,7 @@ const posters = new Map(
     cursor: default;
   }
   .client-face:focus-visible {
-    outline-offset: -4px;
+    outline: none;
   }
   /* Wrapper that moves; the logo inside keeps its own optical size. */
   .logo {
@@ -858,6 +864,8 @@ const posters = new Map(
     function viewerCopy(img: HTMLImageElement) {
       const copy = (img.closest('picture') ?? img).cloneNode(true) as HTMLElement;
       const hi = copy instanceof HTMLImageElement ? copy : copy.querySelector('img')!;
+      // The card's fade-in waits for a load event this copy will never get marked for.
+      hi.removeAttribute('data-fade');
       // Detached, a lazy image would never load; set before sizes, so it picks once.
       hi.loading = 'eager';
       copy.querySelectorAll('source').forEach((source) => (source.sizes = VIEWER_SIZES));
@@ -882,6 +890,7 @@ const posters = new Map(
       current = (k + entries.length) % entries.length;
       const { box, slide, e, v, count } = entries[current];
       const clone = slide.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('img[data-fade]').forEach((img) => img.removeAttribute('data-fade'));
       clone.removeAttribute('data-slide');
       clone.setAttribute('aria-label', 'Close');
       // Never focusable: it is replaced on every step, and focus would fall to <body>.
@@ -984,7 +993,8 @@ const posters = new Map(
       const entry = entries[current];
       if (!entry) return;
       goTo(entry.box, entry.v, false);
-      entry.slide.focus({ preventScroll: true });
+      // Back on its card for the keyboard, without lighting it up.
+      entry.slide.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
     };
 
     // ----- Clients: tap or click pins the info open (hover already shows it) -----

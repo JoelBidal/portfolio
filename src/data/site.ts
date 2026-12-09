@@ -1,6 +1,8 @@
 export const site = {
   name: 'Joel Bidal',
-  role: 'Web developer & designer',
+  // The default page title after the name: the home hero's words, a builder first
+  // (Joel isn't comfortable calling himself a designer yet).
+  tagline: 'I build websites, and lately design them too',
   location: 'Rosario, Argentina',
   timeZone: 'America/Argentina/Cordoba',
   email: 'hello@joelbidal.com.ar',

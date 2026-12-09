@@ -93,6 +93,7 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
                   widths={[400, 800, 1200].filter((w) => w <= b.image.width)}
                   sizes={sizes}
                   loading={i < 6 ? 'eager' : 'lazy'}
+                  data-fade={i < 6 ? undefined : ''}
                   class="frame"
                 />
               </button>

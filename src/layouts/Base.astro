@@ -21,9 +21,9 @@ const {
   title,
   bare = false,
   nav: showNav = true,
-  description = 'Joel Bidal builds websites, and lately designs them too: client sites and his own designs side by side, plus playground experiments and photography. Based in Rosario, Argentina.',
+  description = 'I build websites, and lately I design them too. Client sites and my own designs, side by side, plus experiments and photography.',
 } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -54,10 +54,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             return 'light';
           }
         }
-        document.documentElement.dataset.theme = stored();
-        // Keep it across client-side navigations.
+        var root = document.documentElement;
+        root.dataset.theme = stored();
+        // Styles that need JS to undo them (lazy images fading in) check for this.
+        root.dataset.js = '';
+        // Keep both across client-side navigations (the swap replaces <html>'s attributes).
         document.addEventListener('astro:after-swap', function () {
-          document.documentElement.dataset.theme = stored();
+          root.dataset.theme = stored();
+          root.dataset.js = '';
         });
       })();
     </script>
@@ -129,6 +133,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       function openPalette() {
         const dlg = palette();
         if (!dlg || dlg.open) return;
+        // Settings say what they'll do next.
+        const theme = dlg.querySelector('[data-palette-action="theme"] [data-palette-text]');
+        if (theme) theme.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+        const sound = dlg.querySelector('[data-palette-action="sound"] [data-palette-text]');
+        if (sound) sound.textContent = isSoundOn() ? 'Sound off' : 'Sound on';
         dlg.showModal();
         play('soft');
         const input = dlg.querySelector<HTMLInputElement>('[data-palette-input]');
@@ -153,10 +162,36 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           .forEach((li) => {
             li.hidden = query !== '' && !(li.dataset.label ?? '').includes(query);
           });
+        // A group with nothing left hides its title too.
+        palette()
+          ?.querySelectorAll<HTMLElement>('[data-palette-group]')
+          .forEach((g) => (g.hidden = !g.querySelector('[role=option]:not([hidden])')));
         const empty = palette()?.querySelector<HTMLElement>('[data-palette-empty]');
         if (empty) empty.hidden = visibleOptions().length > 0;
         select(0);
       }
+
+      // Palette settings run in place, as the header's buttons do (playground pages
+      // have no header, so not through them). Capture: before the router's link handling.
+      document.addEventListener(
+        'click',
+        (e) => {
+          const link = (e.target as Element | null)?.closest<HTMLElement>('[data-palette-action]');
+          if (!link) return;
+          e.preventDefault();
+          palette()?.close();
+          if (link.dataset.paletteAction === 'theme') {
+            play('soft');
+            toggleTheme();
+          } else {
+            const on = !isSoundOn();
+            setSound(on);
+            document.querySelector('[data-sound-toggle]')?.setAttribute('aria-pressed', String(on));
+            play('confirm');
+          }
+        },
+        true,
+      );
 
       // ----- Global keyboard shortcuts -----
       document.addEventListener('keydown', (e) => {
@@ -194,6 +229,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       document.addEventListener('astro:page-load', () => {
         tick();
         syncThemeColor();
+
+        // Lazy images (data-fade) fade in once loaded instead of popping in.
+        document.querySelectorAll<HTMLImageElement>('img[data-fade]:not([data-loaded])').forEach((img) => {
+          const done = () => img.setAttribute('data-loaded', '');
+          if (img.complete && img.naturalWidth) return done();
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        });
 
         const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
         if (soundBtn) {

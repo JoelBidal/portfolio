@@ -106,14 +106,16 @@ const filter = counts.digital > 0 && counts.analog > 0;
       }
     </div>
 
-    <p class="readout" data-readout aria-live="polite">
-      <span class="count" data-count></span>
+    <!-- Camera, date and settings: desktop only (phones show just the photo). -->
+    <p class="readout" data-readout>
       <span class="meta" data-meta></span>
     </p>
-    <!-- No data-sound here: step() and close() play their own. -->
+    <!-- The same controls as the designs' and bookmarks' viewers (Joel, Dec 9, 2026).
+         No data-sound here: step() and close() play their own. -->
     <div class="controls segmented" data-controls hidden>
-      <button type="button" data-prev aria-label="Previous photo">Prev</button>
-      <button type="button" data-next aria-label="Next photo">Next</button>
+      <button type="button" data-prev aria-label="Previous photo">←</button>
+      <span class="pos mono" data-count aria-live="polite"></span>
+      <button type="button" data-next aria-label="Next photo">→</button>
       <button type="button" class="esc" data-exit aria-label="Back to the field">Esc</button>
     </div>
   </section>
@@ -250,7 +252,26 @@ const filter = counts.digital > 0 && counts.analog > 0;
     pointer-events: none;
   }
 
-  /* Plain text, quiet: on hover, and while zoomed with the position. */
+  /* The lens (see the script): the active photo, unscaled, over the scaled frame. */
+  .photography :global(img.lens) {
+    position: fixed;
+    z-index: 4;
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+  .photography :global(img.lens[hidden]) {
+    display: none;
+  }
+  .photography :global(img.lens[data-on]) {
+    opacity: 1;
+  }
+
+  /* Plain text, quiet: on hover, and while zoomed (camera · date · settings). */
   .readout {
     position: fixed;
     left: var(--gutter);
@@ -279,23 +300,28 @@ const filter = counts.digital > 0 && counts.analog > 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .count {
-    font-variant-numeric: tabular-nums;
-  }
-  .count:empty {
-    display: none;
-  }
 
+  /* As in the designs' viewer: ← 05/66 → Esc. */
   .controls {
     position: fixed;
     right: var(--gutter);
-    bottom: 24px;
+    bottom: 22px;
     z-index: 5;
-    font-size: 11px;
+    font-size: 13px;
     animation: controls-in 300ms 200ms var(--ease-out) both;
   }
   .controls[hidden] {
     display: none;
+  }
+  .controls button {
+    padding: 6px 11px;
+  }
+  .controls .pos {
+    align-self: center;
+    padding: 0 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
   }
   .controls .esc {
     background: var(--accent);
@@ -304,10 +330,11 @@ const filter = counts.digital > 0 && counts.analog > 0;
   .controls .esc:hover {
     background: var(--accent-hover);
   }
+  /* transform, not translate: on phones `translate` centres the controls. */
   @keyframes controls-in {
     from {
       opacity: 0;
-      translate: 0 6px;
+      transform: translateY(6px);
     }
   }
 
@@ -334,17 +361,16 @@ const filter = counts.digital > 0 && counts.analog > 0;
       grid-row: var(--r4);
       align-self: var(--a4);
     }
-    /* Phones: the readout takes the header's place (it steps aside when zoomed),
-       the controls sit above the nav. */
+    /* Phones: no readout (Joel: just the photo); the controls sit centred above
+       the nav, as wide as they need. */
     .readout {
-      top: 26px;
-      bottom: auto;
-      max-width: calc(100vw - var(--gutter) * 2);
+      display: none;
     }
     .controls {
-      left: var(--gutter);
-      bottom: 80px;
-      justify-content: center;
+      right: auto;
+      left: 50%;
+      bottom: 76px;
+      translate: -50% 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -389,6 +415,54 @@ const filter = counts.digital > 0 && counts.analog > 0;
     let active: HTMLButtonElement | null = null;
     let hovered: HTMLButtonElement | null = null;
     let unlockTimer = 0;
+
+    /*
+     * The lens: once the camera rests on a photo, its sharpest file is laid over it
+     * as a plain image at the size it shows on screen, outside the scaled field.
+     * Safari (every iPhone browser) keeps a scaled layer at the resolution it was
+     * drawn at, so a frame enlarged by transform read pixelated there however sharp
+     * its file (Joel, Dec 9, 2026). An unscaled image is sharp everywhere. It goes the
+     * moment the camera moves again.
+     */
+    const lens = document.createElement('img');
+    lens.className = 'lens';
+    lens.alt = '';
+    lens.hidden = true;
+    lens.draggable = false;
+    lens.setAttribute('aria-hidden', 'true');
+    root.append(lens);
+    let settled = false;
+    let settleTimer = 0;
+
+    function hideLens() {
+      clearTimeout(settleTimer);
+      settled = false;
+      lens.hidden = true;
+      lens.removeAttribute('data-on');
+    }
+    function placeLens() {
+      if (!active || !settled || active.hasAttribute('data-video')) return;
+      const target = active;
+      // The last image in a frame is its sharpest (sharp() stacks bigger ones on top).
+      const imgs = [...target.querySelectorAll('img')];
+      const best = imgs[imgs.length - 1];
+      const src = best.currentSrc || best.src;
+      if (!src || lens.dataset.src === src) return;
+      // Measured in an animation frame: from a timer, WebKit answers with a position
+      // from a few frames back while a move is finishing.
+      const r = target.getBoundingClientRect();
+      Object.assign(lens.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      lens.dataset.src = src;
+      lens.src = src;
+      lens.decode().then(
+        () => {
+          if (active !== target || !settled) return;
+          lens.hidden = false;
+          requestAnimationFrame(() => requestAnimationFrame(() => lens.setAttribute('data-on', '')));
+        },
+        () => {},
+      );
+    }
 
     // Lazy frames fade in as they load.
     field.setAttribute('data-ready', '');
@@ -447,16 +521,16 @@ const filter = counts.digital > 0 && counts.analog > 0;
       const narrow = vw <= 600;
       const w = el.offsetWidth;
       const h = el.offsetHeight;
-      // Room left by the readout, the controls and the nav.
-      const room = narrow ? vh - 210 : vh - 120;
+      // Room left by the controls and the nav (and the readout on wider screens).
+      const room = narrow ? vh - 170 : vh - 120;
       const share = (narrow ? ZOOM.narrow : ZOOM.wide) * (h > w ? PORTRAIT : 1);
       const s = Math.min(vw / w, room / h) * Math.min(share, MOST);
       const box = fieldBox();
       const cx = el.offsetLeft + w / 2;
       const cy = el.offsetTop + h / 2;
-      // Phones: centred between the readout (top) and the controls (bottom).
+      // Phones: centred between the top and the controls (bottom).
       const tx = vw / 2 - box.x - cx * s;
-      const ty = (narrow ? (60 + vh - 130) / 2 : vh * 0.47) - box.y - cy * s;
+      const ty = (narrow ? (24 + vh - 120) / 2 : vh * 0.47) - box.y - cy * s;
       return { s, tx, ty, box };
     }
 
@@ -466,6 +540,13 @@ const filter = counts.digital > 0 && counts.analog > 0;
      * its own: a frame at p moves by t + (s - 1)p and scales by s from its corner.
      */
     function camera() {
+      hideLens();
+      delete lens.dataset.src;
+      if (active)
+        settleTimer = window.setTimeout(
+          () => requestAnimationFrame(() => ((settled = true), placeLens())),
+          reduced ? 0 : 820,
+        );
       if (!active) {
         for (const el of frames) el.style.transform = '';  // back to the CSS translateZ(0)
         return;
@@ -496,7 +577,9 @@ const filter = counts.digital > 0 && counts.analog > 0;
       if (el.hasAttribute('data-video')) return full(el, width);
       const base = el.querySelector<HTMLImageElement>('img:not(.sharp)')!;
       const list = candidates(base);
-      const need = width * Math.min(devicePixelRatio || 1, 2);
+      // The photo the camera is on gets the screen's full density (3× on iPhones);
+      // the dimmed ones around it, 2× at most.
+      const need = width * Math.min(devicePixelRatio || 1, el === active ? 3 : 2);
       const pick = list.find((c) => c.w >= need) ?? list[list.length - 1];
       if (!pick || pick.w <= Number(el.dataset.sharp ?? 0)) return;
       if (base.currentSrc && pick.w <= (base.naturalWidth || 0)) return;
@@ -512,6 +595,7 @@ const filter = counts.digital > 0 && counts.analog > 0;
           el.append(img);
           // Two frames: the browser paints it at 0 before fading it in.
           requestAnimationFrame(() => requestAnimationFrame(() => img.setAttribute('data-on', '')));
+          if (el === active) placeLens();
         })
         .catch(() => delete el.dataset.sharp);
     }
@@ -706,6 +790,8 @@ const filter = counts.digital > 0 && counts.analog > 0;
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('resize', onResize);
       clearTimeout(unlockTimer);
+      clearTimeout(settleTimer);
+      lens.remove();
       watch.disconnect();
       html.removeAttribute('data-zoomed');
       html.removeAttribute('data-zoom-lock');

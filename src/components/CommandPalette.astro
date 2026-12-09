@@ -3,19 +3,35 @@ import { nav } from '../data/site';
 import { designList, clientList } from '../data/work';
 import { experiments } from '../data/playground';
 
-const entries = [
-  ...nav.map((n) => ({ label: n.label, hint: 'Page', href: n.href })),
-  ...designList.map((d) => ({ label: d.title, hint: 'Design', href: `/?filter=designs#${d.slug}` })),
+interface Entry {
+  label: string;
+  href: string;
+  /** Searched as well as the label (e.g. "theme" finds the dark mode switch). */
+  keywords?: string;
+  /** Runs in place instead of navigating (Base.astro: theme, sound; CookieNotice: cookies). */
+  action?: 'theme' | 'sound' | 'cookies';
+}
+
+// Grouped, each under a quiet title (Joel, Dec 9, 2026). Settings right after the
+// pages, so Cookie settings is in view without scrolling.
+const groups: { title: string; entries: Entry[] }[] = [
+  { title: 'Pages', entries: nav.map((n) => ({ label: n.label, href: n.href })) },
+  {
+    title: 'Settings',
+    entries: [
+      // Labels say what happens next; Base.astro updates them each time it opens.
+      { label: 'Dark mode', href: '#theme', keywords: 'theme light dark appearance', action: 'theme' },
+      { label: 'Sound off', href: '#sound', keywords: 'sound audio mute on off', action: 'sound' },
+      { label: 'Cookie settings', href: '#cookies', keywords: 'cookies privacy analytics consent', action: 'cookies' },
+    ],
+  },
+  { title: 'Designs', entries: designList.map((d) => ({ label: d.title, href: `/?filter=designs#${d.slug}` })) },
   // Clients with a live site open it; the rest open their info card on the index.
-  ...clientList.map((c) => ({
-    label: c.name,
-    hint: 'Client',
-    href: c.url ?? `/?filter=clients#${c.slug}`,
-  })),
-  ...experiments.map((x) => ({ label: x.title, hint: 'Playground', href: x.href })),
-  // Brings the cookie notice back (CookieNotice listens for data-consent-open).
-  { label: 'Cookie settings', hint: 'Site', href: '#cookies', consent: true },
+  { title: 'Clients', entries: clientList.map((c) => ({ label: c.name, href: c.url ?? `/?filter=clients#${c.slug}` })) },
+  { title: 'Playground', entries: experiments.map((x) => ({ label: x.title, href: x.href })) },
 ];
+const external = (href: string) => href.startsWith('http');
+let first = true;
 ---
 
 <dialog class="palette" data-palette aria-label="Search">
@@ -28,18 +44,40 @@ const entries = [
       autocomplete="off"
       spellcheck="false"
     />
-    <ul data-palette-list role="listbox" aria-label="Results">
+    <div class="list" data-palette-list role="listbox" aria-label="Results">
       {
-        entries.map((e, i) => (
-          <li role="option" aria-selected={i === 0 ? 'true' : 'false'} data-label={e.label.toLowerCase()}>
-            <a href={e.href} data-consent-open={'consent' in e ? '' : undefined} target={e.href.startsWith('http') ? '_blank' : undefined} rel={e.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
-              <span>{e.label}</span>
-              <span class="hint mono">{e.hint}</span>
-            </a>
-          </li>
+        groups.map((g, gi) => (
+          <div class="group" role="group" aria-labelledby={`palette-group-${gi}`} data-palette-group>
+            <p class="group-title" id={`palette-group-${gi}`}>
+              {g.title}
+            </p>
+            <ul role="none">
+              {g.entries.map((e) => {
+                const selected = first;
+                first = false;
+                return (
+                  <li
+                    role="option"
+                    aria-selected={selected ? 'true' : 'false'}
+                    data-label={`${e.label} ${e.keywords ?? ''}`.toLowerCase().trim()}
+                  >
+                    <a
+                      href={e.href}
+                      data-palette-action={e.action === 'cookies' ? undefined : e.action}
+                      data-consent-open={e.action === 'cookies' ? '' : undefined}
+                      target={external(e.href) ? '_blank' : undefined}
+                      rel={external(e.href) ? 'noopener noreferrer' : undefined}
+                    >
+                      <span data-palette-text>{e.label}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))
       }
-    </ul>
+    </div>
     <p class="empty mono" data-palette-empty hidden>No matches.</p>
   </form>
 </dialog>
@@ -82,12 +120,33 @@ const entries = [
   input::placeholder {
     color: var(--muted);
   }
+  .list {
+    max-height: 50vh;
+    overflow-y: auto;
+    padding: 6px;
+    overscroll-behavior: contain;
+  }
   ul {
     list-style: none;
     margin: 0;
-    padding: 6px;
-    max-height: 50vh;
-    overflow-y: auto;
+    padding: 0;
+  }
+  .group + .group {
+    margin-top: 10px;
+  }
+  .group[hidden] {
+    display: none;
+  }
+  /* The group's title: the site's label style (mono uppercase 9px, muted). */
+  .group-title {
+    margin: 0;
+    padding: 8px 12px 6px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
   li a {
     display: flex;
@@ -102,17 +161,6 @@ const entries = [
   /* Mouse and keyboard share one highlight (hover moves the selection). */
   li[aria-selected='true'] a {
     background: var(--ph);
-  }
-  /* Category pill. */
-  /* Category: plain mono uppercase, like the client services. */
-  .hint {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1;
-    color: var(--muted);
   }
   .empty {
     margin: 0;

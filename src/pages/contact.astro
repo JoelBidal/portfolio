@@ -6,7 +6,7 @@ import { site, albums } from '../data/site';
 const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
 ---
 
-<Base title="Contact" description="Get in touch with Joel Bidal about a project, a role or a collaboration.">
+<Base title="Contact" description="Tell me what you’re working on: a project, a role or a collaboration.">
   <div class="contact">
     <!-- Across both columns, broken after the first clause (two even lines on a laptop). -->
     <h1>Tell me what you’re working on,<br class="br" /> and what you’ve been listening to lately.</h1>
@@ -46,10 +46,15 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
         </div>
       </form>
 
+      <!-- Takes the form's place and height once it's sent (Joel, Dec 9, 2026): thanks,
+           and a record to put on meanwhile, from Joel's shelf. The script fills it in. -->
       <div class="sent" data-sent hidden tabindex="-1">
-        <span class="sent-title">Message sent. Thanks!</span>
-        <span class="muted">I usually reply within two working days.</span>
-        <button type="button" class="again" data-again>Send another</button>
+        <span class="label">Message sent</span>
+        <p class="sent-title" data-sent-title>Thanks for writing.</p>
+        <p class="sent-body">
+          You’ll hear from me soon. In the meantime, put on <em data-sent-record></em>, side&nbsp;A, then side&nbsp;B.{' '}
+          <span data-sent-theirs hidden>I’ll give <em data-sent-album></em> a listen too.</span>
+        </p>
       </div>
     </section>
 
@@ -223,43 +228,46 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
   .sent {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 28px;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px;
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--line);
-    animation: pop 450ms var(--ease-out) both;
+    animation: sent-in 600ms var(--ease-out) both;
   }
   .sent[hidden] {
     display: none;
   }
+  .sent:focus {
+    outline: none;
+  }
   .sent-title {
-    font-size: 18px;
+    margin: 0;
+    font-size: 22px;
     font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .sent-body {
+    max-width: 42ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .sent-body em {
+    font-style: normal;
+    color: var(--ink);
   }
   .muted {
     color: var(--muted);
   }
-  .again {
-    align-self: flex-start;
-    margin-top: 8px;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    font-size: 13px;
-    color: var(--accent);
-  }
-  @keyframes pop {
-    0% {
-      transform: scale(0.9);
+  @keyframes sent-in {
+    from {
       opacity: 0;
-    }
-    60% {
-      transform: scale(1.03);
-      opacity: 1;
-    }
-    100% {
-      transform: none;
+      transform: translateY(8px);
     }
   }
 
@@ -323,8 +331,16 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* Touch screens: fields are 16px (global.css, so iOS doesn't zoom in); the album
+     placeholder layer matches them. */
+  @media (hover: none) and (pointer: coarse) {
+    .album-ph {
+      font-size: 16px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .pulse {
+    .pulse,
+    .sent {
       animation: none;
     }
   }
@@ -354,12 +370,16 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
       status.removeAttribute('data-error');
       status.textContent = defaultNote;
       try {
-        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const data = new FormData(form);
+        const res = await fetch(form.action, { method: 'POST', body: data });
         if (!res.ok) throw new Error(String(res.status));
         play('confirm');
+        thank(data);
+        // In the form's place, at its height: nothing below moves.
+        sent.style.minHeight = `${form.offsetHeight}px`;
         form.hidden = true;
         sent.hidden = false;
-        sent.focus();
+        sent.focus({ preventScroll: true });
       } catch {
         status.setAttribute('data-error', '');
         status.textContent = 'That didn’t go through. Try again, or write to the email on the side';
@@ -377,18 +397,24 @@ const letters = (text: string) => [...text].map((ch, i) => ({ ch, i }));
       }
     };
 
-    document.querySelector<HTMLButtonElement>('[data-again]')!.onclick = () => {
-      form.reset();
-      sent.hidden = true;
-      form.hidden = false;
-      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
-    };
-
     // Favourite album: a random record from Joel's shelf, then another every few
     // seconds while the field is empty (blur out, blur in).
     const ph = form.querySelector<HTMLElement>('[data-album-ph]')!;
     const albumInput = form.querySelector<HTMLInputElement>('[data-album]')!;
     const albums: string[] = JSON.parse(ph.dataset.albums ?? '[]');
+
+    /** The thank-you: their first name, a record from the shelf, and theirs if they named one. */
+    function thank(data: FormData) {
+      const name = String(data.get('name') ?? '').trim().split(/\s+/)[0];
+      sent.querySelector('[data-sent-title]')!.textContent = name ? `Thanks for writing, ${name}.` : 'Thanks for writing.';
+      // "Frank Ocean, Blonde" → "Blonde by Frank Ocean".
+      const pick = albums[Math.floor(Math.random() * albums.length)] ?? 'Frank Ocean, Blonde';
+      const [artist, ...title] = pick.split(', ');
+      sent.querySelector('[data-sent-record]')!.textContent = title.length ? `${title.join(', ')} by ${artist}` : pick;
+      const theirs = String(data.get('album') ?? '').trim();
+      sent.querySelector<HTMLElement>('[data-sent-theirs]')!.hidden = !theirs;
+      sent.querySelector('[data-sent-album]')!.textContent = theirs;
+    }
     let current = Math.floor(Math.random() * albums.length);
     ph.textContent = albums[current];
     const next = () => {

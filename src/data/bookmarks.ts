@@ -234,6 +234,10 @@ const list: Bookmark[] = [
     alt: 'Steve Jobs smiling, close-up portrait in black and white',
   },
   {
+    type: 'tweet',
+    url: 'https://x.com/Bourdain/status/993005310611619840',
+  },
+  {
     type: 'note',
     id: 'carson-trust-your-gut',
     text: '“You got to trust your gut and do what you feel is right, and that’s where the really great works come from.”',
@@ -265,6 +269,11 @@ const list: Bookmark[] = [
     url: 'https://x.com/CharlesPattson/status/1698391107783037379',
   },
   {
+    type: 'note',
+    id: 'anthony-bourdain-raised',
+    text: 'Anthony Bourdain raised a whole generation of millennials who will book a flight alone, eat at the bar, and do whatever the fuck they want.',
+  },
+  {
     type: 'image',
     file: 'bookmark_18.jpeg',
     alt: 'A talk slide: “You need artists to make art. Because machines don’t suffer.”',
@@ -274,6 +283,10 @@ const list: Bookmark[] = [
     file: 'bookmark_19.jpeg',
     alt: 'Braun Nizo Super 8',
     caption: 'Braun Nizo Super 8',
+  },
+  {
+    type: 'tweet',
+    url: 'https://x.com/BourdainFanClub/status/2130001090385182988',
   },
   {
     type: 'image',

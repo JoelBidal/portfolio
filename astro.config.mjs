@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, envField } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
 
 // https://docs.astro.build/en/reference/configuration-reference/
@@ -10,6 +10,37 @@ export default defineConfig({
   // (the contact endpoint) run as Vercel functions. The adapter also turns the
   // redirects below into real HTTP redirects instead of meta-refresh pages.
   adapter: vercel(),
+  // Geist, from the @fontsource files already installed (no network at build): latin
+  // only and woff2 only, preloaded where the page asks (<Font> in Base.astro), with a
+  // fallback whose metrics are adjusted to Geist's, so text doesn't move when it swaps
+  // in (Contact's title used to shift the form: CLS 0.32 on phones, Dec 9, 2026).
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: 'Geist Sans',
+      cssVariable: '--font-sans',
+      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+      options: {
+        variants: [
+          { weight: 400, style: 'normal', display: 'swap', src: ['@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2'] },
+          { weight: 500, style: 'normal', display: 'swap', src: ['@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2'] },
+          { weight: 600, style: 'normal', display: 'swap', src: ['@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2'] },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Geist Mono',
+      cssVariable: '--font-mono',
+      fallbacks: ['ui-monospace', 'SFMono-Regular', 'monospace'],
+      options: {
+        variants: [
+          { weight: 400, style: 'normal', display: 'swap', src: ['@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2'] },
+          { weight: 500, style: 'normal', display: 'swap', src: ['@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2'] },
+        ],
+      },
+    },
+  ],
   // Tweet photos and avatars on /bookmarks: downloaded and optimized on build.
   image: { domains: ['pbs.twimg.com'] },
   // Old Webflow URLs that must keep working after the move (from the Webflow sitemap, Dec 1, 2026).

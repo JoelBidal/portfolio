@@ -1,0 +1,150 @@
+---
+/**
+ * Cookies (Joel, Dec 9, 2026): a small, quiet notice, not a wall. Analytics (GA4 and
+ * Hotjar, src/scripts/analytics.ts) load only after "Accept"; "Decline" keeps the
+ * site cookie-free. The choice is remembered (localStorage.consent) and can be changed
+ * from the command palette ("Cookie settings"). Persisted across page swaps, so it
+ * doesn't replay its entrance on every navigation.
+ */
+---
+
+<div class="consent" role="region" aria-label="Cookies" data-consent hidden transition:persist="consent">
+  <p>This site uses cookies to see how it’s used.</p>
+  <div class="actions">
+    <button type="button" class="decline" data-consent-choice="denied" data-sound="tick">Decline</button>
+    <button type="button" class="btn" data-consent-choice="granted" data-sound="confirm">Accept</button>
+  </div>
+</div>
+
+<style>
+  .consent {
+    position: fixed;
+    left: var(--gutter);
+    bottom: 20px;
+    z-index: 21;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: min(460px, calc(100vw - 2 * var(--gutter)));
+    padding: 4px 4px 4px 14px;
+    border-radius: var(--radius);
+    background: var(--nav-bg);
+    box-shadow: var(--shadow-float);
+    backdrop-filter: blur(10px);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+    animation: consent-in 500ms var(--ease-out) 1.2s both;
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent[data-leaving] {
+    animation: consent-out 200ms ease both;
+  }
+  p {
+    margin: 0;
+    text-wrap: balance;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .consent .btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .decline {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+  .decline:hover {
+    color: var(--ink);
+  }
+  @keyframes consent-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes consent-out {
+    to {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  /* Narrower screens: centred above the nav instead of beside it. */
+  @media (max-width: 1100px) {
+    .consent {
+      left: 50%;
+      bottom: 72px;
+      translate: -50% 0;
+      width: max-content;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .consent,
+    .consent[data-leaving] {
+      animation-name: none;
+    }
+  }
+</style>
+
+<script>
+  import { loadAnalytics, storeConsent, storedConsent, type Consent } from '../scripts/analytics';
+
+  const notice = () => document.querySelector<HTMLElement>('[data-consent]');
+
+  function show(now = false) {
+    const el = notice();
+    if (!el) return;
+    // The first time it waits a moment after the page; asked for, it comes at once.
+    if (now) el.style.animationDelay = '0s';
+    el.removeAttribute('data-leaving');
+    el.hidden = false;
+  }
+
+  function choose(value: Consent) {
+    storeConsent(value);
+    if (value === 'granted') loadAnalytics();
+    const el = notice();
+    if (!el) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.hidden = true;
+      return;
+    }
+    el.setAttribute('data-leaving', '');
+    el.addEventListener('animationend', () => (el.hidden = true), { once: true });
+  }
+
+  const consent = storedConsent();
+  if (consent === 'granted') loadAnalytics();
+  else if (!consent) show();
+
+  // Once for the whole visit: the notice is persisted across navigations. Capture
+  // phase: the router's own click listener would otherwise follow "#cookies" first.
+  document.addEventListener(
+    'click',
+    (e) => {
+      const target = e.target as Element | null;
+      const choice = target?.closest<HTMLElement>('[data-consent-choice]');
+      if (choice) return choose(choice.dataset.consentChoice as Consent);
+      // "Cookie settings" in the command palette brings the notice back.
+      const open = target?.closest('[data-consent-open]');
+      if (open) {
+        e.preventDefault();
+        open.closest('dialog')?.close();
+        show(true);
+      }
+    },
+    true,
+  );
+</script>

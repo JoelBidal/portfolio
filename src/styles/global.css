@@ -33,8 +33,7 @@
   --analog-3: #e0d6c9;
   --analog-4: #b39f88;
 
-  --font-sans: 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
+  /* --font-sans and --font-mono come from the Fonts API (astro.config.mjs, <Font> in Base). */
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
   --radius-sm: 6px;

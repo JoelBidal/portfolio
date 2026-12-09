@@ -67,7 +67,10 @@ const filter = counts.digital > 0 && counts.analog > 0;
             style={`${vars(i)};--ar:${ratio(p)};animation-delay:${Math.min(i, 30) * 28}ms`}
             aria-label={label(p, i)}
           >
-            {/* No 2400w: a zoomed photo is ~760px wide at 1440 (1600w covers 2x), and
+            {/* Frames fill the field row by row in this order: the first 18 are the first
+                screen at 1440×900 (eager, the first four first); the rest load lazily,
+                which starts well before they scroll in.
+                No 2400w: a zoomed photo is ~760px wide at 1440 (1600w covers 2x), and
                 every width is stored in each Vercel deploy. A poster only shows small. `width`
                 sets the fallback src too (else it's an extra full-size file). */}
             <Image
@@ -78,7 +81,8 @@ const filter = counts.digital > 0 && counts.analog > 0;
               sizes="(max-width: 600px) 24vw, (max-width: 1024px) 16vw, 11vw"
               format="webp"
               quality={80}
-              loading={i < 30 ? 'eager' : 'lazy'}
+              loading={i < 18 ? 'eager' : 'lazy'}
+              fetchpriority={i < 4 ? 'high' : undefined}
               decoding="async"
               draggable="false"
             />

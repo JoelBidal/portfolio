@@ -13,6 +13,8 @@ const entries = [
     href: c.url ?? `/?filter=clients#${c.slug}`,
   })),
   ...experiments.map((x) => ({ label: x.title, hint: 'Playground', href: x.href })),
+  // Brings the cookie notice back (CookieNotice listens for data-consent-open).
+  { label: 'Cookie settings', hint: 'Site', href: '#cookies', consent: true },
 ];
 ---
 
@@ -30,7 +32,7 @@ const entries = [
       {
         entries.map((e, i) => (
           <li role="option" aria-selected={i === 0 ? 'true' : 'false'} data-label={e.label.toLowerCase()}>
-            <a href={e.href} target={e.href.startsWith('http') ? '_blank' : undefined} rel={e.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+            <a href={e.href} data-consent-open={'consent' in e ? '' : undefined} target={e.href.startsWith('http') ? '_blank' : undefined} rel={e.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
               <span>{e.label}</span>
               <span class="hint mono">{e.hint}</span>
             </a>

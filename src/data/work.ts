@@ -15,6 +15,8 @@ export interface DesignMedia {
   label?: string;
   /** URL of the video file. Its poster is the image next to it with the same name. */
   video?: string;
+  /** The card's lighter encode, <slug>-NN-small.mp4 (the viewer plays `video`). */
+  videoSmall?: string;
 }
 
 export interface Design {
@@ -43,7 +45,8 @@ export interface Client {
 export type WorkItem = Design | Client;
 
 // Everything in src/assets/designs/<slug>/, in file name order (<slug>-01, -02…).
-// A video <slug>-NN.mp4 takes the image <slug>-NN.jpg as its poster.
+// A video <slug>-NN.mp4 takes the image <slug>-NN.jpg as its poster; the card plays
+// <slug>-NN-small.mp4 when there is one (960px, ~1.6 Mbps), the viewer the full file.
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/designs/*/*.{avif,webp,jpg,jpeg,png}', {
   eager: true,
 });
@@ -60,7 +63,11 @@ function mediaOf(slug: string, title: string): DesignMedia[] {
   const list = Object.entries(images)
     .filter(([path]) => inFolder(path))
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([path, mod]) => ({ src: mod.default, video: videoByStem.get(stem(path)) }));
+    .map(([path, mod]) => ({
+      src: mod.default,
+      video: videoByStem.get(stem(path)),
+      videoSmall: videoByStem.get(`${stem(path)}-small`),
+    }));
   if (list.length === 0) throw new Error(`No media found for design "${slug}"`);
   return list.map((m, i) => ({
     ...m,

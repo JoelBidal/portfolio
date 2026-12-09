@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { Font } from 'astro:assets';
+import { Font, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Nav from '../components/Nav.astro';
@@ -15,16 +16,42 @@ interface Props {
   bare?: boolean;
   /** Hide the floating nav (a demo with its own bottom bar). Keys 1–5 still work. */
   nav?: boolean;
+  /** Link preview image for this page (cropped to 1200×630); the site's otherwise. */
+  image?: ImageMetadata;
+  imageAlt?: string;
 }
 
 const {
   title,
   bare = false,
   nav: showNav = true,
-  description = 'Joel Bidal builds websites, and lately designs them too: client sites and his own designs side by side, plus playground experiments and photography. Based in Rosario, Argentina.',
+  description = 'I build websites, and lately I design them too. Client sites and my own designs, side by side, plus experiments and photography.',
 } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Link previews: the page's image or the site's (src/assets/og.*), 1200×630 JPEG.
+// Without a file nothing is announced, so a preview never points at a missing image.
+const siteImage = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../assets/og.{png,jpg,jpeg,webp}', { eager: true }),
+)[0]?.default;
+const { image: imageSrc = siteImage, imageAlt = site.social.alt } = Astro.props;
+const OG = { width: 1200, height: 630 };
+const ogImage = imageSrc
+  ? new URL((await getImage({ src: imageSrc, ...OG, fit: 'cover', format: 'jpg', quality: 88 })).src, Astro.site).href
+  : undefined;
+
+// Who the site is about, for search engines (home only).
+const structured =
+  Astro.url.pathname === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebSite', name: site.name, url: Astro.site?.href },
+          { '@type': 'Person', name: site.name, url: Astro.site?.href, sameAs: site.socials.map((s) => s.href) },
+        ],
+      }
+    : undefined;
 ---
 
 <!doctype html>
@@ -36,9 +63,31 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    {
+      ogImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:image:width" content={String(OG.width)} />
+          <meta property="og:image:height" content={String(OG.height)} />
+          <meta property="og:image:alt" content={imageAlt} />
+        </>
+      )
+    }
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:site" content={site.social.x} />
+    <meta name="twitter:creator" content={site.social.x} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image:alt" content={imageAlt} />}
+    {structured && <script type="application/ld+json" set:html={JSON.stringify(structured)} />}
     <meta name="theme-color" content="#f5f5f3" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Geist (astro.config.mjs): body and titles are preloaded; the rest loads with the CSS. -->
@@ -54,10 +103,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             return 'light';
           }
         }
-        document.documentElement.dataset.theme = stored();
-        // Keep it across client-side navigations.
+        var root = document.documentElement;
+        root.dataset.theme = stored();
+        // Styles that need JS to undo them (lazy images fading in) check for this.
+        root.dataset.js = '';
+        // Keep both across client-side navigations (the swap replaces <html>'s attributes).
         document.addEventListener('astro:after-swap', function () {
-          document.documentElement.dataset.theme = stored();
+          root.dataset.theme = stored();
+          root.dataset.js = '';
         });
       })();
     </script>
@@ -129,6 +182,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       function openPalette() {
         const dlg = palette();
         if (!dlg || dlg.open) return;
+        // Theme and sound show where they stand.
+        settingState('theme').forEach((el) => setState(el, isDark() ? 'On' : 'Off'));
+        settingState('sound').forEach((el) => setState(el, isSoundOn() ? 'On' : 'Off'));
         dlg.showModal();
         play('soft');
         const input = dlg.querySelector<HTMLInputElement>('[data-palette-input]');
@@ -153,10 +209,79 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           .forEach((li) => {
             li.hidden = query !== '' && !(li.dataset.label ?? '').includes(query);
           });
+        // Each group counts what's left in it; an empty one hides, title and all.
+        palette()
+          ?.querySelectorAll<HTMLElement>('[data-palette-group]')
+          .forEach((g) => {
+            const left = g.querySelectorAll('[role=option]:not([hidden])').length;
+            g.hidden = left === 0;
+            const count = g.querySelector('[data-palette-count]');
+            if (count) count.textContent = String(left);
+          });
         const empty = palette()?.querySelector<HTMLElement>('[data-palette-empty]');
         if (empty) empty.hidden = visibleOptions().length > 0;
         select(0);
       }
+
+      // ----- Palette settings: toggled in place, the palette stays open -----
+      const isDark = () => document.documentElement.dataset.theme === 'dark';
+      const settingState = (action: string) =>
+        document.querySelectorAll<HTMLElement>(`[data-palette-action="${action}"] [data-palette-state]`);
+      function setState(el: HTMLElement, text: string) {
+        clearTimeout(Number(el.dataset.timer));
+        el.removeAttribute('data-out');
+        el.removeAttribute('data-done');
+        el.textContent = text;
+      }
+      /** "Turned on" in the accent for a moment, then the plain state, each blurring in. */
+      function announce(el: HTMLElement, on: boolean) {
+        const swap = (text: string, done: boolean, after: () => void) => {
+          el.setAttribute('data-out', '');
+          el.dataset.timer = String(
+            setTimeout(() => {
+              el.textContent = text;
+              el.toggleAttribute('data-done', done);
+              el.removeAttribute('data-out');
+              after();
+            }, 180),
+          );
+        };
+        clearTimeout(Number(el.dataset.timer));
+        swap(on ? 'Turned on' : 'Turned off', true, () => {
+          el.dataset.timer = String(setTimeout(() => swap(on ? 'On' : 'Off', false, () => {}), 1600));
+        });
+      }
+      // As the header's buttons do (playground pages have no header, so not through
+      // them). Capture: before the router's own link handling.
+      document.addEventListener(
+        'click',
+        (e) => {
+          const link = (e.target as Element | null)?.closest<HTMLElement>('[data-palette-action]');
+          if (!link) return;
+          e.preventDefault();
+          let on: boolean;
+          if (link.dataset.paletteAction === 'theme') {
+            play('soft');
+            toggleTheme();
+            on = isDark();
+          } else {
+            on = !isSoundOn();
+            setSound(on);
+            document.querySelector('[data-sound-toggle]')?.setAttribute('aria-pressed', String(on));
+            play('confirm');
+          }
+          link.querySelectorAll<HTMLElement>('[data-palette-state]').forEach((el) => announce(el, on));
+          // Keep typing where you were.
+          palette()?.querySelector<HTMLInputElement>('[data-palette-input]')?.focus();
+        },
+        true,
+      );
+      // A click outside the palette (on its backdrop: the dialog itself) closes it,
+      // like the image viewers.
+      document.addEventListener('click', (e) => {
+        const dlg = palette();
+        if (dlg?.open && e.target === dlg) dlg.close();
+      });
 
       // ----- Global keyboard shortcuts -----
       document.addEventListener('keydown', (e) => {
@@ -177,8 +302,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             select(Math.max(current - 1, 0));
           } else if (e.key === 'Enter') {
             e.preventDefault();
-            opts[current]?.querySelector('a')?.click();
-            dlg.close();
+            const link = opts[current]?.querySelector('a');
+            link?.click();
+            // Settings toggle in place: the palette stays open to show what changed.
+            if (!link?.hasAttribute('data-palette-action')) dlg.close();
           }
           return;
         }
@@ -194,6 +321,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       document.addEventListener('astro:page-load', () => {
         tick();
         syncThemeColor();
+
+        // Lazy images (data-fade) fade in once loaded instead of popping in.
+        document.querySelectorAll<HTMLImageElement>('img[data-fade]:not([data-loaded])').forEach((img) => {
+          const done = () => img.setAttribute('data-loaded', '');
+          if (img.complete && img.naturalWidth) return done();
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        });
 
         const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
         if (soundBtn) {
@@ -225,8 +360,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             if (li && li.getAttribute('aria-selected') !== 'true') select(visibleOptions().indexOf(li), false);
           };
         }
+        // Following a link closes the palette; settings toggle in place and keep it open.
         palette()
-          ?.querySelectorAll('a')
+          ?.querySelectorAll('a:not([data-palette-action])')
           .forEach((a) => a.addEventListener('click', () => palette()?.close()));
       });
     </script>

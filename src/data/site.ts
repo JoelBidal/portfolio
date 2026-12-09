@@ -1,6 +1,8 @@
 export const site = {
   name: 'Joel Bidal',
-  role: 'Web developer & designer',
+  // The default page title after the name: the home hero's words, a builder first
+  // (Joel isn't comfortable calling himself a designer yet).
+  tagline: 'I build websites, and lately design them too',
   location: 'Rosario, Argentina',
   timeZone: 'America/Argentina/Cordoba',
   email: 'hello@joelbidal.com.ar',
@@ -14,6 +16,13 @@ export const site = {
   },
   // public/joel-bidal-resume.pdf (copied from Webflow, Dec 3, 2026); /resume redirects here.
   resume: '/joel-bidal-resume.pdf',
+  // Link previews (Open Graph, X). The image: src/assets/og.(png|jpg|webp), any size
+  // from 1200×630 up; it's cropped to 1200×630 and compressed on build. Until the
+  // file is there no image is announced (Base.astro).
+  social: {
+    alt: 'Joel Bidal — I build websites, and lately design them too',
+    x: '@joelbidal5',
+  },
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/joelbidal/' },
     { label: 'X', href: 'https://twitter.com/joelbidal5' },

@@ -1,21 +1,36 @@
 ---
 import { nav } from '../data/site';
 import { designList, clientList } from '../data/work';
-import { experiments } from '../data/playground';
 
-const entries = [
-  ...nav.map((n) => ({ label: n.label, hint: 'Page', href: n.href })),
-  ...designList.map((d) => ({ label: d.title, hint: 'Design', href: `/?filter=designs#${d.slug}` })),
+interface Entry {
+  label: string;
+  href: string;
+  /** Searched as well as the label (e.g. "theme" finds the dark mode switch). */
+  keywords?: string;
+  /** Runs in place instead of navigating (Base.astro: theme, sound; CookieNotice: cookies). */
+  action?: 'theme' | 'sound' | 'cookies';
+}
+
+// Grouped, each under a title in the tags' style with its count (Joel, Dec 9, 2026).
+// Settings right after the pages, so Cookie settings is in view without scrolling.
+// Playground projects aren't listed: they live in About.
+const groups: { title: string; entries: Entry[] }[] = [
+  { title: 'Pages', entries: nav.map((n) => ({ label: n.label, href: n.href })) },
+  {
+    title: 'Settings',
+    entries: [
+      // Toggled in place; the state on the right says what happened (Base.astro).
+      { label: 'Dark mode', href: '#theme', keywords: 'theme light dark appearance', action: 'theme' },
+      { label: 'Sound', href: '#sound', keywords: 'sound audio mute', action: 'sound' },
+      { label: 'Cookie settings', href: '#cookies', keywords: 'cookies privacy analytics consent', action: 'cookies' },
+    ],
+  },
   // Clients with a live site open it; the rest open their info card on the index.
-  ...clientList.map((c) => ({
-    label: c.name,
-    hint: 'Client',
-    href: c.url ?? `/?filter=clients#${c.slug}`,
-  })),
-  ...experiments.map((x) => ({ label: x.title, hint: 'Playground', href: x.href })),
-  // Brings the cookie notice back (CookieNotice listens for data-consent-open).
-  { label: 'Cookie settings', hint: 'Site', href: '#cookies', consent: true },
+  { title: 'Clients', entries: clientList.map((c) => ({ label: c.name, href: c.url ?? `/?filter=clients#${c.slug}` })) },
+  { title: 'Designs', entries: designList.map((d) => ({ label: d.title, href: `/?filter=designs#${d.slug}` })) },
 ];
+const external = (href: string) => href.startsWith('http');
+let first = true;
 ---
 
 <dialog class="palette" data-palette aria-label="Search">
@@ -23,23 +38,51 @@ const entries = [
     <input
       type="text"
       data-palette-input
-      placeholder="Jump to a page, design or experiment"
+      placeholder="Jump to a page, client or design"
       aria-label="Search"
       autocomplete="off"
       spellcheck="false"
     />
-    <ul data-palette-list role="listbox" aria-label="Results">
+    <div class="list" data-palette-list role="listbox" aria-label="Results">
       {
-        entries.map((e, i) => (
-          <li role="option" aria-selected={i === 0 ? 'true' : 'false'} data-label={e.label.toLowerCase()}>
-            <a href={e.href} data-consent-open={'consent' in e ? '' : undefined} target={e.href.startsWith('http') ? '_blank' : undefined} rel={e.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
-              <span>{e.label}</span>
-              <span class="hint mono">{e.hint}</span>
-            </a>
-          </li>
+        groups.map((g, gi) => (
+          <div class="group" role="group" aria-labelledby={`palette-group-${gi}`} data-palette-group>
+            <p class="group-head">
+              <span class="group-title" id={`palette-group-${gi}`}>
+                {g.title}
+              </span>
+              <span class="group-count" data-palette-count aria-hidden="true">
+                {g.entries.length}
+              </span>
+            </p>
+            <ul role="none">
+              {g.entries.map((e) => {
+                const selected = first;
+                first = false;
+                return (
+                  <li
+                    role="option"
+                    aria-selected={selected ? 'true' : 'false'}
+                    data-label={`${e.label} ${e.keywords ?? ''}`.toLowerCase().trim()}
+                  >
+                    <a
+                      href={e.href}
+                      data-palette-action={e.action === 'cookies' ? undefined : e.action}
+                      data-consent-open={e.action === 'cookies' ? '' : undefined}
+                      target={external(e.href) ? '_blank' : undefined}
+                      rel={external(e.href) ? 'noopener noreferrer' : undefined}
+                    >
+                      <span>{e.label}</span>
+                      {(e.action === 'theme' || e.action === 'sound') && <span class="state" data-palette-state />}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))
       }
-    </ul>
+    </div>
     <p class="empty mono" data-palette-empty hidden>No matches.</p>
   </form>
 </dialog>
@@ -82,12 +125,66 @@ const entries = [
   input::placeholder {
     color: var(--muted);
   }
+  .list {
+    max-height: 50vh;
+    overflow-y: auto;
+    padding: 6px;
+    overscroll-behavior: contain;
+  }
   ul {
     list-style: none;
     margin: 0;
-    padding: 6px;
-    max-height: 50vh;
-    overflow-y: auto;
+    padding: 0;
+  }
+  .group + .group {
+    margin-top: 10px;
+  }
+  .group[hidden] {
+    display: none;
+  }
+  /* Group title in the tags' style (accent on its 10% wash), its count on the right. */
+  .group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 8px 12px 6px;
+  }
+  .group-title,
+  .group-count,
+  .state {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .group-title {
+    padding: 4px 6px;
+    margin-left: -6px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+  }
+  .group-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  /* On / Off for theme and sound; right after a toggle it says so, in the accent,
+     and blurs back to the plain state. */
+  .state {
+    color: var(--muted);
+    transition:
+      opacity 180ms ease,
+      filter 180ms ease,
+      color 300ms ease;
+  }
+  .state[data-out] {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  .state[data-done] {
+    color: var(--accent);
   }
   li a {
     display: flex;
@@ -102,17 +199,6 @@ const entries = [
   /* Mouse and keyboard share one highlight (hover moves the selection). */
   li[aria-selected='true'] a {
     background: var(--ph);
-  }
-  /* Category pill. */
-  /* Category: plain mono uppercase, like the client services. */
-  .hint {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1;
-    color: var(--muted);
   }
   .empty {
     margin: 0;

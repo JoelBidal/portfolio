@@ -86,11 +86,11 @@ const many = tweet.media.length > 1;
       <div class:list={['media', { 'is-grid': many }]} data-count={tweet.media.length}>
         {tweet.media.map((m, i) =>
           m.type === 'photo' ? (
-            <Image src={m.src} alt="" width={m.width} height={m.height} widths={[400, 800, 1200].filter((w) => w <= m.width)} sizes={sizes} class="photo" />
+            <Image src={m.src} alt="" width={m.width} height={m.height} widths={[400, 800, 1200].filter((w) => w <= m.width)} sizes={sizes} class="photo" data-fade />
           ) : !m.video ? (
             // Not copied (see scripts/tweet-media.mjs): the poster, and play opens it on X.
             <div class="clip">
-              <img src={posters[i]?.src} alt="" width={m.width} height={m.height} loading="lazy" class="photo" />
+              <img src={posters[i]?.src} alt="" width={m.width} height={m.height} loading="lazy" class="photo" data-fade />
               <PlayButton href={tweet.url} />
             </div>
           ) : m.type === 'video' ? (

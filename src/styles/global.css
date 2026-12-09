@@ -131,6 +131,37 @@ video {
   max-width: 100%;
 }
 
+/* No grey/blue box flashing on tap (Android paints it bluish): every control has its
+   own hover and pressed states. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* No double-tap zoom on anything you tap (a quick second tap on Esc zoomed the page
+   on iPhones); pinch zoom still works. */
+:where(a, button, input, select, textarea, label, summary, [role='button'], [data-slide], [data-frame]) {
+  touch-action: manipulation;
+}
+
+/* iOS zooms into any field under 16px when it's focused: on touch screens they're
+   16px (the album placeholder layer on Contact follows). */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Images that fade in once loaded instead of popping (data-fade; Base marks them).
+   Only with JS (html[data-js]), so nothing stays hidden without it. */
+html[data-js] img[data-fade] {
+  transition: opacity 400ms ease;
+}
+html[data-js] img[data-fade]:not([data-loaded]) {
+  opacity: 0;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -331,6 +362,26 @@ video {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+}
+/* Touch screens and Safari (every iOS browser is Safari underneath): no blur on the
+   way in. Animating a filter over dozens of images as they decode flickers there
+   (Joel, Dec 9, 2026). Same fade and rise, without it. `font: -apple-system-body`
+   is only understood by WebKit. */
+@media (hover: none) {
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@supports (font: -apple-system-body) {
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
   }
 }
 

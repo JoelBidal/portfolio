@@ -78,15 +78,15 @@ function mediaOf(slug: string, title: string): DesignMedia[] {
 // Newest first, in the order of the Webflow /explorations page. Pieces of the same
 // project that read as separate work (an app, a poster series) get their own card.
 const designMeta: Array<{ slug: string; title: string; year: number }> = [
-  { slug: 'hanami', title: 'Hanami', year: 2026 },
-  { slug: 'icons-hanami', title: 'Icons Hanami', year: 2026 },
-  { slug: 'mora', title: 'Mora', year: 2026 },
   { slug: 'lino', title: 'Lino', year: 2026 },
   { slug: 'brightloop', title: 'Brightloop', year: 2026 },
   { slug: 'thermal', title: 'Thermal', year: 2026 },
+  { slug: 'mora', title: 'Mora', year: 2026 },
+  { slug: 'icons-hanami', title: 'Icons Hanami', year: 2026 },
   { slug: 'posters-mora', title: 'Posters Mora', year: 2026 },
-  { slug: 'poster-mora', title: 'Poster Mora', year: 2026 },
   { slug: 'studioloom', title: 'StudioLoom', year: 2026 },
+  { slug: 'hanami', title: 'Hanami', year: 2026 },
+  { slug: 'poster-mora', title: 'Poster Mora', year: 2026 },
   { slug: 'thermal-studioloom', title: 'Thermal StudioLoom', year: 2026 },
   { slug: 'posters-the-photographers-gallery', title: 'Posters The Photographers’ Gallery', year: 2026 },
   { slug: 'poster-marathon', title: 'Poster Marathon', year: 2026 },

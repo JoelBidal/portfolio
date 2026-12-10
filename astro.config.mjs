@@ -107,6 +107,14 @@ export default defineConfig({
       // Upstash Redis (Vercel → Storage), for the likes on /bookmarks. Without them the hearts don't show.
       KV_REST_API_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       KV_REST_API_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Set by Vercel on every build: 'production' (main) or 'preview' (develop). Anything
+      // but production is kept out of search engines (Base.astro, robots.txt, headers).
+      VERCEL_ENV: envField.enum({
+        context: 'server',
+        access: 'public',
+        values: ['production', 'preview', 'development'],
+        optional: true,
+      }),
     },
   },
 });

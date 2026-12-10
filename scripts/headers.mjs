@@ -22,8 +22,14 @@ if (!existsSync(FILE)) {
   console.warn(`[headers] ${FILE} not found: nothing to add (not a Vercel build?)`);
   process.exit(0);
 }
+// Previews (develop, shared without a login) stay out of search engines, files
+// included (images, the CV): a header reaches what a meta tag can't. Vercel sets
+// VERCEL_ENV on every build; production is left as is.
+const preview = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
+if (preview) HEADERS['X-Robots-Tag'] = 'noindex, nofollow';
+
 const config = JSON.parse(readFileSync(FILE, 'utf8'));
 config.routes = (config.routes ?? []).filter((r) => !(r.src === "/(.*)" && r.headers?.["X-Content-Type-Options"]));
 config.routes.unshift({ src: '/(.*)', headers: HEADERS, continue: true });
 writeFileSync(FILE, JSON.stringify(config, null, 2));
-console.log(`[headers] ${Object.keys(HEADERS).length} security headers added to ${FILE}`);
+console.log(`[headers] ${Object.keys(HEADERS).length} headers added to ${FILE}${preview ? ' (preview: noindex)' : ''}`);

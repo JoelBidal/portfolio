@@ -54,7 +54,7 @@ const list: Bookmark[] = [
   { type: 'tweet', url: 'https://x.com/justinbieber/status/2114494793313358197' },
   {
     type: 'image',
-    file: 'bookmark_26.jpeg',
+    file: 'bookmark_26.jpg',
     alt: 'A study with tables stacked with magazines, opening through a glass wall onto a garden, a calligraphy scroll on the wall',
   },
   { type: 'tweet', url: 'https://x.com/liamgallagher/status/2078935450278826111' },
@@ -89,7 +89,7 @@ const list: Bookmark[] = [
   },
   {
     type: 'image',
-    file: 'bookmark_31.jpeg',
+    file: 'bookmark_31.jpg',
     alt: 'Rocket engines firing at dusk, a column of flame and orange smoke above the sea',
   },
   {
@@ -128,7 +128,7 @@ const list: Bookmark[] = [
   },
   {
     type: 'image',
-    file: 'bookmark_02.jpeg',
+    file: 'bookmark_02.jpg',
     alt: 'Dieter Rams at work in his white studio',
   },
   {
@@ -164,7 +164,7 @@ const list: Bookmark[] = [
   },
   {
     type: 'image',
-    file: 'bookmark_01.jpeg',
+    file: 'bookmark_01.jpg',
     alt: 'Dieter Rams sitting at a stone table with blue chairs in his garden',
   },
   {

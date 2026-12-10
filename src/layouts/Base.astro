@@ -7,6 +7,7 @@ import Header from '../components/Header.astro';
 import Nav from '../components/Nav.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import CookieNotice from '../components/CookieNotice.astro';
+import Daylight from '../components/Daylight.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -124,6 +125,8 @@ const structured =
     {showNav && <Nav />}
     <CommandPalette />
     <CookieNotice />
+    {/* Easter egg (⌘L): light through a blind. Not on playground demos (their own look). */}
+    {!bare && <Daylight />}
 
     <script>
       import { navigate } from 'astro:transitions/client';

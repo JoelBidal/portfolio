@@ -126,7 +126,7 @@ const structured =
       <slot />
     </main>
     {showNav && <Nav />}
-    <CommandPalette />
+    <CommandPalette lights={!bare} />
     <CookieNotice />
     {/* Easter egg (⌘L): light through a blind. Not on playground demos (their own look). */}
     {!bare && <Daylight />}

@@ -4,7 +4,9 @@
  * sunlight through a blind, with the shadows of a maple outside moving in the wind and,
  * now and then, a leaf falling. After the "sunlit screen" of Daylight Computer.
  * A detail for whoever finds it: its only mention is "Let the light in" under Settings
- * in the command palette (Joel, Dec 10, 2026).
+ * in the command palette (Joel, Dec 10, 2026). Not on phones (touch screens without
+ * hover, or 720px and under): the effect doesn't come across there, so it can't be
+ * turned on and the palette entry is taken out.
  *
  * Everything below is one group of shadows in a single colour, with the opacity on
  * the group: where a leaf overlaps a slat it doesn't darken twice, as with real
@@ -332,6 +334,12 @@
       display: none;
     }
   }
+  /* Not on phones at all (see the script): hidden even if it was turned on elsewhere. */
+  @media (hover: none), (max-width: 720px) {
+    .daylight {
+      display: none;
+    }
+  }
 </style>
 
 <script>
@@ -347,6 +355,9 @@
   const light = () => document.querySelector<HTMLElement>('[data-daylight]');
   const control = () => document.querySelector<HTMLElement>('[data-blinds]');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Phones: no light at all (and global.css's breakpoint for small screens).
+  const PHONE = '(hover: none), (max-width: 720px)';
+  const onPhone = () => matchMedia(PHONE).matches;
   const text = (v: number) => (v < 0.1 ? 'Closed' : v > 0.9 ? 'Open' : v < 0.4 ? 'Mostly closed' : v > 0.6 ? 'Mostly open' : 'Half open');
   const remembered = () => {
     try {
@@ -407,8 +418,8 @@
     open();
   }
   const toggle = () => {
-    // Only where the light is, never over a dialog.
-    if (!light()) return false;
+    // Only where the light is, and never on phones.
+    if (!light() || onPhone()) return false;
     play('soft');
     setLights(!root.hasAttribute('data-lights'));
     return true;
@@ -417,7 +428,7 @@
   document.addEventListener('keydown', (e) => {
     if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'l') return;
     // The address bar's shortcut: only taken where the light is, never over a dialog.
-    if (!light() || document.querySelector('dialog[open]')) return;
+    if (!light() || onPhone() || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     toggle();
   });
@@ -439,7 +450,7 @@
   // A page change replaces <html>'s attributes: keep the light on, at once (no fade,
   // no opening), where the new page has it.
   document.addEventListener('astro:after-swap', () => {
-    if (!remembered() || !light()) return;
+    if (!remembered() || !light() || onPhone()) return;
     root.setAttribute('data-lights', '');
     // Back from a page without the light (a playground demo), the overlay is a new one.
     plant();
@@ -449,6 +460,8 @@
   });
 
   document.addEventListener('astro:page-load', () => {
+    // On phones the palette doesn't offer it (the palette is new on every page).
+    if (onPhone()) document.querySelector('[data-lights-toggle]')?.closest('li')?.remove();
     const el = control();
     const track = el?.querySelector<HTMLElement>('[data-blinds-track]');
     if (!el || !track) return;
@@ -490,6 +503,6 @@
       });
     }
     // A reload during the visit: the light comes back, and the window opens again.
-    if (remembered() && !root.hasAttribute('data-lights')) setLights(true);
+    if (remembered() && !onPhone() && !root.hasAttribute('data-lights')) setLights(true);
   });
 </script>

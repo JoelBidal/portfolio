@@ -15,6 +15,10 @@ interface Entry {
 // Grouped, each under a title in the tags' style with its count (Joel, Dec 9, 2026).
 // Settings right after the pages, so Cookie settings is in view without scrolling.
 // Playground projects aren't listed: they live in About.
+// Only where the Daylight easter egg is (not on playground demos); Daylight.astro also
+// takes it out on phones, where the effect isn't shown.
+const { lights = true } = Astro.props as { lights?: boolean };
+
 const groups: { title: string; entries: Entry[] }[] = [
   { title: 'Pages', entries: nav.map((n) => ({ label: n.label, href: n.href })) },
   {
@@ -25,12 +29,16 @@ const groups: { title: string; entries: Entry[] }[] = [
       { label: 'Sound', href: '#sound', keywords: 'sound audio mute', action: 'sound' },
       { label: 'Cookie settings', href: '#cookies', keywords: 'cookies privacy analytics consent', action: 'cookies' },
       // The Daylight easter egg (⌘L); closes the palette so the light is seen coming in.
-      {
-        label: 'Let the light in',
-        href: '#lights',
-        keywords: 'sun sunlight daylight window blinds tree maple leaves shadows',
-        action: 'lights',
-      },
+      ...(lights
+        ? [
+            {
+              label: 'Let the light in',
+              href: '#lights',
+              keywords: 'sun sunlight daylight window blinds tree maple leaves shadows',
+              action: 'lights' as const,
+            },
+          ]
+        : []),
     ],
   },
   // Clients with a live site open it; the rest open their info card on the index.

@@ -88,6 +88,16 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Room for the scrollbar on every page, whether it scrolls or not: with a mouse
+   connected, macOS shows classic scrollbars that take ~15px, and a page that fits
+   the screen (Contact, on a big monitor) was that much wider, so the centred nav
+   shifted when switching pages (Joel, Dec 9, 2026). Overlay scrollbars (trackpad
+   only) are unaffected. Not on playground demos (body[data-bare]): full-screen,
+   with their own backgrounds, the empty gutter would show as a strip. */
+html:has(body:not([data-bare])) {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   min-height: 100dvh;

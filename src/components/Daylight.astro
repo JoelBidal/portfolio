@@ -1,0 +1,495 @@
+---
+/**
+ * Daylight, an easter egg (⌘L / Ctrl+L, on every page but the playground demos):
+ * sunlight through a blind, with the shadows of a maple outside moving in the wind and,
+ * now and then, a leaf falling. After the "sunlit screen" of Daylight Computer.
+ * A detail for whoever finds it: its only mention is "Let the light in" under Settings
+ * in the command palette (Joel, Dec 10, 2026).
+ *
+ * Everything below is one group of shadows in a single colour, with the opacity on
+ * the group: where a leaf overlaps a slat it doesn't darken twice, as with real
+ * shadows. The group fades out towards the left, where the light is even.
+ * - Blind: full height, slats falling diagonally (skewY). How open it is comes from
+ *   the control at the top (--open, 0 closed to 1 open), kept while browsing.
+ * - Tree: drawn by src/scripts/daylight-tree.ts the first time the lights go on.
+ * Entrance: the window opens. The blind starts closed and its slats turn half open,
+ * while the light comes in.
+ * Light theme: warm light, brown shadows, kept light so the page keeps its colour.
+ * Dark theme: moonlight, a cool wash on the right with the same shapes in black.
+ *
+ * Cheap to keep on (audit Dec 10, 2026): no blend mode (it made the browser recompose
+ * the whole page under it on every frame; the shadow colour is tuned to look like a
+ * multiply), no CSS filters (the slats' softness is in their gradient, the leaves'
+ * blur is painted inside their SVGs), small layers, and only transforms move.
+ */
+---
+
+<!-- Kept across page changes: the tree and the wind carry on while navigating. -->
+<div class="daylight" aria-hidden="true" data-daylight transition:persist="daylight">
+  <div class="tint"></div>
+  <div class="pane"></div>
+  <div class="shadows" data-shadows>
+    <div class="blind"></div>
+  </div>
+</div>
+
+<!-- The blind's control, at the top of the page: − closes the slats, + opens them. -->
+<div
+  class="blinds"
+  role="slider"
+  tabindex="0"
+  aria-label="Blinds"
+  aria-orientation="horizontal"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="50"
+  aria-valuetext="Half open"
+  data-blinds
+  transition:persist="blinds"
+>
+  <span class="sign" data-blinds-step="-1" aria-hidden="true">
+    <svg width="8" height="8" viewBox="0 0 8 8"><path d="M1 4h6" /></svg>
+  </span>
+  <span class="track" data-blinds-track><span class="knob"></span></span>
+  <span class="sign" data-blinds-step="1" aria-hidden="true">
+    <svg width="8" height="8" viewBox="0 0 8 8"><path d="M1 4h6M4 1v6" /></svg>
+  </span>
+</div>
+
+<style is:global>
+  /* Global: the tree is added by a script, so its elements carry no scope. Every rule
+     starts at .daylight or .blinds. */
+
+  /* Registered, so the blind's opening can be animated. */
+  @property --open {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0.5;
+  }
+
+  .daylight {
+    /* Light theme: a touch of warm light; dark, warm shadows at a low opacity, which
+       on a light page reads like a multiplied brown. */
+    --tint: radial-gradient(90% 120% at 100% 20%, rgb(255 214 168 / 0.14), rgb(255 226 196 / 0.05) 60%, transparent);
+    --shadow: rgb(70 38 10);
+    --shadow-opacity: 0.18;
+    --pane: none;
+    --open: 0.5;
+
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 1.6s var(--ease-out),
+      visibility 0s 1.6s;
+  }
+  /* Moonlight: a faint cool wash where the window is; the shadows show where there's
+     something light to fall on (images, text), as they would. */
+  :root[data-theme='dark'] .daylight {
+    --tint: none;
+    --shadow: #000;
+    --shadow-opacity: 0.4;
+    --pane: radial-gradient(85% 120% at 100% 30%, rgb(140 165 235 / 0.13), rgb(140 165 235 / 0.06) 55%, transparent 90%);
+  }
+  :root[data-lights] .daylight {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.9s var(--ease-out);
+  }
+
+  .daylight .tint,
+  .daylight .pane {
+    position: absolute;
+    inset: 0;
+  }
+  .daylight .tint {
+    background: var(--tint);
+  }
+  .daylight .pane {
+    background: var(--pane);
+  }
+
+  .daylight .shadows {
+    position: absolute;
+    inset: 0;
+    color: var(--shadow);
+    opacity: var(--shadow-opacity);
+    mask: linear-gradient(to left, #000 36%, rgb(0 0 0 / 0.55) 66%, transparent 96%);
+  }
+
+  /* Full height, a little taller than the screen so the skew never shows an edge.
+     The slat's share of each step: 0.9 closed (soft lines of light still come
+     through), 0.38 open (slats never thinner than ~36px). The soft edges are in the
+     gradient itself (a blur filter would be redone on every frame) and always the same
+     width: narrowed, a gradient this thin is drawn hard and broken once skewed. The
+     range keeps every slat and gap wide enough for them. */
+  .daylight .blind {
+    --pitch: 96px;
+    --slat: calc(var(--pitch) * (0.9 - 0.52 * var(--open)));
+    --soft: 12px;
+    position: absolute;
+    left: 0;
+    top: -12vw;
+    width: 100vw;
+    height: calc(100vh + 24vw);
+    background: repeating-linear-gradient(
+      transparent 0,
+      currentColor var(--soft),
+      currentColor calc(var(--slat) - var(--soft)),
+      transparent var(--slat),
+      transparent var(--pitch)
+    );
+    transform: skewY(-12deg);
+  }
+
+  /* Branches and their parts are empty points that move; what they hold is drawn
+     in an SVG sized to it. --t keeps the wind's phase across page changes. */
+  .daylight .spray,
+  .daylight .part,
+  .daylight .fall {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .daylight .spray {
+    animation: daylight-sway calc(9s + var(--i) * 1.3s) ease-in-out calc(var(--t, 0s) + var(--i) * -2.7s) infinite;
+  }
+  .daylight .part {
+    animation: daylight-flutter calc(4.2s + var(--k) * 0.8s + var(--i, 0) * 0.5s) ease-in-out
+      calc(var(--t, 0s) + var(--k) * -1.3s) infinite;
+  }
+  .daylight .spray svg,
+  .daylight .fall svg {
+    position: absolute;
+    overflow: visible;
+    fill: currentColor;
+  }
+  .daylight .stem {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  /* A leaf comes off, drifts down and to the left, turning, and fades. */
+  .daylight .fall {
+    opacity: 0;
+    animation: daylight-fall 20s ease-in-out calc(var(--t, 0s) + var(--d, 0s)) infinite;
+  }
+  @keyframes daylight-fall {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(-20deg);
+    }
+    4% {
+      opacity: 1;
+    }
+    18% {
+      transform: translate(-3vw, 9vh) rotate(35deg);
+    }
+    32% {
+      transform: translate(-9vw, 19vh) rotate(-15deg);
+    }
+    46% {
+      transform: translate(-13vw, 31vh) rotate(70deg);
+    }
+    58% {
+      opacity: 1;
+    }
+    66%,
+    100% {
+      opacity: 0;
+      transform: translate(-20vw, 46vh) rotate(25deg);
+    }
+  }
+
+  /* Wind: uneven, with a gust in the middle. */
+  @keyframes daylight-sway {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    22% {
+      rotate: 1.1deg;
+    }
+    38% {
+      rotate: -0.4deg;
+    }
+    56% {
+      rotate: 2.4deg;
+    }
+    72% {
+      rotate: 0.5deg;
+    }
+  }
+  @keyframes daylight-flutter {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    30% {
+      rotate: -1.8deg;
+    }
+    60% {
+      rotate: 2deg;
+    }
+    80% {
+      rotate: -0.6deg;
+    }
+  }
+
+  /* ----- The blind's control: − a faint line with a small round handle + ----- */
+  /* At the top of the page, level with the header; it scrolls away with it. */
+  .blinds {
+    position: absolute;
+    left: 50%;
+    top: 33px;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    translate: -50% -50%;
+    outline: none;
+    touch-action: none;
+    cursor: grab;
+    color: var(--muted);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 600ms ease,
+      visibility 0s 600ms;
+  }
+  :root[data-lights] .blinds {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 600ms ease 900ms;
+  }
+  .blinds:active {
+    cursor: grabbing;
+  }
+  /* Photography's zoom: steps aside with the header. */
+  :root[data-zoomed] .blinds {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .blinds .sign {
+    display: flex;
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+  .blinds .sign:hover {
+    color: var(--ink);
+  }
+  .blinds .sign svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+  .blinds .track {
+    position: relative;
+    display: block;
+    width: 120px;
+    height: 1px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  /* At --open: left is closed, right open. */
+  .blinds .knob {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--open, 0.5) * 100%);
+    width: 7px;
+    height: 7px;
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: var(--ink);
+    transition: background-color 150ms ease;
+  }
+  .blinds:focus-visible .knob {
+    background: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .daylight {
+      transition: none;
+    }
+    .daylight .spray,
+    .daylight .part {
+      animation: none;
+    }
+    .daylight .fall {
+      display: none;
+    }
+  }
+  /* No pointer to drag with on most phones, and the header needs the room on
+     narrower screens: hidden there. */
+  @media (hover: none), (max-width: 900px) {
+    .blinds {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { play } from '../scripts/sound';
+
+  /**
+   * ⌘L / Ctrl+L, on any page with the light. On for the rest of the visit
+   * (sessionStorage), across page changes; the window opens when it's turned on or the
+   * page is reloaded, not on every page change.
+   */
+  const LIGHTS = 'lights';
+  const root = document.documentElement;
+  const light = () => document.querySelector<HTMLElement>('[data-daylight]');
+  const control = () => document.querySelector<HTMLElement>('[data-blinds]');
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const text = (v: number) => (v < 0.1 ? 'Closed' : v > 0.9 ? 'Open' : v < 0.4 ? 'Mostly closed' : v > 0.6 ? 'Mostly open' : 'Half open');
+  const remembered = () => {
+    try {
+      return sessionStorage.getItem(LIGHTS) === 'on';
+    } catch {
+      return false;
+    }
+  };
+
+  // How open the blind is, 0 (closed) to 1. Half open whenever the lights come on; the
+  // control's position is kept while browsing.
+  const HALF = 0.5;
+  let value = HALF;
+  let notch = -1;
+  function setOpen(v: number, save = true) {
+    value = Math.min(1, Math.max(0, v));
+    for (const el of [light(), control()]) el?.style.setProperty('--open', value.toFixed(3));
+    control()?.setAttribute('aria-valuenow', String(Math.round(value * 100)));
+    control()?.setAttribute('aria-valuetext', text(value));
+    // A soft tick every tenth, like the slats clicking.
+    const n = Math.round(value * 10);
+    if (save && n !== notch) play('tick');
+    notch = n;
+  }
+
+  /** The wind's clock: animations started now pick up where the wind is. */
+  const syncWind = () => light()?.style.setProperty('--t', `${(-performance.now() / 1000).toFixed(3)}s`);
+
+  /** The tree, drawn the first time the lights go on (its own small module). */
+  function plant() {
+    const shadows = light()?.querySelector<HTMLElement>('[data-shadows]');
+    if (!shadows || shadows.dataset.planted !== undefined) return;
+    shadows.dataset.planted = '';
+    syncWind();
+    import('../scripts/daylight-tree').then(({ plant }) => plant(shadows));
+  }
+
+  // The window opens: the slats turn from closed to half open.
+  let opening: Animation[] = [];
+  const stopOpening = () => opening.forEach((a) => a.cancel());
+  function open() {
+    stopOpening();
+    setOpen(HALF, false);
+    if (reduced()) return;
+    const frames = [{ '--open': '0' }, { '--open': String(HALF) }];
+    const timing: KeyframeAnimationOptions = { duration: 2200, delay: 200, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'backwards' };
+    opening = [light(), control()].filter((el): el is HTMLElement => !!el).map((el) => el.animate(frames, timing));
+  }
+
+  function setLights(on: boolean) {
+    root.toggleAttribute('data-lights', on);
+    try {
+      if (on) sessionStorage.setItem(LIGHTS, 'on');
+      else sessionStorage.removeItem(LIGHTS);
+    } catch {}
+    if (!on) return stopOpening();
+    plant();
+    open();
+  }
+  const toggle = () => {
+    // Only where the light is, never over a dialog.
+    if (!light()) return false;
+    play('soft');
+    setLights(!root.hasAttribute('data-lights'));
+    return true;
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'l') return;
+    // The address bar's shortcut: only taken where the light is, never over a dialog.
+    if (!light() || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    toggle();
+  });
+
+  // The command palette's entry ("Let the light in", in Settings). Capture phase, so the
+  // router doesn't follow its "#lights" first.
+  document.addEventListener(
+    'click',
+    (e) => {
+      const entry = (e.target as Element | null)?.closest('[data-lights-toggle]');
+      if (!entry) return;
+      e.preventDefault();
+      entry.closest('dialog')?.close();
+      toggle();
+    },
+    true,
+  );
+
+  // A page change replaces <html>'s attributes: keep the light on, at once (no fade,
+  // no opening), where the new page has it.
+  document.addEventListener('astro:after-swap', () => {
+    if (!remembered() || !light()) return;
+    root.setAttribute('data-lights', '');
+    // Back from a page without the light (a playground demo), the overlay is a new one.
+    plant();
+    // Browsers without moveBefore (Safari) take the overlay out of the page for a
+    // moment, which restarts its animations: set them back to the wind's phase.
+    if (!('moveBefore' in Element.prototype)) syncWind();
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    const el = control();
+    const track = el?.querySelector<HTMLElement>('[data-blinds-track]');
+    if (!el || !track) return;
+    // The control is kept across pages: bind it once.
+    if (el.dataset.bound === undefined) {
+      el.dataset.bound = '';
+      setOpen(value, false);
+      // − and + step a tenth; anywhere else, drag: the handle follows the pointer.
+      const fromPointer = (e: PointerEvent) => {
+        const r = track.getBoundingClientRect();
+        setOpen((e.clientX - r.left) / r.width);
+      };
+      el.addEventListener('pointerdown', (e) => {
+        stopOpening();
+        const step = (e.target as Element).closest<HTMLElement>('[data-blinds-step]');
+        if (step) return setOpen(value + Number(step.dataset.blindsStep) * 0.1);
+        el.setPointerCapture(e.pointerId);
+        fromPointer(e);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (el.hasPointerCapture(e.pointerId)) fromPointer(e);
+      });
+      el.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 0.25 : 0.05;
+        const next =
+          e.key === 'ArrowRight' || e.key === 'ArrowUp'
+            ? value + step
+            : e.key === 'ArrowLeft' || e.key === 'ArrowDown'
+              ? value - step
+              : e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? 1
+                  : null;
+        if (next === null) return;
+        e.preventDefault();
+        stopOpening();
+        setOpen(next);
+      });
+    }
+    // A reload during the visit: the light comes back, and the window opens again.
+    if (remembered() && !root.hasAttribute('data-lights')) setLights(true);
+  });
+</script>

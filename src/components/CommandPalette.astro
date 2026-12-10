@@ -7,8 +7,9 @@ interface Entry {
   href: string;
   /** Searched as well as the label (e.g. "theme" finds the dark mode switch). */
   keywords?: string;
-  /** Runs in place instead of navigating (Base.astro: theme, sound; CookieNotice: cookies). */
-  action?: 'theme' | 'sound' | 'cookies';
+  /** Runs in place instead of navigating (Base.astro: theme, sound; CookieNotice: cookies;
+      Daylight: lights). */
+  action?: 'theme' | 'sound' | 'cookies' | 'lights';
 }
 
 // Grouped, each under a title in the tags' style with its count (Joel, Dec 9, 2026).
@@ -23,6 +24,13 @@ const groups: { title: string; entries: Entry[] }[] = [
       { label: 'Dark mode', href: '#theme', keywords: 'theme light dark appearance', action: 'theme' },
       { label: 'Sound', href: '#sound', keywords: 'sound audio mute', action: 'sound' },
       { label: 'Cookie settings', href: '#cookies', keywords: 'cookies privacy analytics consent', action: 'cookies' },
+      // The Daylight easter egg (⌘L); closes the palette so the light is seen coming in.
+      {
+        label: 'Let the light in',
+        href: '#lights',
+        keywords: 'sun sunlight daylight window blinds tree maple leaves shadows',
+        action: 'lights',
+      },
     ],
   },
   // Clients with a live site open it; the rest open their info card on the index.
@@ -67,13 +75,15 @@ let first = true;
                   >
                     <a
                       href={e.href}
-                      data-palette-action={e.action === 'cookies' ? undefined : e.action}
+                      data-palette-action={e.action === 'theme' || e.action === 'sound' ? e.action : undefined}
                       data-consent-open={e.action === 'cookies' ? '' : undefined}
+                      data-lights-toggle={e.action === 'lights' ? '' : undefined}
                       target={external(e.href) ? '_blank' : undefined}
                       rel={external(e.href) ? 'noopener noreferrer' : undefined}
                     >
                       <span>{e.label}</span>
                       {(e.action === 'theme' || e.action === 'sound') && <span class="state" data-palette-state />}
+                      {e.action === 'lights' && <span class="state">⌘L</span>}
                     </a>
                   </li>
                 );

@@ -147,12 +147,14 @@ const structured =
         return Math.round((there.getTime() - utc.getTime()) / 60000);
       };
       /** "4 hours ahead of you", "1 hour behind you", "Same time as you". */
-      const relativeToVisitor = (timeZone?: string) => {
+      // Named after the city, so it runs about as long as the sentence it replaces
+      // ("Rosario is 4 hours behind you").
+      const relativeToVisitor = (timeZone?: string, city = 'It') => {
         const diff = offsetMinutes(timeZone) + new Date().getTimezoneOffset();
-        if (diff === 0) return 'Same time as you';
+        if (diff === 0) return `${city} is on the same time as you`;
         const hours = Math.abs(diff) / 60;
         const n = Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
-        return `${n} hour${hours === 1 ? '' : 's'} ${diff > 0 ? 'ahead of' : 'behind'} you`;
+        return `${city} is ${n} hour${hours === 1 ? '' : 's'} ${diff > 0 ? 'ahead of' : 'behind'} you`;
       };
       const tick = () => {
         document.querySelectorAll<HTMLElement>('[data-local-time]').forEach((el) => {
@@ -165,7 +167,7 @@ const structured =
         });
         // One span per character so the hover can reveal them in sequence.
         document.querySelectorAll<HTMLElement>('[data-clock-diff]').forEach((el) => {
-          const text = relativeToVisitor(el.dataset.tz);
+          const text = relativeToVisitor(el.dataset.tz, el.dataset.city);
           if (el.dataset.text === text) return;
           el.dataset.text = text;
           el.replaceChildren(

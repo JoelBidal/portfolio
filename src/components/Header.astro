@@ -67,7 +67,7 @@ const logoKeyframes = Array.from({ length: 8 }, (_, i) => {
       <span class="line">
         It’s <span class="now" data-local-time data-tz={site.timeZone}>--:--</span> in {site.location}
       </span>
-      <span class="line diff" data-clock-diff data-tz={site.timeZone} aria-hidden="true"></span>
+      <span class="line diff" data-clock-diff data-tz={site.timeZone} data-city={site.location.split(',')[0]} aria-hidden="true"></span>
     </span>
     <button class="icon-button" type="button" data-open-palette aria-label="Search (Command K)" aria-keyshortcuts="Meta+K Control+K">
       ⌘K
@@ -186,6 +186,10 @@ const logoKeyframes = Array.from({ length: 8 }, (_, i) => {
   .line {
     grid-area: 1 / 1;
     white-space: nowrap;
+  }
+  /* Centred on the sentence it replaces, so the pointer stays in the middle of it. */
+  .line.diff {
+    justify-self: center;
   }
   .now {
     color: var(--ink);

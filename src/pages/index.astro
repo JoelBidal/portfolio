@@ -60,7 +60,8 @@ const posters = new Map(
       work.map((item, i) => (
         <article
           class="card"
-          id={item.slug}
+          id={item.kind === 'design' ? item.slug : `client-${item.slug}`}
+          data-slug={item.slug}
           data-card
           data-kind={item.kind === 'design' ? 'designs' : 'clients'}
           aria-label={item.kind === 'design' ? item.title : item.name}
@@ -1045,11 +1046,15 @@ const posters = new Map(
 
     // ----- Deep links from the command palette -----
     // /?filter=designs#mora opens the viewer; /?filter=clients#federato opens the info.
+    // A client and a design can share a slug (StudioLoom): the filter says which one.
+    // Client cards carry a prefixed id (client-<slug>), so no id is used twice.
     const hash = location.hash.slice(1);
     if (hash) {
-      const k = entries.findIndex((entry) => entry.box.dataset.design === hash);
+      const kind = params.get('filter');
+      const k = kind === 'clients' ? -1 : entries.findIndex((entry) => entry.box.dataset.design === hash);
       if (k >= 0) open(k);
-      const client = clients.find((c) => c.closest('[data-card]')?.id === hash);
+      const client =
+        kind === 'designs' || k >= 0 ? undefined : clients.find((c) => c.closest<HTMLElement>('[data-card]')?.dataset.slug === hash);
       if (client) {
         setOpen(client, true);
         client.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });

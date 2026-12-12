@@ -34,6 +34,14 @@ export type Bookmark =
   | ({ type: 'link'; url: string; title: string } & Common);
 
 const list: Bookmark[] = [
+  { type: 'tweet', url: 'https://x.com/DlSPUTED/status/2131064271329272282' },
+  { type: 'tweet', url: 'https://x.com/vish6l/status/2130935687637803049' },
+  {
+    type: 'image',
+    file: 'bookmark_33.jpeg',
+    alt: 'A glass-topped desk in a concrete studio: a monitor showing a photo being edited, a laptop, a camera, an orange hard drive and a bare-bulb lamp on a tripod',
+  },
+  { type: 'tweet', url: 'https://x.com/iamnotsrc/status/2131472838653587474' },
   { type: 'tweet', url: 'https://x.com/linkinpark/status/1831845910084776081' },
   { type: 'tweet', url: 'https://x.com/9th/status/1831724176090026046' },
   { type: 'tweet', url: 'https://x.com/colderoshay/status/1830719199251177634' },

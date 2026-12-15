@@ -114,7 +114,7 @@ const designs: Design[] = designMeta.map((d) => ({
 // The third argument of clientLogo is an optical size correction (see logos.ts).
 const WEBSITE = ['Website development'];
 const clients: Client[] = [
-  { slug: 'studioloom', name: 'StudioLoom', logo: clientLogo('studioloom.svg', 'studioloom'), description: 'Small team of architects, designers, and makers based in Argentina.', services: ['Website development & design'] },
+  { slug: 'studioloom', name: 'StudioLoom', logo: clientLogo('studioloom.svg', 'studioloom'), description: 'Small team of architects, designers, and makers based in Argentina.', services: ['Website development & design'], url: 'https://www.studioloom.com.ar/' },
   { slug: 'federato', name: 'Federato', logo: clientLogo('federato.svg', 'federato', 0.88), description: 'AI-native underwriting platform for insurance carriers.', url: 'https://www.federato.ai/' },
   { slug: 'ledgebrook', name: 'Ledgebrook', logo: clientLogo('ledgebrook.svg', 'ledgebrook'), description: 'An AI-native specialty insurance platform built by insurance insiders.', url: 'https://www.ledgebrook.com/' },
   { slug: 'goose', name: 'Goose', logo: clientLogo('goose-pet.svg', 'goose', 0.86), description: 'Helps multi-service pet care businesses attract more customers, simplify operations, and unlock revenue potential.', url: 'https://www.goose.pet/' },

@@ -30,7 +30,10 @@ const {
   description = 'I build websites, and lately I design them too. Client sites and my own designs, side by side, plus experiments and photography.',
 } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// No trailing slash, the same form as sitemap.xml and the nav links. The static build
+// gives /about/ here, so the canonical used to point away from the sitemap's /about and
+// Search Console left those pages out as "alternate pages" (Dec 16, 2026).
+const canonical = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site);
 
 // Link previews: the page's image or the site's (src/assets/og.*), 1200×630 JPEG.
 // Without a file nothing is announced, so a preview never points at a missing image.

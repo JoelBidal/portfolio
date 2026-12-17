@@ -34,7 +34,8 @@ export type Bookmark =
   | ({ type: 'link'; url: string; title: string } & Common);
 
 const list: Bookmark[] = [
-  { type: 'tweet', url: 'https://x.com/DlSPUTED/status/2131064271329272282' },
+  { type: 'tweet', url: 'https://x.com/gangermag/status/2133222887066677386' },
+  { type: 'tweet', url: 'https://x.com/toomuchliving/status/2133426664873021772' },
   { type: 'tweet', url: 'https://x.com/vish6l/status/2130935687637803049' },
   {
     type: 'image',
@@ -51,11 +52,9 @@ const list: Bookmark[] = [
     file: 'bookmark_32.jpeg',
     alt: 'A man in a hoodie playing a small mixer on the street, its coiled cable running to the headphones of a woman walking past',
   },
-  { type: 'tweet', url: 'https://x.com/tyron_shi/status/1806719316823355640' },
   { type: 'tweet', url: 'https://x.com/creativedeprtmt/status/1805071608031359112' },
   { type: 'tweet', url: 'https://x.com/4AAAAart/status/1804896080103973353' },
   { type: 'tweet', url: 'https://x.com/jaden/status/1804270281026089402' },
-  { type: 'tweet', url: 'https://x.com/Danieldalen/status/1797988051379253729' },
   { type: 'tweet', url: 'https://x.com/adamfuhrer/status/1791164263471415551' },
   { type: 'tweet', url: 'https://x.com/rehamfio/status/2129194123773038986' },
   { type: 'tweet', url: 'https://x.com/vidsthatgohard/status/1821548640378241520' },
@@ -66,7 +65,6 @@ const list: Bookmark[] = [
     alt: 'A study with tables stacked with magazines, opening through a glass wall onto a garden, a calligraphy scroll on the wall',
   },
   { type: 'tweet', url: 'https://x.com/liamgallagher/status/2078935450278826111' },
-  { type: 'tweet', url: 'https://x.com/fpsdesign_/status/2079205881363755380' },
   { type: 'tweet', url: 'https://x.com/kogisorio/status/2071883628771201280' },
   {
     type: 'image',
@@ -80,14 +78,12 @@ const list: Bookmark[] = [
     alt: 'A lone figure on a huge dome under a ring of lights and falling beams, in smoke, above the crowd',
     caption: 'YE live at SoFi LA (2026) Photographed by Cactus Kish.',
   },
-  { type: 'tweet', url: 'https://x.com/matsefcik/status/1995924973488406735' },
   {
     type: 'image',
     file: 'bookmark_29.jpeg',
     alt: 'A film still: a man with a moustache in low light, an earpiece in his ear',
   },
   { type: 'tweet', url: 'https://x.com/emmards/status/1910254735262904573' },
-  { type: 'tweet', url: 'https://x.com/billydeee_/status/1907488630047711621' },
   { type: 'tweet', url: 'https://x.com/FigsFromPlums/status/1893375455434248640' },
   { type: 'tweet', url: 'https://x.com/elan_miller/status/1867601569832972763' },
   {
@@ -206,11 +202,6 @@ const list: Bookmark[] = [
   },
   {
     type: 'image',
-    file: 'bookmark_06.png',
-    alt: 'The back of a shaved head with a tattoo of closing head and opening body HTML tags on the neck',
-  },
-  {
-    type: 'image',
     file: 'bookmark_07.png',
     alt: 'A bentwood chair wrapped around a white column',
   },
@@ -297,11 +288,6 @@ const list: Bookmark[] = [
   {
     type: 'tweet',
     url: 'https://x.com/BourdainFanClub/status/2130001090385182988',
-  },
-  {
-    type: 'image',
-    file: 'bookmark_20.jpeg',
-    alt: 'Handwritten note: “Creative people need time to sit around and do nothing”',
   },
   {
     type: 'image',

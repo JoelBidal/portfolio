@@ -119,6 +119,29 @@ function normalize(raw: any, quoted = true): Tweet | null {
 
 const cache = new Map<string, Promise<Tweet | null>>();
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+// X's endpoint now and then answers a live tweet with an error or an empty body
+// (the rehamfio post came back blank on the Dec 17, 2026 build and showed as a bare
+// link): try again a couple of times before giving up on it.
+async function fetchTweet(id: string): Promise<Tweet | null> {
+  let reason = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await wait(1000 * attempt);
+    try {
+      const r = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const tweet = normalize(await r.json());
+      if (tweet) return tweet;
+      reason = 'no tweet in the response';
+    } catch (err) {
+      reason = (err as Error).message;
+    }
+  }
+  console.warn(`[bookmarks] Couldn't fetch tweet ${id} (${reason}); showing a link instead.`);
+  return null;
+}
+
 /** The tweet behind an x.com / twitter.com link, or null if it can't be had. */
 export function getTweet(url: string): Promise<Tweet | null> {
   const id = tweetId(url);
@@ -126,17 +149,6 @@ export function getTweet(url: string): Promise<Tweet | null> {
     console.warn(`[bookmarks] Not a tweet link: ${url}`);
     return Promise.resolve(null);
   }
-  if (!cache.has(id)) {
-    cache.set(
-      id,
-      fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`)
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-        .then((raw) => normalize(raw))
-        .catch((err) => {
-          console.warn(`[bookmarks] Couldn't fetch tweet ${id} (${err.message}); showing a link instead.`);
-          return null;
-        }),
-    );
-  }
+  if (!cache.has(id)) cache.set(id, fetchTweet(id));
   return cache.get(id)!;
 }

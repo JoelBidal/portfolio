@@ -22,6 +22,7 @@ export interface Experiment {
 
 const list: Array<Omit<Experiment, 'href'> & { href?: string }> = [
   { title: 'Deadwax', slug: 'deadwax', year: 2026, href: 'https://deadwax-app.vercel.app/', external: true },
+  { title: 'Fuji', slug: 'fuji', year: 2026 },
   { title: 'Cursor Coordinates', slug: 'cursor-coordinates', year: 2026 },
   { title: 'Flip Animation', slug: 'flip-animation', year: 2026 },
   { title: 'Stamp Card', slug: 'stamp-card', year: 2026 },

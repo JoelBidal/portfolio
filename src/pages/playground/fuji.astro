@@ -1,0 +1,952 @@
+---
+/**
+ * Fuji: Mount Fuji set in pixels and Japanese glyphs, full screen. The picture is a tone
+ * map drawn in code (the mountain with its snow streaks, low cloud, three houses, poles
+ * and wires across the sky, a rice field), rendered on a canvas in two sizes of cell: fine
+ * cells for the soft outline, 11-unit tiles over them, many carrying a kanji of what they
+ * are (山 on the rock, 雪 on the snow, 田 in the field…). A slow noise drifts the tones
+ * through a dusk palette, always in daylight. Clouds drift forever behind the mountain,
+ * each one a small tone map of its own with the same cells, tiles and kanji (雲); birds
+ * cross now and then. The pointer warms the tiles (they lighten and their glyphs spin) and
+ * plucks a koto; a click sends a pulse of light and strikes a temple bell. Sound only when
+ * the site's sound is on.
+ *
+ * After Koshish Shrestha's The Deer (koshish.dev/ranch/the-deer): the two-size cells, the
+ * glyph tiles, the heat and the pulse come from there; the scene, the kanji, the clouds,
+ * the birds, the sounds and the code are new. Credit kept here, not on
+ * the page (as Code Bloom). Scene references: Fuji over a Japanese street and over a Lawson.
+ */
+import Project from '../../layouts/Project.astro';
+---
+
+<Project
+  title="Fuji"
+  description="Mount Fuji in pixels and kanji, clouds drifting behind it. Move to warm it and pluck a koto, click to send a pulse of light."
+>
+  <section class="fj">
+    <canvas
+      class="art"
+      data-fuji
+      role="img"
+      aria-label="Mount Fuji in pixels and Japanese glyphs over houses, power lines and a rice field, with clouds drifting behind it. Move to warm the pixels, click to send a pulse of light."
+    ></canvas>
+  </section>
+</Project>
+
+<style>
+  /* Full screen, no container (Joel): the sky is the page. */
+  .fj {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+    background: #c9cde3;
+  }
+  .art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-mono);
+    cursor: crosshair;
+    user-select: none;
+    /* Touch drags warm the picture instead of scrolling. */
+    touch-action: none;
+  }
+</style>
+
+<script>
+  import { isSoundOn } from '../../scripts/sound';
+
+  /* ── palette: dusk, dark to light; tones move along it as they warm ── */
+  const PAL = ['#130d1f', '#3b2f73', '#7b70b8', '#e07b62', '#f2ad4e', '#fde7c8', '#ffffff'];
+  /** Always daylight (Joel). */
+  const SKY = '#c9cde3';
+
+  /* ── grid ── */
+  const P = 5.5; // fine cell, in art units
+  const CELL = 11; // tile: 2×2 fine cells
+  const ROWS = 120; // the picture is 660 units tall; columns follow the screen's width
+  const AH = ROWS * P;
+  const MID = 440; // the scene's centre (the peak), in scene units
+  /** At least this much of the scene stays in view across the width (the mountain's core). */
+  const CORE = 440;
+
+  /* ── helpers ── */
+  const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+  const smooth = (a: number, b: number, v: number) => {
+    v = clamp((v - a) / (b - a), 0, 1);
+    return v * v * (3 - 2 * v);
+  };
+  function hash(x: number, y: number) {
+    let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+  /** Value noise, 0..1. */
+  function noise(x: number, y: number) {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const xf = x - xi;
+    const yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf);
+    const v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi);
+    const b = hash(xi + 1, yi);
+    const c = hash(xi, yi + 1);
+    const d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+
+  /* ── the scene: a tone (0 dark … 5 light) per point, or nothing for the sky ── */
+  const enum Part {
+    None,
+    Rock,
+    Snow,
+    Cloud,
+    House,
+    Window,
+    Field,
+    Line,
+  }
+  /** Each part's kanji: what the tile is. The last glyph (・) marks "dot" tiles. */
+  const KANJI: Record<number, string> = {
+    [Part.Rock]: '山岩富士',
+    [Part.Snow]: '雪白冬',
+    [Part.Cloud]: '雲霞',
+    [Part.House]: '家屋瓦',
+    [Part.Window]: '窓灯',
+    [Part.Field]: '田稲秋',
+    [Part.Line]: '線',
+  };
+  const DOT = '・';
+  const GLYPHS = [...new Set(Object.values(KANJI).join('') + DOT)];
+  const DOT_AT = GLYPHS.indexOf(DOT);
+  const SETS: Record<number, number[]> = Object.fromEntries(
+    Object.entries(KANJI).map(([part, chars]) => [part, [...chars].map((c) => GLYPHS.indexOf(c))]),
+  );
+
+  interface Spot {
+    t: number;
+    part: Part;
+  }
+
+  const PEAK_Y = 58;
+  function mountain(x: number, y: number): Spot | null {
+    const dx = x - MID;
+    const d = y - PEAK_Y;
+    if (d < 0) return null;
+    // Fuji's profile: steep at the top, spreading towards the base.
+    const half = 26 + 0.78 * d + 0.0008 * d * d;
+    if (Math.abs(dx) > half) return null;
+    // The crater notches the summit.
+    if (Math.abs(dx) < 26 && d < 3 + 3 * Math.abs(Math.sin(dx * 0.3))) return null;
+    const a = dx / half; // -1 … 1 across the slope, so the streaks run down from the peak
+    const streak = Math.max(0, Math.cos(a * Math.PI * 4.5 + 0.4)) ** 10;
+    const snow = 118 + 34 * noise(a * 5 + 2, 1.3) + 150 * streak * (1 - Math.abs(a) * 0.5);
+    if (d < snow) {
+      // Lit from the left; the right face in lavender shadow, its ridges catching the light.
+      const t = a < 0.18 ? (a < -0.7 && streak < 0.3 ? 4 : 5) : streak > 0.45 ? 5 : 2;
+      return { t, part: Part.Snow };
+    }
+    let t = a < -0.2 ? 2 : 1;
+    if (d > 300) t = 2; // haze towards the base
+    return { t, part: Part.Rock };
+  }
+
+  /** Puffs of cloud low on the mountain, lit from above. */
+  function lowCloud(x: number, y: number): Spot | null {
+    const lift = Math.max(0, noise(x * 0.014 + 3, 4.2) - 0.42);
+    if (!lift) return null;
+    const top = 452 - 120 * lift - 8 * noise(x * 0.06, 9);
+    if (y < top || y > 486) return null;
+    return { t: y - top < 8 ? 5 : 4, part: Part.Cloud };
+  }
+
+  interface House {
+    x0: number;
+    x1: number;
+    /** Roof ridge and eave; a second roof between the floors if `mid`. */
+    roof: number;
+    eave: number;
+    mid?: number;
+  }
+  // Three big roofs (Joel): the main house in the middle, two storeys, as in the street photo.
+  const HOUSES: House[] = [
+    { x0: -70, x1: 290, roof: 488, eave: 516 },
+    { x0: 330, x1: 570, roof: 452, eave: 482, mid: 528 },
+    { x0: 612, x1: 980, roof: 494, eave: 520 },
+  ];
+  const STREET = 590;
+  function house(x: number, y: number): Spot | null {
+    if (y > STREET) return null;
+    for (const h of HOUSES) {
+      // Hipped roof: a trapezoid that overhangs the walls, a lighter ridge on top.
+      if (y >= h.roof && y < h.eave) {
+        const inset = (h.eave - y) * 1.1;
+        if (x > h.x0 - 16 + inset && x < h.x1 + 16 - inset) return { t: y < h.roof + 6 ? 2 : y > h.eave - 6 ? 0 : 1, part: Part.House };
+      }
+      if (h.mid && y >= h.mid && y < h.mid + 16) {
+        const inset = (h.mid + 16 - y) * 0.8;
+        if (x > h.x0 - 16 + inset && x < h.x1 + 16 - inset) return { t: y < h.mid + 5 ? 1 : 0, part: Part.House };
+      }
+      if (y >= h.eave && x >= h.x0 && x <= h.x1) {
+        const w = h.x1 - h.x0;
+        const floorTop = h.mid && y > h.mid ? h.mid + 16 : h.eave;
+        // Two wide windows per floor.
+        const left = x > h.x0 + w * 0.14 && x < h.x0 + w * 0.4;
+        const right = x > h.x0 + w * 0.6 && x < h.x0 + w * 0.86;
+        if ((left || right) && y > floorTop + 9 && y < floorTop + 31) return { t: 1, part: Part.Window };
+        if (h.mid && y > 552 && x > h.x0 + w * 0.42 && x < h.x0 + w * 0.58) return { t: 1, part: Part.Window };
+        return { t: y > 576 ? 4 : 5, part: Part.House };
+      }
+    }
+    // A low hedge along the street.
+    if (y > 574 - 8 * noise(x * 0.05, 2)) return { t: 1, part: Part.House };
+    return null;
+  }
+
+  function field(x: number, y: number): Spot | null {
+    if (y < STREET) return null;
+    // A dark hedge across, then rows of gold.
+    if (y > 618 - 6 * noise(x * 0.05, 7) && y < 628) return { t: 1, part: Part.Field };
+    const row = Math.floor((y - STREET) / 12);
+    const t = row % 2 && noise(x * 0.03, row) > 0.45 ? 3 : 4;
+    return { t: y > 645 ? 3 : t, part: Part.Field };
+  }
+
+  const POLES = [
+    { x: 96, top: 236 },
+    { x: 800, top: 262 },
+  ];
+  function wire(x: number, i: number) {
+    const [a, b] = POLES;
+    const ya = a.top + 13 + i * 11;
+    const yb = b.top + 13 + i * 11;
+    if (x < a.x) return ya + (a.x - x) * (0.22 + i * 0.04);
+    if (x > b.x) return yb + (x - b.x) * (0.14 - i * 0.03);
+    const k = (x - a.x) / (b.x - a.x);
+    return ya + (yb - ya) * k + (30 + i * 6) * 4 * k * (1 - k);
+  }
+  function lines(x: number, y: number): Spot | null {
+    for (const p of POLES) {
+      if (Math.abs(x - p.x) < 5 && y > p.top && y < STREET + 4) return { t: 0, part: Part.Line };
+      if (Math.abs(x - p.x) < 28 && y > p.top + 8 && y < p.top + 15) return { t: 0, part: Part.Line };
+    }
+    for (let i = 0; i < 3; i++) if (Math.abs(y - wire(x, i)) < 2.8) return { t: 0, part: Part.Line };
+    return null;
+  }
+
+  /** Front to back: the lines, the field, the houses, the low cloud, the mountain. */
+  const scene = (x: number, y: number) =>
+    lines(x, y) ?? field(x, y) ?? house(x, y) ?? lowCloud(x, y) ?? mountain(x, y);
+
+  /**
+   * A drifting cloud: its own small tone map, with the scene's two sizes of cell (fine cells,
+   * and tiles of 2×2 carrying 雲 or 霞), so it takes the same effect as the mountain.
+   */
+  interface PuffTile {
+    x: number;
+    y: number;
+    t: number;
+    solid: boolean;
+    glyph: number;
+    flags: number;
+    hash: number;
+    hash2: number;
+    heat: number;
+    off: number;
+    wv: number;
+    vis: boolean;
+    k: number;
+  }
+  interface Puff {
+    cells: { x: number; y: number; t: number; tile: number; k: number }[];
+    tiles: PuffTile[];
+    y: number;
+    x0: number;
+    speed: number;
+    /** Where it is now, updated every frame. */
+    x: number;
+  }
+  function puff(seed: number, scale: number) {
+    // A few overlapping ellipses with a flat underside: light on top, lavender beneath.
+    const blobs = Array.from({ length: 3 + Math.floor(hash(seed, 1) * 3) }, (_, i) => ({
+      x: (i - 1) * 26 * scale + hash(seed, i + 2) * 18 * scale,
+      y: -hash(seed, i + 9) * 14 * scale,
+      r: (16 + hash(seed, i + 20) * 14) * scale,
+    }));
+    const cells: Puff['cells'] = [];
+    const tiles: PuffTile[] = [];
+    const index = new Map<string, number>();
+    const votes: number[][] = [];
+    for (let gy = -12; gy <= 4; gy++) {
+      for (let gx = -16; gx <= 22; gx++) {
+        const x = gx * P;
+        const y = gy * P;
+        if (y > 6 * scale) continue;
+        if (!blobs.some((b) => ((x - b.x) / (b.r * 1.5)) ** 2 + ((y - b.y) / b.r) ** 2 < 1)) continue;
+        const t = y > 0 ? 2 : 5;
+        const tx = Math.floor(gx / 2);
+        const ty = Math.floor(gy / 2);
+        const key = `${tx},${ty}`;
+        let at = index.get(key);
+        if (at === undefined) {
+          at = tiles.length;
+          index.set(key, at);
+          const a = hash(seed * 31 + tx * 7, ty * 13 + 1);
+          const b = hash(seed * 17 + tx * 5, ty * 3 + 7);
+          let flags = 0;
+          if (a < 0.6) flags |= 1;
+          if (noise(tx * 0.42 + seed, ty * 0.42) > 0.6 && b > 0.25) flags |= 2;
+          if (b > 0.965) flags |= 4;
+          tiles.push({ x: tx * CELL, y: ty * CELL, t: 5, solid: false, glyph: Math.floor(hash(tx + seed, ty + 17) * 16), flags, hash: a, hash2: b, heat: 0, off: 0, wv: 0, vis: false, k: 0 });
+          votes.push([0, 0, 0, 0, 0, 0]);
+        }
+        votes[at][t]++;
+        cells.push({ x, y, t, tile: at, k: 0 });
+      }
+    }
+    tiles.forEach((tile, i) => {
+      const v = votes[i];
+      const count = v.reduce((a, b) => a + b, 0);
+      tile.solid = count >= 3;
+      tile.t = v.indexOf(Math.max(...v));
+    });
+    return { cells, tiles };
+  }
+
+  function init() {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-fuji]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ── state rebuilt with the size ── */
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let S = 1; // px per art unit
+    let OX = 0; // art origin, px
+    let OY = 0;
+    let COLS = 0;
+    let CC = 0;
+    let CR = 0;
+    let fineX: Float32Array, fineY: Float32Array, fineT: Int8Array, fineQ: Int32Array;
+    let NF = 0;
+    let cCnt: Uint8Array, cTone: Int8Array, cPart: Uint8Array, cHash: Float32Array, cHash2: Float32Array, cGlyph: Uint8Array, cFlags: Uint8Array;
+    let heat: Float32Array, OFF: Float32Array, WV: Float32Array, VIS: Uint8Array;
+    let active: number[] = [];
+    let solid: number[] = [];
+    let bucketF: Int32Array[] = [];
+    let bucketC: Int32Array[] = [];
+    const nBF = new Int32Array(7);
+    const nBC = new Int32Array(7);
+    let atlas: HTMLCanvasElement | null = null;
+    let tile_ = 8;
+    /** Scene x → grid x. */
+    let shift = 0;
+    let puffs: Puff[] = [];
+
+    const qx = (q: number) => (q % CC) * CELL;
+    const qy = (q: number) => Math.floor(q / CC) * CELL;
+
+    function build() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas!.clientWidth;
+      H = canvas!.clientHeight;
+      canvas!.width = Math.round(W * dpr);
+      canvas!.height = Math.round(H * dpr);
+      // Fit the picture's height, but keep the mountain's core across the width on narrow screens.
+      S = Math.min(H / AH, W / CORE);
+      COLS = Math.ceil(W / (S * P) / 2) * 2 + 2;
+      CC = COLS / 2;
+      CR = ROWS / 2;
+      OX = (W - COLS * P * S) / 2;
+      OY = H - AH * S; // the picture sits on the bottom edge; the sky fills what's above
+      shift = (COLS * P) / 2 - MID;
+
+      // Tone map, one fine cell at a time.
+      const F = new Int8Array(COLS * ROWS).fill(-1);
+      const part = new Uint8Array(COLS * ROWS);
+      for (let gy = 0; gy < ROWS; gy++) {
+        for (let gx = 0; gx < COLS; gx++) {
+          const got = scene(gx * P + P / 2 - shift, gy * P + P / 2);
+          if (!got) continue;
+          F[gy * COLS + gx] = got.t;
+          part[gy * COLS + gx] = got.part;
+        }
+      }
+
+      const fx: number[] = [];
+      const fy: number[] = [];
+      const ft: number[] = [];
+      const fq: number[] = [];
+      cCnt = new Uint8Array(CC * CR);
+      cTone = new Int8Array(CC * CR);
+      cPart = new Uint8Array(CC * CR);
+      const votes = new Uint8Array(CC * CR * 6);
+      const partVotes = new Uint8Array(CC * CR * 8);
+      for (let gy = 0; gy < ROWS; gy++) {
+        for (let gx = 0; gx < COLS; gx++) {
+          const t = F[gy * COLS + gx];
+          if (t < 0) continue;
+          const q = (gy >> 1) * CC + (gx >> 1);
+          fx.push(gx * P);
+          fy.push(gy * P);
+          ft.push(t);
+          fq.push(q);
+          cCnt[q]++;
+          votes[q * 6 + t]++;
+          partVotes[q * 8 + part[gy * COLS + gx]]++;
+        }
+      }
+      for (let q = 0; q < CC * CR; q++) {
+        let best = 0;
+        for (let k = 1; k < 6; k++) if (votes[q * 6 + k] > votes[q * 6 + best]) best = k;
+        cTone[q] = best;
+        let bp = 0;
+        for (let k = 1; k < 8; k++) if (partVotes[q * 8 + k] > partVotes[q * 8 + bp]) bp = k;
+        cPart[q] = bp;
+      }
+      fineX = Float32Array.from(fx);
+      fineY = Float32Array.from(fy);
+      fineT = Int8Array.from(ft);
+      fineQ = Int32Array.from(fq);
+      NF = fineX.length;
+
+      active = [];
+      solid = [];
+      for (let q = 0; q < CC * CR; q++) {
+        if (cCnt[q]) active.push(q);
+        if (cCnt[q] >= 3) solid.push(q);
+      }
+      // Each tile's character: a kanji of its part (60%), an outline in patches, a dot now and then, some ticking.
+      cHash = new Float32Array(CC * CR);
+      cHash2 = new Float32Array(CC * CR);
+      cGlyph = new Uint8Array(CC * CR);
+      cFlags = new Uint8Array(CC * CR);
+      for (const q of active) {
+        const x = q % CC;
+        const y = Math.floor(q / CC);
+        const a = hash(x * 7 + 3, y * 13 + 1);
+        const b = hash(x * 5 + 11, y * 3 + 7);
+        cHash[q] = a;
+        cHash2[q] = b;
+        cGlyph[q] = Math.floor(hash(x + 91, y + 17) * 16);
+        let f = 0;
+        if (a < 0.6) f |= 1;
+        if (noise(x * 0.42 + 4, y * 0.42) > 0.6 && b > 0.25) f |= 2;
+        if (b > 0.965) f |= 4;
+        if (hash(x + 5, y + 55) < 0.16) f |= 8;
+        cFlags[q] = f;
+      }
+      heat = new Float32Array(CC * CR);
+      OFF = new Float32Array(CC * CR);
+      WV = new Float32Array(CC * CR);
+      VIS = new Uint8Array(CC * CR);
+      bucketF = Array.from({ length: 7 }, () => new Int32Array(NF));
+      bucketC = Array.from({ length: 7 }, () => new Int32Array(solid.length));
+
+      // Clouds behind the mountain: two layers, the far one smaller and slower.
+      const span = COLS * P;
+      puffs = Array.from({ length: 7 }, (_, i) => {
+        const far = i % 2 === 0;
+        const scale = far ? 0.7 : 1;
+        return {
+          ...puff(i * 17 + 3, scale),
+          x: 0,
+          y: (far ? 70 : 150) + hash(i, 40) * (far ? 60 : 90),
+          x0: (i / 7) * (span + 240) + hash(i, 50) * 60,
+          speed: far ? 3.2 : 6,
+        };
+      });
+
+      // Kanji drawn once per size, at the device's resolution.
+      tile_ = Math.max(6, Math.ceil(CELL * S * dpr));
+      atlas = document.createElement('canvas');
+      atlas.width = tile_ * GLYPHS.length;
+      atlas.height = tile_;
+      const a = atlas.getContext('2d')!;
+      a.font = `600 ${Math.round(tile_ * 0.74)}px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif`;
+      a.textAlign = 'center';
+      a.textBaseline = 'middle';
+      a.fillStyle = PAL[0];
+      GLYPHS.forEach((g, i) => a.fillText(g, i * tile_ + tile_ / 2, tile_ / 2 + tile_ * 0.02));
+    }
+
+    /* ── input ── */
+    const ptr = { x: -999, y: -999, on: false, last: -1e9 };
+    let down: { x: number; y: number; t: number; moved: number } | null = null;
+    const waves: { x: number; y: number; t: number }[] = [];
+    const toArt = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      return { x: (e.clientX - box.left - OX) / S, y: (e.clientY - box.top - OY) / S };
+    };
+    function warm(x: number, y: number, amount: number, radius: number) {
+      for (const q of active) {
+        const dx = qx(q) + 5.5 - x;
+        const dy = qy(q) + 5.5 - y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > radius * radius) continue;
+        const f = 1 - Math.sqrt(d2) / radius;
+        heat[q] = Math.min(3.4, heat[q] + f * f * amount);
+      }
+      for (const c of puffs) {
+        for (const tile of c.tiles) {
+          const dx = c.x + tile.x + 5.5 - x;
+          const dy = c.y + tile.y + 5.5 - y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > radius * radius) continue;
+          const f = 1 - Math.sqrt(d2) / radius;
+          tile.heat = Math.min(3.4, tile.heat + f * f * amount);
+        }
+      }
+    }
+    const pulse = (x: number, y: number) => {
+      waves.push({ x, y, t: performance.now() / 1000 });
+      if (waves.length > 5) waves.shift();
+    };
+
+    /* ── sound: a koto under the pointer, a temple bell on the pulse ── */
+    let ac: AudioContext | null = null;
+    let bus: GainNode | null = null;
+    const strings = new Map<number, AudioBuffer>();
+    let lastNote = -1;
+    let lastNoteAt = 0;
+    let travel = 0;
+    // Miyako-bushi (the In scale) on D: D E♭ G A B♭, three octaves.
+    const SCALE = [146.83, 155.56, 196, 220, 233.08, 293.66, 311.13, 392, 440, 466.16, 587.33, 622.25, 783.99, 880];
+    function audio() {
+      if (ac) return ac;
+      const AC = window.AudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      const master = ac.createGain();
+      master.gain.value = 0.45;
+      const tone = ac.createBiquadFilter();
+      tone.type = 'lowpass';
+      tone.frequency.value = 4200;
+      bus = ac.createGain();
+      // A wide, dark echo, like a room of paper and wood.
+      const delay = ac.createDelay(1);
+      delay.delayTime.value = 0.41;
+      const feedback = ac.createGain();
+      feedback.gain.value = 0.28;
+      const damp = ac.createBiquadFilter();
+      damp.type = 'lowpass';
+      damp.frequency.value = 1400;
+      const wet = ac.createGain();
+      wet.gain.value = 0.32;
+      bus.connect(tone);
+      bus.connect(delay);
+      delay.connect(damp);
+      damp.connect(feedback);
+      feedback.connect(delay);
+      damp.connect(wet);
+      wet.connect(tone);
+      tone.connect(master);
+      master.connect(ac.destination);
+      return ac;
+    }
+    const ready = () => !!ac && !!bus && ac.state === 'running' && isSoundOn();
+    /** A plucked string (Karplus–Strong), rendered once per note. */
+    function string(freq: number) {
+      const cached = strings.get(freq);
+      if (cached) return cached;
+      const rate = ac!.sampleRate;
+      const length = Math.floor(rate * 1.8);
+      const buffer = ac!.createBuffer(1, length, rate);
+      const out = buffer.getChannelData(0);
+      const n = Math.round(rate / freq);
+      const loop = new Float32Array(n);
+      // A soft pick: noise, smoothed.
+      let last = 0;
+      for (let i = 0; i < n; i++) loop[i] = last = last * 0.4 + (Math.random() * 2 - 1) * 0.6;
+      for (let i = 0, j = 0; i < length; i++) {
+        const next = (j + 1) % n;
+        out[i] = loop[j];
+        loop[j] = (loop[j] + loop[next]) * 0.5 * 0.9965;
+        j = next;
+      }
+      strings.set(freq, buffer);
+      return buffer;
+    }
+    function pluck(freq: number, vel: number, pan: number) {
+      if (!ready()) return;
+      const src = ac!.createBufferSource();
+      src.buffer = string(freq);
+      const g = ac!.createGain();
+      g.gain.value = vel;
+      const p = ac!.createStereoPanner();
+      p.pan.value = clamp(pan, -0.8, 0.8);
+      src.connect(g);
+      g.connect(p);
+      p.connect(bus!);
+      src.start();
+    }
+    /** Sine partials with their own decays; pairs a hair apart so the bell beats as it fades. */
+    function partials(base: number, list: [number, number, number][], pan: number, attack = 0.005) {
+      if (!ready()) return;
+      const t = ac!.currentTime;
+      const p = ac!.createStereoPanner();
+      p.pan.value = clamp(pan, -0.8, 0.8);
+      p.connect(bus!);
+      for (const [ratio, amp, decay] of list) {
+        for (const detune of [-0.35, 0.35]) {
+          const o = ac!.createOscillator();
+          o.frequency.value = base * ratio + detune;
+          const g = ac!.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(amp / 2, t + attack);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+          o.connect(g);
+          g.connect(p);
+          o.start(t);
+          o.stop(t + decay + 0.05);
+        }
+      }
+    }
+    /** A temple bell (bonshō): a low hum and inharmonic partials, long and slow. */
+    const templeBell = (pan: number) =>
+      partials(
+        98,
+        [
+          [0.5, 0.05, 5.5],
+          [1, 0.11, 4.5],
+          [1.19, 0.05, 3.6],
+          [1.56, 0.04, 3],
+          [2, 0.035, 2.6],
+          [2.51, 0.02, 2],
+          [3.01, 0.012, 1.6],
+        ],
+        pan * 0.4,
+        0.02,
+      );
+    function ring(p: { x: number; y: number }, speed: number) {
+      if (!ready()) return;
+      const cx = Math.floor(p.x / CELL);
+      const cy = Math.floor(p.y / CELL);
+      if (cx < 0 || cy < 0 || cx >= CC || cy >= CR || !cCnt[cy * CC + cx]) return; // only the picture sounds
+      travel += speed;
+      const idx = clamp(Math.floor((1 - p.y / AH) * 11) + (Math.floor(p.x / 140) % 3), 0, SCALE.length - 1);
+      const now = performance.now();
+      if (now - lastNoteAt < 110 || (idx === lastNote && travel < 70)) return;
+      lastNote = idx;
+      lastNoteAt = now;
+      travel = 0;
+      pluck(SCALE[idx], 0.16 + Math.min(0.12, speed * 0.006), (p.x / (COLS * P)) * 2 - 1);
+    }
+    const unlock = () => {
+      if (!isSoundOn()) return;
+      const a = audio();
+      if (a && a.state === 'suspended') a.resume();
+    };
+
+    canvas.onpointerdown = (e) => {
+      unlock();
+      const p = toArt(e);
+      Object.assign(ptr, { x: p.x, y: p.y, on: true, last: performance.now() });
+      down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove = (e) => {
+      const p = toArt(e);
+      if (down) down.moved = Math.max(down.moved, Math.hypot(e.clientX - down.x, e.clientY - down.y));
+      const speed = Math.hypot(p.x - ptr.x, p.y - ptr.y);
+      warm(p.x, p.y, 0.5 + Math.min(1.2, speed * 0.04), 62);
+      ring(p, speed);
+      Object.assign(ptr, { x: p.x, y: p.y, on: true, last: performance.now() });
+    };
+    canvas.onpointerup = (e) => {
+      if (down && down.moved <= 4 && performance.now() - down.t < 600) {
+        const p = toArt(e);
+        pulse(p.x, p.y);
+        templeBell((p.x / (COLS * P)) * 2 - 1);
+      }
+      down = null;
+      if (e.pointerType !== 'mouse') ptr.on = false;
+    };
+    canvas.onpointercancel = () => {
+      down = null;
+      ptr.on = false;
+    };
+    canvas.onpointerleave = () => (ptr.on = false);
+
+    /* ── birds: a small flock crosses the sky now and then ── */
+    interface Bird {
+      x: number;
+      y: number;
+      ph: number;
+      vy: number;
+    }
+    let flock: Bird[] = [];
+    let nextFlock = 2.5;
+    function launch(now: number) {
+      const n = 4 + Math.floor(Math.random() * 4);
+      const fromLeft = Math.random() < 0.5;
+      const y = 60 + Math.random() * 120;
+      flock = Array.from({ length: n }, (_, i) => ({
+        // A loose V: each bird a little behind and to the side of the one ahead.
+        x: fromLeft ? -40 - i * 16 : COLS * P + 40 + i * 16,
+        y: y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 9 + Math.random() * 4,
+        ph: Math.random() * 6,
+        vy: 0,
+      }));
+      flockDir = fromLeft ? 1 : -1;
+      nextFlock = now + 22 + Math.random() * 16;
+    }
+    let flockDir = 1;
+    const WING_UP = [
+      [-2, -1],
+      [-1, 0],
+      [0, 0],
+      [1, 0],
+      [2, -1],
+    ];
+    const WING_DOWN = [
+      [-2, 1],
+      [-1, 0],
+      [0, 0],
+      [1, 0],
+      [2, 1],
+    ];
+
+    /* ── frame ── */
+    const T0 = performance.now();
+    let prev = T0;
+    let lastAuto = 0;
+    let raf = 0;
+
+    function waveAt(x: number, y: number, now: number) {
+      let w = 0;
+      for (const v of waves) {
+        const age = now - v.t;
+        if (age > 1.9) continue;
+        const d = Math.hypot(x - v.x, y - v.y) - age * 560;
+        w += Math.exp((-d * d) / 2100) * (1 - age / 1.9);
+      }
+      return w;
+    }
+
+    function frame(nowMs: number) {
+      raf = requestAnimationFrame(frame);
+      const now = nowMs / 1000;
+      const dt = Math.min(0.05, (nowMs - prev) / 1000);
+      prev = nowMs;
+      const t = still ? 0 : (nowMs - T0) / 1000;
+      // The picture comes in from the bottom in ~1.7 s.
+      const reveal = still ? 9 : t / 1.7;
+      const idle = nowMs - ptr.last > 3200;
+      const waving = waves.length > 0 && now - waves[waves.length - 1].t < 1.9;
+
+      // Autopilot: a slow wander keeps it warm when nobody's touching it, with a pulse now and then.
+      if (idle && !still) {
+        const cw = COLS * P;
+        const gx = cw / 2 + cw * 0.3 * Math.sin(t * 0.31 + 1.2) * Math.cos(t * 0.11);
+        const gy = AH * 0.55 + AH * 0.32 * Math.sin(t * 0.23);
+        warm(gx, gy, 5.5 * dt, 70);
+        if (now - lastAuto > 9 && reveal > 2) {
+          lastAuto = now;
+          const q = solid[Math.floor(Math.random() * solid.length)];
+          pulse(qx(q), qy(q));
+        }
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = SKY;
+      ctx.fillRect(0, 0, W, H);
+      ctx.setTransform(dpr * S, 0, 0, dpr * S, dpr * OX, dpr * OY);
+
+      // Clouds behind everything, drifting left forever, with the mountain's effect.
+      const decay = Math.exp(-dt * 2.1);
+      const span = COLS * P + 240;
+      for (const c of puffs) {
+        c.x = ((((c.x0 - t * c.speed) % span) + span) % span) - 120;
+        for (const tile of c.tiles) {
+          const wx = c.x + tile.x + 5.5;
+          const wy = c.y + tile.y + 5.5;
+          const n =
+            0.62 * noise(wx * 0.016 + t * 0.12, wy * 0.016 - t * 0.07) +
+            0.38 * noise(wx * 0.045 - t * 0.2, wy * 0.045 + 9.1 + t * 0.05);
+          tile.off = (n - 0.5) * 1.25 + 0.3 + tile.heat;
+          tile.heat *= decay;
+          tile.wv = waving ? Math.min(1, waveAt(wx, wy, now)) : 0;
+          tile.vis = reveal > (1 - wy / AH) * 0.78 + tile.hash * 0.22;
+          let e = tile.t + tile.off + (tile.hash2 - 0.5) * 0.55;
+          if (tile.wv) e += (5 - 2 * e) * tile.wv;
+          tile.k = e < 0 ? 0 : e > 6 ? 6 : Math.round(e);
+        }
+        for (const cell of c.cells) {
+          const tile = c.tiles[cell.tile];
+          let e = cell.t + tile.off;
+          if (tile.wv) e += (5 - 2 * e) * tile.wv;
+          cell.k = tile.vis ? (e < 0 ? 0 : e > 6 ? 6 : Math.round(e)) : -1;
+        }
+      }
+      for (let k = 0; k < 7; k++) {
+        ctx.fillStyle = PAL[k];
+        for (const c of puffs) for (const cell of c.cells) if (cell.k === k) ctx.fillRect(c.x + cell.x, c.y + cell.y, P + 0.3, P + 0.3);
+        for (const c of puffs) for (const tile of c.tiles) if (tile.solid && tile.vis && tile.k === k) ctx.fillRect(c.x + tile.x, c.y + tile.y, CELL + 0.3, CELL + 0.3);
+      }
+      ctx.beginPath();
+      {
+        const fast = Math.floor(t * 14);
+        const set = SETS[Part.Cloud];
+        for (const c of puffs) {
+          for (const tile of c.tiles) {
+            if (!tile.solid || !tile.vis || tile.k < 1) continue;
+            const x = c.x + tile.x;
+            const y = c.y + tile.y;
+            if (tile.flags & 2) ctx.rect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
+            if (tile.flags & 4) {
+              ctx.drawImage(atlas!, DOT_AT * tile_, 0, tile_, tile_, x, y, CELL, CELL);
+              continue;
+            }
+            if (!(tile.flags & 1)) continue;
+            let g = tile.glyph;
+            if (tile.heat > 0.35 || tile.wv > 0.2) g += fast * 5 + Math.floor(tile.hash * 97);
+            ctx.drawImage(atlas!, set[g % set.length] * tile_, 0, tile_, tile_, x, y, CELL, CELL);
+          }
+        }
+      }
+      ctx.strokeStyle = PAL[0];
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Birds, between the clouds and the mountain.
+      if (!still) {
+        if (!flock.length && t > nextFlock) launch(t);
+        ctx.fillStyle = PAL[0];
+        for (const b of flock) {
+          // They lift away from the pointer.
+          if (ptr.on && Math.hypot(b.x - ptr.x, b.y - ptr.y) < 90) b.vy -= 60 * dt;
+          b.vy *= 0.97;
+          b.x += flockDir * 58 * dt;
+          b.y += b.vy * dt + Math.sin(t * 1.4 + b.ph) * 0.15;
+          const wings = Math.sin(t * 9 + b.ph) > 0 ? WING_UP : WING_DOWN;
+          for (const [cx, cy] of wings) ctx.fillRect(b.x + cx * 3, b.y + cy * 3, 3.2, 3.2);
+        }
+        if (flock.length && flock.every((b) => b.x < -80 || b.x > COLS * P + 80 || b.y < -40)) flock = [];
+      }
+
+      // Per tile: drifting noise + heat, the pulse, reveal.
+      for (const q of active) {
+        const cx = qx(q) + 5.5;
+        const cy = qy(q) + 5.5;
+        const n =
+          0.62 * noise(cx * 0.016 + t * 0.12, cy * 0.016 - t * 0.07) +
+          0.38 * noise(cx * 0.045 - t * 0.2, cy * 0.045 + 9.1 + t * 0.05);
+        OFF[q] = (n - 0.5) * 1.25 + 0.3 + heat[q];
+        heat[q] *= decay;
+        WV[q] = waving ? Math.min(1, waveAt(cx, cy, now)) : 0;
+        VIS[q] = reveal > (1 - cy / AH) * 0.78 + cHash[q] * 0.22 ? 1 : 0;
+      }
+
+      // Soft outline: fine cells.
+      nBF.fill(0);
+      for (let j = 0; j < NF; j++) {
+        const q = fineQ[j];
+        if (!VIS[q]) continue;
+        let e = fineT[j] + OFF[q];
+        const w = WV[q];
+        if (w) e += (5 - 2 * e) * w;
+        const k = e < 0 ? 0 : e > 6 ? 6 : Math.round(e);
+        bucketF[k][nBF[k]++] = j;
+      }
+      for (let k = 0; k < 7; k++) {
+        ctx.fillStyle = PAL[k];
+        const b = bucketF[k];
+        for (let i = 0; i < nBF[k]; i++) ctx.fillRect(fineX[b[i]], fineY[b[i]], P + 0.3, P + 0.3);
+      }
+
+      // Tiles.
+      nBC.fill(0);
+      for (const q of solid) {
+        if (!VIS[q]) continue;
+        let e = cTone[q] + OFF[q] + (cHash2[q] - 0.5) * 0.55;
+        const w = WV[q];
+        if (w) e += (5 - 2 * e) * w;
+        const k = e < 0 ? 0 : e > 6 ? 6 : Math.round(e);
+        bucketC[k][nBC[k]++] = q;
+      }
+      for (let k = 0; k < 7; k++) {
+        ctx.fillStyle = PAL[k];
+        const b = bucketC[k];
+        for (let i = 0; i < nBC[k]; i++) ctx.fillRect(qx(b[i]), qy(b[i]), CELL + 0.3, CELL + 0.3);
+      }
+
+      // Kanji and outlines (none on the darkest tiles, where they wouldn't show).
+      ctx.beginPath();
+      const tick = Math.floor(t * 2.2);
+      const fast = Math.floor(t * 14);
+      for (let k = 1; k < 7; k++) {
+        const b = bucketC[k];
+        for (let i = 0; i < nBC[k]; i++) {
+          const q = b[i];
+          const f = cFlags[q];
+          const x = qx(q);
+          const y = qy(q);
+          if (f & 2) ctx.rect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
+          if (f & 4) {
+            ctx.drawImage(atlas!, DOT_AT * tile_, 0, tile_, tile_, x, y, CELL, CELL);
+            continue;
+          }
+          if (!(f & 1)) continue;
+          const set = SETS[cPart[q]];
+          if (!set) continue;
+          let g = cGlyph[q];
+          // Warm tiles spin through their kanji; a few tick over slowly on their own.
+          if (heat[q] > 0.35 || WV[q] > 0.2) g += fast * 5 + Math.floor(cHash[q] * 97);
+          else if (f & 8) g += Math.floor(tick + cHash2[q] * 40) * 3;
+          const at = set[g % set.length];
+          ctx.drawImage(atlas!, at * tile_, 0, tile_, tile_, x, y, CELL, CELL);
+        }
+      }
+      ctx.strokeStyle = PAL[0];
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      if (still) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+
+    const start = () => {
+      if (raf || document.hidden) return;
+      prev = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const onVisible = () => (document.hidden ? stop() : start());
+
+    build();
+    start();
+    // Rebuild when the screen changes size (a still picture redraws once).
+    let resizeTimer = 0;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        build();
+        if (still) start();
+      }, 100);
+    });
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', onVisible);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        stop();
+        observer.disconnect();
+        clearTimeout(resizeTimer);
+        document.removeEventListener('visibilitychange', onVisible);
+        ac?.close();
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

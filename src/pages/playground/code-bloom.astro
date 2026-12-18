@@ -1,0 +1,1143 @@
+---
+/**
+ * Code Bloom: a small bunch of flowers drawn with fragments of code on tonal bars, one
+ * row of bars per line of type: a daisy, a tulip, a cosmos, a bud and a few blades of
+ * grass. Each flower sways on its own spring, leaning a little towards the pointer (or
+ * with the wind when it's away): the head moves as one piece and tilts, the stem bends
+ * under it, each row a beat behind the one above. Brushing a flower nudges it and
+ * rewrites the code under the pointer; a click (or B) brings a new bloom of colours.
+ *
+ * After Koshish Shrestha's Code Trail (koshish.dev/ranch/code-trail): the torn bars,
+ * the tonal HSL steps, the ghosted text and the chained follow come from there; the
+ * flowers, the code they are written in and the brushing are new. No credit on the page
+ * for now (Joel, Dec 18, 2026: only the effect).
+ */
+import Project from '../../layouts/Project.astro';
+import noise from '../../assets/playground/noise.png';
+---
+
+<Project
+  title="Code Bloom"
+  description="A bunch of flowers written in fragments of code on tonal bars. They lean after your cursor, rewrite themselves where you brush them and bloom in new colours on click."
+>
+  <section class="cb" style={`--noise: url(${noise.src})`}>
+    <div class="frame">
+      <div
+        class="stage"
+        data-stage
+        role="img"
+        aria-label="Flowers drawn with highlighted fragments of code, swaying after the pointer, with a butterfly flying between them"
+      >
+      </div>
+      <button type="button" class="grey" role="switch" aria-checked="false" data-grey>
+        <span class="grey-label">Greyscale</span>
+        <span class="track" aria-hidden="true"><span class="knob"></span></span>
+      </button>
+    </div>
+  </section>
+</Project>
+
+<style>
+  .cb {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+    background: #f1f1ee;
+    font-family: var(--font-mono);
+  }
+  /* The flowers live in a container, clear of the floating nav. */
+  .frame {
+    position: absolute;
+    inset: 32px 0 96px;
+    width: min(calc(100vw - 64px), 140dvh);
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid #e4e4df;
+    border-radius: 14px;
+    background: #fbfbf9;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+    /* Touch drags sway the flowers instead of scrolling (the page doesn't scroll). */
+    touch-action: none;
+  }
+  /* A little paper grain. */
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--noise);
+    opacity: 0.035;
+    pointer-events: none;
+  }
+  /* Greyscale switch, in the container's corner. */
+  .grey {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  /* The label in the site's tag style: mono uppercase on an accent wash (Joel). */
+  .grey-label {
+    padding: 4px 6px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+    font: 9px/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .grey:focus-visible {
+    outline: 1px solid #2a2a28;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .track {
+    position: relative;
+    width: 24px;
+    height: 14px;
+    border-radius: 999px;
+    background: #e2e2dd;
+    transition: background-color 0.25s var(--ease-out);
+  }
+  .knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+    transition: transform 0.25s var(--ease-out);
+  }
+  .grey[aria-checked='true'] .track {
+    background: #2a2a28;
+  }
+  .grey[aria-checked='true'] .knob {
+    transform: translateX(10px);
+  }
+  @media (max-width: 720px) {
+    .frame {
+      inset: 12px 0 84px;
+      width: calc(100vw - 24px);
+      border-radius: 12px;
+    }
+  }
+
+  /* Rows and bars are built by the script, so their styles are global to this page. */
+  .stage :global(.row) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 0;
+    will-change: transform;
+  }
+  .stage :global(.wing) {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .stage :global(.bar) {
+    position: absolute;
+    top: 0;
+    white-space: pre;
+    font-family: var(--font-mono);
+    font-kerning: none;
+    transition:
+      background-color 0.5s var(--ease-out),
+      color 0.5s var(--ease-out);
+    transition-delay: var(--delay, 0ms);
+  }
+</style>
+
+<script>
+  import { play } from '../../scripts/sound';
+
+  /** The flowers' own code: what draws them, more or less. */
+  const SNIPPETS = [
+    'r = R * abs(cos(5 * θ / 2)) ** 0.62',
+    'for petal in range(5):',
+    'θ = atan2(x, -y)',
+    'uniform float t;',
+    'stem.bend(wind * h ** 1.8)',
+    'hue = (seed * 37.0) % 360',
+    'leaf = Leaf(span=0.22)',
+    'if d < core: return AMBER',
+    'vec2 p = uv - center;',
+    'float d = length(p);',
+    'petals.push(new Petal(i * TAU / 8))',
+    'wind += noise(t * 0.7)',
+    'const bloom = await open(bud);',
+    '# keep it in the light',
+    '// one petal at a time',
+    'return mix(stem, leaf, s);',
+    'sway = lerp(sway, lean, 0.34)',
+    'def grow(dt):',
+    'for y in range(rows):',
+    'row.x += (goal - row.x) * k',
+    'gl_FragColor = vec4(col, 1.0);',
+    'water(roots, 0.4)',
+    'sun = max(0.0, dot(n, light))',
+    '# 0..1',
+    'seed = random()',
+    'petal.open(t)',
+    'while not bloomed:',
+    'pollen.emit(12)',
+    'col = hsl(hue, 62, 75)',
+    '// fold back at dusk',
+    'export default Flower;',
+    'bud.split(5)',
+    'if wind > 0.6: sway()',
+    'roots = grid.clamp(0, h)',
+    'return petals.map(open)',
+    'tip = center + dir * r',
+    'let s = smoothstep(0.2, 0.8, q);',
+    'leaf.angle = -35deg',
+    'tulip.cup(3, depth=0.065)',
+    'blade.curve(bend * (1 - v) ** 1.6)',
+    'cosmos = Head(petals=8)',
+    'spring.vel *= 0.9',
+  ];
+
+  // Tonal steps, light to dark, and a saturation that peaks in the middle (after Code Trail).
+  const STEPS = [95, 86, 75, 63, 51, 40, 29, 18];
+  /** Greyscale: every tone loses its saturation, nothing else changes. */
+  let grey = false;
+  const tone = (hue: number, step: number, shift = 0) => {
+    const l = STEPS[Math.max(0, Math.min(STEPS.length - 1, Math.round(step)))];
+    const s = grey ? 0 : Math.max(24, 74 - Math.abs(l - 57) * 0.42);
+    return `hsl(${(((hue + shift) % 360) + 360) % 360} ${s.toFixed(0)}% ${l}%)`;
+  };
+
+  /** Petal hues: magenta, coral, violet, blue, amber, pink. Each flower takes its own, a click moves them all on. */
+  const BLOOMS = [322, 8, 268, 214, 36, 344];
+  const STEM = 148;
+  const LEAF = 104;
+
+  type Part = 'petal' | 'center' | 'leaf' | 'stem';
+  interface Hit {
+    part: Part;
+    /** 0 at the part's root, 1 at its tip: lighter towards the tip. */
+    q: number;
+    /** Which petal or leaf: runs split where it changes, so neighbours read apart. */
+    k: number;
+    /** Tone offset in steps, per petal or leaf. */
+    tone: number;
+  }
+  /** Shapes work in units of the flower's own height: v runs 0 (top) to 1 (root), u sideways from its stem. */
+  interface Kind {
+    hit: (u: number, v: number) => Hit | null;
+    /** The head's centre and radius: its rows move as one piece. None for grass. */
+    head?: { v: number; r: number };
+  }
+
+  const TAU = Math.PI * 2;
+  /** Alternate light and dark petals, a little uneven. */
+  const petalTone = (k: number) => (k % 2) * 1.2 + (k % 3) * 0.25;
+
+  function radial(u: number, v: number, hv: number, r: number, core: number, petals: number, width: number): Hit | null {
+    const dv = v - hv;
+    const d = Math.hypot(u, dv);
+    if (d < core) return { part: 'center', q: d / core, k: 0, tone: 0 };
+    if (d >= r) return null;
+    const theta = Math.atan2(u, -dv);
+    // `petals` lobes, one pointing up; the exponent sets how wide each petal is.
+    const reach = r * Math.abs(Math.cos((petals * theta) / 2)) ** width;
+    if (d >= reach) return null;
+    const k = ((Math.round(theta / (TAU / petals)) % petals) + petals) % petals;
+    return { part: 'petal', q: d / reach, k, tone: petalTone(k) };
+  }
+
+  interface Leaf {
+    v: number;
+    dir: [number, number];
+    len: number;
+    wid: number;
+  }
+  function leaf(u: number, v: number, at: Leaf, stemU: number, k: number): Hit | null {
+    const pu = u - stemU;
+    const pv = v - at.v;
+    const s = (pu * at.dir[0] + pv * at.dir[1]) / at.len;
+    if (s <= 0 || s >= 1) return null;
+    const t = Math.abs(-pu * at.dir[1] + pv * at.dir[0]);
+    if (t >= at.wid * Math.sin(Math.PI * s) ** 0.8) return null;
+    return { part: 'leaf', q: s, k: 10 + k, tone: k * 0.6 };
+  }
+
+  function stem(u: number, v: number, top: number, curve: (v: number) => number, w0: number, w1: number): Hit | null {
+    if (v <= top) return null;
+    const q = (v - top) / (1 - top);
+    if (Math.abs(u - curve(v)) >= w0 + (w1 - w0) * q) return null;
+    return { part: 'stem', q, k: 20, tone: 0 };
+  }
+
+  function withLeaves(u: number, v: number, leaves: Leaf[], curve: (v: number) => number): Hit | null {
+    for (const [i, l] of leaves.entries()) {
+      const got = leaf(u, v, l, curve(l.v), i);
+      if (got) return got;
+    }
+    return null;
+  }
+
+  /** A daisy: five wide petals, a big amber core, two leaves. */
+  function daisy(): Kind {
+    const curve = (v: number) => 0.03 * Math.sin((v - 0.3) * 3.4);
+    const leaves: Leaf[] = [
+      { v: 0.7, dir: [-0.83, -0.56], len: 0.25, wid: 0.065 },
+      { v: 0.84, dir: [0.86, -0.51], len: 0.2, wid: 0.055 },
+    ];
+    return {
+      head: { v: 0.3, r: 0.29 },
+      hit: (u, v) =>
+        radial(u, v, 0.3, 0.29, 0.085, 5, 0.62) ?? withLeaves(u, v, leaves, curve) ?? stem(u, v, 0.36, curve, 0.02, 0.028),
+    };
+  }
+
+  /** A cosmos: eight slender petals, a small core, one leaf. */
+  function cosmos(): Kind {
+    const curve = (v: number) => -0.035 * Math.sin((v - 0.26) * 3);
+    const leaves: Leaf[] = [{ v: 0.66, dir: [0.8, -0.6], len: 0.22, wid: 0.05 }];
+    return {
+      head: { v: 0.27, r: 0.25 },
+      hit: (u, v) =>
+        radial(u, v, 0.27, 0.26, 0.065, 8, 0.8) ?? withLeaves(u, v, leaves, curve) ?? stem(u, v, 0.31, curve, 0.016, 0.022),
+    };
+  }
+
+  /** A tulip: a cup of three pointed petals (the front one lighter), two long leaves. */
+  function tulip(): Kind {
+    const w = 0.2;
+    const curve = (v: number) => 0.015 * Math.sin((v - 0.32) * 4);
+    const leaves: Leaf[] = [
+      { v: 0.8, dir: [-0.34, -0.94], len: 0.42, wid: 0.06 },
+      { v: 0.88, dir: [0.4, -0.92], len: 0.34, wid: 0.055 },
+    ];
+    return {
+      head: { v: 0.2, r: 0.17 },
+      hit(u, v) {
+        if (Math.abs(u) < w) {
+          // Three tips (centre and both sides) with dips between them, a round bottom.
+          const top = 0.04 + 0.09 * (1 - Math.abs(Math.cos((1.5 * Math.PI * u) / w)));
+          const bottom = 0.2 + 0.16 * Math.sqrt(1 - (u / w) ** 2);
+          if (v > top && v < bottom) {
+            const k = Math.abs(u) < w / 3 ? 0 : u < 0 ? 1 : 2;
+            return { part: 'petal', q: 1 - (v - top) / (bottom - top), k, tone: [0, 1.4, 0.9][k] };
+          }
+        }
+        return withLeaves(u, v, leaves, curve) ?? stem(u, v, 0.34, curve, 0.022, 0.028);
+      },
+    };
+  }
+
+  /** A closed bud: a pointed teardrop in two tones over green sepals, one leaf. */
+  function bud(): Kind {
+    const curve = (v: number) => 0.02 * Math.sin((v - 0.3) * 3.6);
+    const leaves: Leaf[] = [{ v: 0.7, dir: [0.82, -0.57], len: 0.26, wid: 0.06 }];
+    return {
+      head: { v: 0.2, r: 0.16 },
+      hit(u, v) {
+        const s = (v - 0.03) / 0.32;
+        if (s > 0 && s < 1) {
+          const half = 0.17 * Math.sin(Math.PI * Math.min(1, s * 1.1)) ** 0.8 * (0.3 + 0.7 * s);
+          if (Math.abs(u) < half) {
+            if (s > 0.78) return { part: 'leaf', q: 1 - s, k: 9, tone: 1 };
+            const k = u < 0 ? 0 : 1;
+            return { part: 'petal', q: 1 - s * 0.8, k, tone: k * 1.2 };
+          }
+        }
+        return withLeaves(u, v, leaves, curve) ?? stem(u, v, 0.33, curve, 0.024, 0.03);
+      },
+    };
+  }
+
+  /** A blade of grass, tapering to a curved tip. */
+  function grass(bend: number): Kind {
+    return {
+      hit(u, v) {
+        const centre = bend * (1 - v) ** 1.6;
+        if (Math.abs(u - centre) >= 0.12 * v ** 0.9) return null;
+        return { part: 'leaf', q: 1 - v, k: 30, tone: bend > 0 ? 0.6 : 0 };
+      },
+    };
+  }
+
+  /**
+   * A butterfly seen from above, in units of its height: big upper wings tilted out,
+   * small lower ones, a dark body; spots on the upper wings. Wings are k 0–1 (left)
+   * and 2–3 (right), so each side can flap on its own layer.
+   */
+  const butterfly: Kind = {
+    hit(u, v) {
+      const a = Math.abs(u);
+      // Antennae, curling out from the head.
+      if (v < 0.13 && Math.abs(a - (0.05 + (0.13 - v) * 0.9)) < 0.025) return { part: 'stem', q: 0.2, k: 21, tone: 0 };
+      if (a < 0.035) return v > 0.12 && v < 0.88 ? { part: 'stem', q: v, k: 20, tone: 0 } : null;
+      const side = u < 0 ? 0 : 2;
+      // Upper wing: an ellipse reaching out and up, with a spot.
+      let du = a - 0.27;
+      let dv = v - 0.3;
+      let x = du * Math.cos(0.5) - dv * Math.sin(0.5);
+      let y = du * Math.sin(0.5) + dv * Math.cos(0.5);
+      const upper = (x / 0.29) ** 2 + (y / 0.22) ** 2;
+      if (upper < 1) {
+        if (Math.hypot((x - 0.06) / 0.29, y / 0.22) < 0.32) return { part: 'center', q: 0.8, k: side, tone: 0 };
+        return { part: 'petal', q: 1 - Math.sqrt(upper) * 0.9, k: side, tone: 0 };
+      }
+      // Lower wing: rounder, reaching out and down.
+      du = a - 0.2;
+      dv = v - 0.68;
+      x = du * Math.cos(-0.75) - dv * Math.sin(-0.75);
+      y = du * Math.sin(-0.75) + dv * Math.cos(-0.75);
+      const lower = (x / 0.24) ** 2 + (y / 0.16) ** 2;
+      if (lower < 1) return { part: 'petal', q: 1 - Math.sqrt(lower) * 0.9, k: side + 1, tone: 1.6 };
+      return null;
+    },
+  };
+
+  interface Spec {
+    kind: Kind;
+    /** Stem axis, in units of the scene's height from the centre. */
+    at: number;
+    /** Height, as a share of the scene's. */
+    size: number;
+    /** Offset into BLOOMS. */
+    hue: number;
+    /** Leaf hue for grass. */
+    green?: number;
+  }
+  /** Back to front. Wide screens get the whole bunch; narrow ones two flowers. */
+  const WIDE: Spec[] = [
+    { kind: grass(-0.3), at: -0.72, size: 0.17, hue: 0, green: LEAF },
+    { kind: grass(0.24), at: 0.16, size: 0.3, hue: 0, green: STEM },
+    { kind: grass(0.3), at: 0.62, size: 0.15, hue: 0, green: 88 },
+    { kind: cosmos(), at: 0.4, size: 0.78, hue: 2 },
+    { kind: tulip(), at: -0.52, size: 0.62, hue: 1 },
+    { kind: bud(), at: -0.27, size: 0.46, hue: 5 },
+    { kind: daisy(), at: 0.02, size: 1, hue: 0 },
+    { kind: grass(-0.22), at: -0.08, size: 0.2, hue: 0, green: 88 },
+  ];
+  const WIDE_SPAN = 1.5;
+  const NARROW: Spec[] = [
+    { kind: grass(0.26), at: 0.3, size: 0.16, hue: 0, green: STEM },
+    { kind: tulip(), at: -0.2, size: 0.58, hue: 1 },
+    { kind: daisy(), at: 0.1, size: 1, hue: 0 },
+    { kind: grass(-0.24), at: -0.02, size: 0.2, hue: 0, green: 88 },
+  ];
+  const NARROW_SPAN = 0.72;
+  /** The hill of grass the flowers grow from. */
+  const HILL: Spec = { kind: { hit: () => null }, at: 0, size: 0, hue: 0, green: LEAF };
+  /** The butterfly: blue to start with, a brown body. */
+  const FLY: Spec = { kind: butterfly, at: 0, size: 0, hue: 3, green: 30 };
+
+  interface Bar {
+    el: HTMLSpanElement;
+    hit: Hit;
+    chars: number;
+    /** Index among all bars: every 7th is underlined, every 9th inked, every 13th knocked out. */
+    n: number;
+    jitter: number;
+    hueJitter: number;
+    /** Distance from the flower's head, px: the order a new bloom spreads in. */
+    dist: number;
+    /** Left edge and width, px from the stem axis: the entry grows from the side nearest it. */
+    x: number;
+    w: number;
+  }
+  interface Row {
+    el: HTMLDivElement;
+    bars: Bar[];
+    y: number;
+    v: number;
+    /** Part of the head, which moves as one piece. */
+    head: boolean;
+    /** Share of the flower's lean this row carries: 1 at the head, 0 at the root. */
+    reach: number;
+    /** How quickly it catches up: the head first, the root last. */
+    ease: number;
+    x: number;
+    tilt: number;
+    left: number;
+    right: number;
+  }
+  interface Flower {
+    spec: Spec;
+    rows: Row[];
+    axis: number;
+    top: number;
+    height: number;
+    /** The head's centre, px from the stage's top. */
+    headY: number;
+    lean: number;
+    vel: number;
+    phase: number;
+    /** The row through the head's centre: where the butterfly lands. */
+    crown?: Row;
+  }
+  interface Fly {
+    el: HTMLDivElement;
+    wings: HTMLDivElement[];
+    bars: Bar[];
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    /** Where it's flying to: a flower to land on, or a point in the air. */
+    on: Flower | null;
+    last: Flower | null;
+    tx: number;
+    ty: number;
+    /** ms left sitting on a flower, and before it first flies in. */
+    rest: number;
+    wait: number;
+    flap: number;
+    seed: number;
+    /** Stops made since it came in, and how many before it leaves for a while. */
+    visits: number;
+    stay: number;
+    away: boolean;
+  }
+  interface Strip {
+    el: HTMLDivElement;
+    bars: Bar[];
+    y: number;
+  }
+
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+  /** A slice of code `n` characters long, starting anywhere in a shuffled run of snippets. */
+  function code(n: number) {
+    let s = '';
+    while (s.length < n * 2 + 8) s += SNIPPETS[Math.floor(Math.random() * SNIPPETS.length)] + '  ';
+    let at = Math.floor(Math.random() * (s.length - n));
+    if (s[at] === ' ') at++;
+    return s.slice(at, at + n).padEnd(n, ' ');
+  }
+
+  const tear = () => {
+    const t = Array.from({ length: 4 }, () => rand(0, 5).toFixed(1));
+    return `polygon(${t[0]}px 0%, 100% 0%, 100% 100%, ${t[3]}px 100%, ${t[2]}px 66%, ${t[1]}px 33%)`;
+  };
+
+  function init() {
+    const stage = document.querySelector<HTMLElement>('[data-stage]');
+    if (!stage) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Each visit starts in colour (the module, and so `grey`, outlives the page).
+    grey = false;
+
+    let flowers: Flower[] = [];
+    let line = 17;
+    let bloom = 0;
+
+    const hueOf = (spec: Spec) => BLOOMS[(bloom + spec.hue) % BLOOMS.length];
+
+    const paint = (bar: Bar, spec: Spec) => {
+      const { part, q, tone: offset } = bar.hit;
+      const petals = hueOf(spec);
+      const green = spec.green ?? (part === 'stem' ? STEM : LEAF);
+      const center = part === 'center';
+      const h = (part === 'petal' ? petals : center ? (petals > 20 && petals < 70 ? 14 : 44) : green) + bar.hueJitter;
+      // Petals lighten towards the tips; the core is dark with a lighter ring.
+      let step =
+        part === 'petal' ? 5 - q * 3.4 : center ? (q < 0.55 ? 6 : 3.5) : part === 'leaf' ? 4.4 - q * 2 : 5.4 - q * 0.8;
+      // Never the palest step: it would vanish on the light container.
+      step = Math.max(1, step + offset + bar.jitter);
+      const light = step < 3.5;
+      const fgStep = light ? step + 4.5 : step - 4.5;
+      const ghost = tone(h, Math.min(7, fgStep + 2), light ? -52 : 48);
+      const el = bar.el;
+      // The butterfly stays plain: inked or knocked-out bars would break its outline.
+      const plain = spec === FLY;
+      const ink = !plain && bar.n % 9 === 4 && part !== 'stem';
+      const knock = !plain && bar.n % 13 === 6 && part === 'petal';
+      el.style.background = knock ? 'transparent' : ink ? `hsl(${h} ${grey ? 0 : 42}% 11%)` : tone(h, step);
+      el.style.color = ink ? tone(h, 0.6, 6) : tone(h, fgStep, light ? 14 : -12);
+      el.style.webkitTextStroke = knock ? `0.6px ${ghost}` : '';
+      el.style.textDecoration = !plain && bar.n % 7 === 3 ? 'underline 2px' : 'none';
+      el.style.textUnderlineOffset = '2px';
+    };
+
+    function build(enter: boolean) {
+      stage!.replaceChildren();
+      flowers = [];
+      const w = stage!.clientWidth;
+      const h = stage!.clientHeight;
+      // The tallest flower takes ~70% of the container (the hill takes the bottom), less if the width is short.
+      const room = h * 0.7;
+      const wide = w / room > WIDE_SPAN * 0.92;
+      const specs = wide ? WIDE : NARROW;
+      const span = wide ? WIDE_SPAN : NARROW_SPAN;
+      let height = Math.min(room, (w - 48) / span);
+      // Type a size below ~42 rows' worth (30 on narrow screens): more rows, more detail.
+      const font = Math.max(8, Math.min(17, height / (wide ? 42 : 30) / 1.24) - 1);
+      line = Math.round(font * 1.24);
+      const count = Math.floor(height / line);
+      height = count * line;
+      const centre = w / 2;
+      // A hill of grass along the bottom, higher left of centre, a second rise on the right.
+      const hillRows = Math.max(4, Math.round(count * 0.24));
+      const hill = (x: number) => {
+        const u = x / w;
+        const g = (c: number, s: number) => Math.exp(-(((u - c) / s) ** 2));
+        return hillRows * (0.14 + 0.86 * g(0.4, 0.24) + 0.5 * g(0.86, 0.13) + 0.04 * Math.sin(u * 23));
+      };
+      // Each flower is rooted a row into the hill where it stands.
+      const groundAt = (x: number) => h - Math.max(0, hill(x) - 1.2) * line;
+      stage!.style.setProperty('--line', `${line}px`);
+
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      ctx.font = `${font}px ${getComputedStyle(stage!).fontFamily || 'monospace'}`;
+      const ch = ctx.measureText('0000000000').width / 10;
+      const pad = font * 0.34;
+      let n = 0;
+
+      for (const [i, spec] of specs.entries()) {
+        const rowsCount = Math.max(6, Math.round(count * spec.size));
+        const fh = rowsCount * line;
+        const axis = centre + spec.at * height;
+        const ground = groundAt(axis);
+        const flower: Flower = {
+          spec,
+          rows: [],
+          axis,
+          top: ground - fh,
+          height: fh,
+          headY: ground - fh + (spec.kind.head?.v ?? 0) * fh,
+          lean: 0,
+          vel: 0,
+          phase: i * 1.7,
+        };
+        const cols = Math.ceil((0.5 * fh) / ch);
+        const head = spec.kind.head;
+
+        for (let k = 0; k < rowsCount; k++) {
+          const v = (k + 0.5) / rowsCount;
+          // Runs of the same part along the row, one character per column.
+          const runs: { hit: Hit; from: number; to: number; q: number[] }[] = [];
+          for (let j = -cols; j <= cols; j++) {
+            const got = spec.kind.hit(((j + 0.5) * ch) / fh, v);
+            const last = runs[runs.length - 1];
+            if (got && last && last.hit.part === got.part && last.hit.k === got.k && last.to === j) {
+              last.to = j + 1;
+              last.q.push(got.q);
+            } else if (got) runs.push({ hit: got, from: j, to: j + 1, q: [got.q] });
+          }
+          if (!runs.length) continue;
+
+          const inHead = !!head && v < head.v + head.r;
+          const el = document.createElement('div');
+          el.className = 'row';
+          const row: Row = {
+            el,
+            bars: [],
+            y: flower.top + k * line,
+            v,
+            head: inHead,
+            reach: (1 - (inHead ? head!.v : v)) ** 1.8,
+            ease: inHead ? 0.3 : 0.3 - 0.16 * v,
+            x: 0,
+            tilt: rand(-0.4, 0.4),
+            left: Infinity,
+            right: -Infinity,
+          };
+
+          for (const run of runs) {
+            // Long runs break into two or three bars, like Code Trail's badges.
+            const len = run.to - run.from;
+            const pieces = len > 18 ? 3 : len > 8 ? 2 : 1;
+            const cuts = [run.from];
+            for (let p = 1; p < pieces; p++) cuts.push(run.from + Math.round((len * p) / pieces + rand(-2, 2)));
+            cuts.push(run.to);
+            for (let p = 0; p < pieces; p++) {
+              const chars = cuts[p + 1] - cuts[p];
+              if (chars < 1) continue;
+              const qs = run.q.slice(cuts[p] - run.from, cuts[p + 1] - run.from);
+              const span = document.createElement('span');
+              span.className = 'bar';
+              const x = cuts[p] * ch - pad;
+              const bw = chars * ch + pad * 2;
+              span.textContent = code(chars);
+              span.style.cssText = `left:${x.toFixed(1)}px;height:${line + 3}px;line-height:${line}px;font-size:${font.toFixed(2)}px;padding:0 ${pad.toFixed(1)}px;clip-path:${tear()}`;
+              const bar: Bar = {
+                el: span,
+                hit: { ...run.hit, q: qs.reduce((a, b) => a + b, 0) / qs.length },
+                chars,
+                n: n++,
+                jitter: rand(-0.6, 0.6),
+                hueJitter: rand(-8, 8),
+                dist: Math.hypot(x + bw / 2, row.y - flower.headY),
+                x,
+                w: bw,
+              };
+              paint(bar, spec);
+              el.appendChild(span);
+              row.bars.push(bar);
+              row.left = Math.min(row.left, x);
+              row.right = Math.max(row.right, x + bw);
+            }
+          }
+          stage!.appendChild(el);
+          flower.rows.push(row);
+        }
+        if (head) {
+          flower.crown = flower.rows.reduce((a, b) =>
+            Math.abs(b.y + line / 2 - flower.headY) < Math.abs(a.y + line / 2 - flower.headY) ? b : a,
+          );
+        }
+        flowers.push(flower);
+      }
+
+      strips = [];
+      const across = Math.ceil(w / ch) + 2;
+      for (let r = 0; r < Math.ceil(hillRows * 1.4); r++) {
+        const y = h - (r + 1) * line;
+        const el = document.createElement('div');
+        el.className = 'row';
+        const strip: Strip = { el, bars: [], y };
+        let j = -1;
+        while (j < across) {
+          // Columns of the hill reach this row where its height passes the row's middle.
+          while (j < across && hill((j + 0.5) * ch) < r + 0.5) j++;
+          let end = j;
+          while (end < across && hill((end + 0.5) * ch) >= r + 0.5) end++;
+          // The run breaks into bars of 5–14 characters.
+          for (let from = j; from < end; ) {
+            const chars = Math.min(end - from, Math.round(rand(5, 14)));
+            const span = document.createElement('span');
+            span.className = 'bar';
+            const x = from * ch - pad;
+            span.textContent = code(chars);
+            span.style.cssText = `left:${x.toFixed(1)}px;height:${line + 3}px;line-height:${line}px;font-size:${font.toFixed(2)}px;padding:0 ${pad.toFixed(1)}px;clip-path:${tear()}`;
+            // Lighter along the top of the hill, darker deeper in.
+            const depth = hill((from + chars / 2) * ch) - r;
+            const bar: Bar = {
+              el: span,
+              hit: { part: 'leaf', q: 1, k: 40, tone: Math.min(depth, 6) * 0.42 },
+              chars,
+              n: n++,
+              jitter: rand(-0.5, 0.5),
+              hueJitter: rand(-20, 30),
+              dist: Math.abs(x - centre) + r * line,
+              x,
+              w: chars * ch + pad * 2,
+            };
+            paint(bar, HILL);
+            el.appendChild(span);
+            strip.bars.push(bar);
+            from += chars;
+          }
+          j = end;
+        }
+        if (!strip.bars.length) continue;
+        el.style.transform = `translate3d(0, ${y}px, 0)`;
+        stage!.appendChild(el);
+        strips.push(strip);
+      }
+
+      // The butterfly, in finer type (eleven rows), each wing on its own layer so it can flap.
+      const rowsCount = 11;
+      const bfont = font * 0.62;
+      const bline = Math.round(bfont * 1.24);
+      const bch = ch * 0.78;
+      const bpad = bfont * 0.3;
+      const bh = rowsCount * bline;
+      const root = document.createElement('div');
+      root.className = 'row';
+      const wings = [document.createElement('div'), document.createElement('div')];
+      for (const wing of wings) wing.className = 'wing';
+      root.append(...wings);
+      const bars: Bar[] = [];
+      const cols = Math.ceil((0.7 * bh) / bch);
+      for (let k = 0; k < rowsCount; k++) {
+        const v = (k + 0.5) / rowsCount;
+        const runs: { hit: Hit; from: number; to: number }[] = [];
+        for (let j = -cols; j <= cols; j++) {
+          const got = butterfly.hit(((j + 0.5) * bch) / bh, v);
+          const last = runs[runs.length - 1];
+          if (got && last && last.hit.part === got.part && last.hit.k === got.k && last.to === j) last.to = j + 1;
+          else if (got) runs.push({ hit: got, from: j, to: j + 1 });
+        }
+        for (const run of runs) {
+          const chars = run.to - run.from;
+          const span = document.createElement('span');
+          span.className = 'bar';
+          const x = run.from * bch - bpad;
+          const top = k * bline - bh / 2;
+          span.textContent = code(chars);
+          span.style.cssText = `left:${x.toFixed(1)}px;top:${top}px;height:${bline + 2}px;line-height:${bline}px;font-size:${bfont.toFixed(2)}px;padding:0 ${bpad.toFixed(1)}px;clip-path:${tear()}`;
+          const bar: Bar = {
+            el: span,
+            hit: run.hit,
+            chars,
+            n: n++,
+            jitter: rand(-0.5, 0.5),
+            hueJitter: rand(-6, 6),
+            dist: Math.hypot(x, top),
+            x,
+            w: chars * bch + bpad * 2,
+          };
+          paint(bar, FLY);
+          (run.hit.k < 2 ? wings[0] : run.hit.k < 4 ? wings[1] : root).appendChild(span);
+          bars.push(bar);
+        }
+      }
+      stage!.appendChild(root);
+      const daisy = flowers.reduce((a, b) => (b.height > a.height ? b : a));
+      fly = {
+        el: root,
+        wings,
+        bars,
+        x: enter && !still ? -120 : w * 0.3,
+        y: h * 0.3,
+        vx: 0,
+        vy: 0,
+        on: daisy,
+        last: null,
+        tx: 0,
+        ty: 0,
+        rest: 0,
+        wait: enter && !still ? 1500 : 0,
+        flap: 0,
+        seed: rand(0, 10),
+        visits: 0,
+        stay: 2 + Math.round(Math.random()),
+        away: false,
+      };
+      if (still) {
+        const at = perch(daisy);
+        fly.x = at.x;
+        fly.y = at.y;
+        fly.rest = Infinity;
+      }
+      render();
+      if (enter && !still) grow();
+    }
+
+    let fly: Fly | null = null;
+    let strips: Strip[] = [];
+
+    /** Where the butterfly sits on a flower: on the tip of its top petal, against the sky, moving with the head. */
+    function perch(flower: Flower) {
+      const head = flower.spec.kind.head!;
+      return { x: flower.axis + (flower.crown?.x ?? 0), y: flower.headY - head.r * flower.height - line * 2.4 };
+    }
+
+    /** Next stop: usually another flower, sometimes a point in the air. */
+    function pick() {
+      if (!fly) return;
+      // After a few stops it leaves the container for a while.
+      if (++fly.visits > fly.stay) {
+        fly.on = null;
+        fly.away = true;
+        fly.tx = fly.x < stage!.clientWidth / 2 ? -140 : stage!.clientWidth + 140;
+        fly.ty = rand(0.05, 0.35) * stage!.clientHeight;
+        return;
+      }
+      const choices = flowers.filter((f) => f.spec.kind.head && f !== fly!.last);
+      if (choices.length && Math.random() < 0.7) {
+        fly.on = choices[Math.floor(Math.random() * choices.length)];
+      } else {
+        fly.on = null;
+        fly.tx = rand(0.12, 0.88) * stage!.clientWidth;
+        fly.ty = rand(0.1, 0.45) * stage!.clientHeight;
+      }
+    }
+
+    function flutter(dt: number) {
+      if (!fly) return;
+      if (fly.wait > 0) {
+        fly.wait -= dt;
+        return;
+      }
+      const t = dt / 1000;
+      const goal = fly.on ? perch(fly.on) : { x: fly.tx, y: fly.ty };
+      const dx = goal.x - fly.x;
+      const dy = goal.y - fly.y;
+      const d = Math.hypot(dx, dy) || 1;
+      // The pointer startles it: pushed away, and off the flower if it was sitting.
+      if (pointer) {
+        const px = fly.x - pointer.x;
+        const py = fly.y - pointer.y;
+        const pd = Math.hypot(px, py) || 1;
+        if (pd < 120) {
+          const push = (1 - pd / 120) * 1400 * t;
+          fly.vx += (px / pd) * push;
+          fly.vy += (py / pd) * push;
+          if (fly.rest > 0) {
+            fly.rest = 0;
+            fly.last = fly.on;
+            pick();
+          }
+        }
+      }
+      if (fly.rest > 0) {
+        // Sitting: it rides the flower's sway.
+        fly.rest -= dt;
+        const k = Math.min(1, 10 * t);
+        fly.x += dx * k;
+        fly.y += dy * k;
+        if (fly.rest <= 0) {
+          fly.last = fly.on;
+          pick();
+        }
+      } else {
+        const speed = stage!.clientWidth * 0.08 * Math.min(1, d / 90 + 0.3);
+        // Heads for the goal with a sideways wobble.
+        const wob = Math.sin(clock * 2.6 + fly.seed) * 0.6;
+        const ux = dx / d;
+        const uy = dy / d;
+        const k = Math.min(1, 2.4 * t);
+        fly.vx += ((ux - uy * wob) * speed - fly.vx) * k;
+        fly.vy += ((uy + ux * wob) * speed - fly.vy) * k;
+        fly.x += fly.vx * t;
+        fly.y += fly.vy * t;
+        if (fly.on && d < 10) fly.rest = rand(1600, 3600);
+        else if (!fly.on && fly.away && d < 30) {
+          // Out of sight for 4–9 s, then back in from either side, heading for a flower.
+          const w = stage!.clientWidth;
+          fly.wait = rand(4000, 9000);
+          fly.away = false;
+          fly.visits = 0;
+          fly.stay = 2 + Math.round(Math.random());
+          fly.x = Math.random() < 0.5 ? -140 : w + 140;
+          fly.y = rand(0.1, 0.4) * stage!.clientHeight;
+          fly.vx = 0;
+          fly.vy = 0;
+          fly.last = null;
+          const choices = flowers.filter((f) => f.spec.kind.head);
+          fly.on = choices[Math.floor(Math.random() * choices.length)];
+        } else if (!fly.on && d < 24) pick();
+      }
+      fly.flap += t * TAU * (fly.rest > 0 ? 0.5 : 3.4);
+    }
+
+    /**
+     * The hill fades up first, then each flower grows from its root: its rows rise into
+     * place bottom to top, quickly, and the head opens from its centre.
+     */
+    function grow() {
+      const rise = (el: HTMLElement, delay: number, duration = 260) =>
+        el.animate(
+          [
+            { transform: `translateY(${Math.round(line * 0.45)}px)`, opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration, delay, easing: 'cubic-bezier(0.2, 0.7, 0.1, 1)', fill: 'backwards' },
+        );
+      for (const [r, strip] of strips.entries()) for (const bar of strip.bars) rise(bar.el, r * 30, 320);
+      for (const [i, flower] of flowers.entries()) {
+        const start = 180 + i * 70;
+        const head = flower.spec.kind.head;
+        const rows = flower.rows.length;
+        for (const [k, row] of flower.rows.entries()) {
+          for (const bar of row.bars) {
+            const opens = bar.hit.part === 'petal' || bar.hit.part === 'center';
+            const climb = (rows - 1 - k) * 11;
+            const delay = opens
+              ? start + rows * 11 * (1 - (head?.v ?? 0) - (head?.r ?? 0)) + (bar.dist / ((head?.r ?? 0.2) * flower.height)) * 160
+              : start + climb;
+            rise(bar.el, delay);
+          }
+        }
+      }
+    }
+
+    function render() {
+      for (const flower of flowers) {
+        const rows = flower.rows;
+        // The head tilts with the top of the stem.
+        const angle = Math.max(-0.15, Math.min(0.15, (flower.lean * 1.2) / flower.height));
+        for (let k = 0; k < rows.length; k++) {
+          const row = rows[k];
+          const next = rows[k + 1];
+          const tilt = row.head
+            ? row.tilt + (angle * 180) / Math.PI
+            : row.tilt + Math.max(-3, Math.min(3, next ? ((row.x - next.x) / line) * 40 : 0));
+          row.el.style.transform = `translate3d(${(flower.axis + row.x).toFixed(2)}px, ${row.y.toFixed(2)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+        }
+      }
+      if (fly) {
+        // Wings fold towards the body and open again: quick in flight, slow and wide when sitting.
+        const sitting = fly.rest > 0;
+        const open = sitting ? 0.88 + 0.12 * Math.cos(fly.flap) : 0.25 + 0.75 * (0.5 + 0.5 * Math.cos(fly.flap));
+        const bob = sitting ? 0 : Math.sin(fly.flap) * 2;
+        const tilt = Math.max(-12, Math.min(12, fly.vx * 0.05));
+        fly.el.style.transform = `translate3d(${fly.x.toFixed(2)}px, ${(fly.y + bob).toFixed(2)}px, 0) rotate(${(sitting ? 0 : tilt).toFixed(2)}deg)`;
+        for (const wing of fly.wings) wing.style.transform = `scaleX(${open.toFixed(3)})`;
+      }
+    }
+
+    /** A new bloom: every flower moves on to the next colour, spreading from its head, and the code is rewritten. */
+    function rebloom() {
+      bloom = (bloom + 1) % BLOOMS.length;
+      for (const [i, flower] of flowers.entries()) {
+        for (const row of flower.rows) {
+          for (const bar of row.bars) {
+            bar.el.style.setProperty('--delay', still ? '0ms' : `${Math.round(i * 60 + bar.dist * 1.2)}ms`);
+            bar.jitter = rand(-0.6, 0.6);
+            paint(bar, flower.spec);
+            bar.el.textContent = code(bar.chars);
+          }
+        }
+      }
+      for (const strip of strips) for (const bar of strip.bars) bar.el.textContent = code(bar.chars);
+      for (const bar of fly?.bars ?? []) {
+        bar.el.style.setProperty('--delay', still ? '0ms' : `${Math.round(bar.dist * 1.2)}ms`);
+        paint(bar, FLY);
+      }
+      play('soft');
+    }
+
+    /** Greyscale on or off: the tones drain (or come back) from each flower's head outwards. */
+    const toggle = document.querySelector<HTMLButtonElement>('[data-grey]');
+    function setGrey(on: boolean) {
+      grey = on;
+      toggle?.setAttribute('aria-checked', String(on));
+      for (const [i, flower] of flowers.entries()) {
+        for (const row of flower.rows) {
+          for (const bar of row.bars) {
+            bar.el.style.setProperty('--delay', still ? '0ms' : `${Math.round(i * 60 + bar.dist * 1.2)}ms`);
+            paint(bar, flower.spec);
+          }
+        }
+      }
+      for (const strip of strips) {
+        for (const bar of strip.bars) {
+          bar.el.style.setProperty('--delay', still ? '0ms' : `${Math.round(bar.dist * 0.5)}ms`);
+          paint(bar, HILL);
+        }
+      }
+      for (const bar of fly?.bars ?? []) paint(bar, FLY);
+      play('tick');
+    }
+
+    // Pointer, wind and each flower's spring.
+    let pointer: { x: number; y: number } | null = null;
+    let lastX = 0;
+    let travelled = 0;
+    let clock = 0;
+    let raf = 0;
+    let last = 0;
+
+    const onMove = (e: PointerEvent) => {
+      const box = stage.getBoundingClientRect();
+      const x = e.clientX - box.left;
+      const y = e.clientY - box.top;
+      const dx = pointer ? x - lastX : 0;
+      pointer = { x, y };
+      lastX = x;
+      if (still) return;
+      travelled += Math.abs(dx);
+      const rewrite = travelled > box.width * 0.035;
+      if (rewrite) {
+        travelled = 0;
+        rewriteHill(y);
+      }
+      // Brushing a flower nudges it (the spring carries it down the stem) and rewrites the code under the pointer.
+      for (const flower of flowers) {
+        if (y < flower.top - line || y > flower.top + flower.height + line) continue;
+        for (const row of flower.rows) {
+          const dy = Math.abs(row.y + line / 2 - y);
+          if (dy > line * 1.5) continue;
+          const at = flower.axis + row.x;
+          if (x < at + row.left - 16 || x > at + row.right + 16) continue;
+          flower.vel += dx * 0.007 * row.reach;
+          if (rewrite && dy < line) for (const bar of row.bars) bar.el.textContent = code(bar.chars);
+        }
+      }
+    };
+    const onLeave = () => (pointer = null);
+    const rewriteHill = (y: number) => {
+      for (const strip of strips) if (Math.abs(strip.y + line / 2 - y) < line) for (const bar of strip.bars) bar.el.textContent = code(bar.chars);
+    };
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+      clock += dt / 1000;
+      const frame = dt / 16.67;
+      for (const flower of flowers) {
+        const most = flower.height * 0.03;
+        // Lean a little towards the pointer, or with the wind when it's away.
+        const target = pointer
+          ? Math.max(-most, Math.min(most, (pointer.x - flower.axis) * 0.05))
+          : flower.height * 0.008 * (Math.sin(clock * 0.7 + flower.phase) + 0.5 * Math.sin(clock * 1.9 + flower.phase * 2));
+        flower.vel += (target - flower.lean) * 0.025 * frame;
+        flower.vel *= 0.9 ** frame;
+        flower.vel = Math.max(-8, Math.min(8, flower.vel));
+        flower.lean += flower.vel * frame;
+        const angle = Math.max(-0.15, Math.min(0.15, (flower.lean * 1.2) / flower.height));
+        for (const row of flower.rows) {
+          // The head turns about its centre as one piece; the stem bends under it, the root last.
+          const turn = row.head ? (flower.headY - row.y - line / 2) * Math.sin(angle) : 0;
+          const goal = flower.lean * row.reach + turn;
+          row.x += (goal - row.x) * (1 - (1 - row.ease) ** frame);
+        }
+      }
+      flutter(dt);
+      render();
+    };
+
+    const start = () => {
+      if (still || raf || document.hidden) return;
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const onVisible = () => (document.hidden ? stop() : start());
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (document.querySelector('dialog[open]')) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      if (e.key === 'b' || e.key === 'B') rebloom();
+      if (e.key === 'g' || e.key === 'G') setGrey(!grey);
+    };
+
+    let resizeTimer = 0;
+    const onResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => build(false), 120);
+    };
+
+    build(true);
+    start();
+    stage.addEventListener('pointermove', onMove);
+    stage.addEventListener('pointerleave', onLeave);
+    stage.addEventListener('pointercancel', onLeave);
+    stage.addEventListener('click', rebloom);
+    if (toggle) toggle.onclick = () => setGrey(!grey);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('resize', onResize);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        stop();
+        clearTimeout(resizeTimer);
+        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('visibilitychange', onVisible);
+        window.removeEventListener('resize', onResize);
+      },
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

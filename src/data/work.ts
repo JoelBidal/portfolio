@@ -97,6 +97,9 @@ const designMeta: Array<{ slug: string; title: string; year: number }> = [
   { slug: 'studiovault-app', title: 'StudioVault App', year: 2025 },
   { slug: 'studiovault-posters', title: 'StudioVault Posters', year: 2025 },
   { slug: 'music-library-app', title: 'Music Library App', year: 2025 },
+  // Recordings of two playground demos, Fuji and Code Bloom, in one slider (Dec 18, 2026).
+  // Near the end of the grid on purpose (Joel), not with the other 2026 work.
+  { slug: 'fuji-code-bloom', title: 'Fuji & Code Bloom', year: 2026 },
   { slug: 'evenfall', title: 'Evenfall', year: 2025 },
   { slug: 'evenfall-app', title: 'Evenfall App', year: 2025 },
   { slug: 'eventrack-card', title: 'Eventrack Card', year: 2025 },

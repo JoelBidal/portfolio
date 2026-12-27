@@ -29,13 +29,36 @@ function videos(raw) {
   );
 }
 
+/**
+ * The same for a post from FxTwitter's API (`status`), the stand-in when X's endpoint
+ * refuses the build (403 since mid-December 2026). Index = place in `media.all`, the
+ * order src/data/tweets.ts gives them too.
+ */
+function fxVideos(post) {
+  return [post, post?.quote?.type === 'status' ? post.quote : null].filter(Boolean).flatMap((t) =>
+    (t.media?.all ?? []).flatMap((m, i) => {
+      if (m.type !== 'video' && m.type !== 'gif') return [];
+      const mp4 = (m.formats ?? []).filter((f) => f.container === 'mp4' && f.url).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0));
+      const url = (mp4.find((f) => (f.bitrate ?? 0) <= MAX_BITRATE) ?? mp4.at(-1))?.url ?? m.url;
+      return url ? [[`${t.id}-${i}.mp4`, url]] : [];
+    }),
+  );
+}
+
+/** [file name, mp4 url] for a tweet: from X's endpoint, or from FxTwitter when X refuses. */
+async function list(id) {
+  const res = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`);
+  if (res.ok) return videos(await res.json());
+  const fx = await fetch(`https://api.fxtwitter.com/2/status/${id}`);
+  if (!fx.ok) throw new Error(`HTTP ${res.status}, FxTwitter HTTP ${fx.status}`);
+  return fxVideos((await fx.json())?.status);
+}
+
 mkdirSync(OUT, { recursive: true });
 let fetched = 0;
 for (const id of ids) {
   try {
-    const res = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    for (const [file, url] of videos(await res.json())) {
+    for (const [file, url] of await list(id)) {
       if (existsSync(`${OUT}/${file}`)) continue;
       const video = await fetch(url);
       if (!video.ok) throw new Error(`video HTTP ${video.status}`);

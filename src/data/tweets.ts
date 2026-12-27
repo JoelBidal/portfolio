@@ -9,6 +9,11 @@
  *
  * If a tweet can't be fetched (deleted, private, X down), getTweet() returns null and
  * the page shows a plain link to it instead; the build carries on with a warning.
+ *
+ * Since mid-December 2026 the syndication endpoint answers servers with 403
+ * "Forbidden." (every tweet on the Dec 27 build). FxTwitter's public API
+ * (api.fxtwitter.com, no key, the same data) stands in when it does: fromFx() turns
+ * its post into the syndication shape, so the rest of this file reads both.
  */
 
 export interface TweetMedia {
@@ -117,6 +122,42 @@ function normalize(raw: any, quoted = true): Tweet | null {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- FxTwitter is untyped too. */
+/** A post from FxTwitter's API (`status` in /2/status/<id>), in the syndication shape. */
+export function fromFx(p: any): any {
+  if (!p || p.type !== 'status' || !p.author) return null;
+  const text: string = p.raw_text?.text ?? p.text ?? '';
+  // FxTwitter counts UTF-16 units; syndication (and parts()) count code points.
+  const cp = (i: number) => Array.from(text.slice(0, i)).length;
+  const facets: any[] = p.raw_text?.facets ?? [];
+  const of = (type: string) => facets.filter((f) => f.type === type && Array.isArray(f.indices));
+  const at = (f: any) => [cp(f.indices[0]), cp(f.indices[1])];
+  const range = p.raw_text?.display_text_range;
+  return {
+    __typename: 'Tweet',
+    id_str: String(p.id),
+    text,
+    display_text_range: Array.isArray(range) ? range.map(cp) : [0, Array.from(text).length],
+    created_at: p.created_at,
+    user: { screen_name: p.author.screen_name, name: p.author.name, profile_image_url_https: p.author.avatar_url ?? '' },
+    entities: {
+      urls: of('url').map((f) => ({ indices: at(f), display_url: f.display ?? f.replacement ?? f.original, expanded_url: f.replacement ?? f.original })),
+      user_mentions: of('mention').map((f) => ({ indices: at(f), screen_name: String(f.original).replace(/^@/, '') })),
+      hashtags: of('hashtag').map((f) => ({ indices: at(f), text: String(f.original).replace(/^#/, '') })),
+      media: of('media').map((f) => ({ indices: at(f) })),
+    },
+    mediaDetails: (p.media?.all ?? []).map((m: any) => {
+      const original_info = { width: m.width, height: m.height };
+      if (m.type === 'photo') return { type: 'photo', media_url_https: String(m.url).split('?')[0], original_info };
+      const mp4 = (m.formats ?? []).filter((f: any) => f.container === 'mp4' && f.url);
+      const variants = (mp4.length ? mp4 : [{ url: m.url, bitrate: 0 }]).map((f: any) => ({ content_type: 'video/mp4', bitrate: f.bitrate ?? 0, url: f.url }));
+      return { type: m.type === 'gif' ? 'animated_gif' : 'video', media_url_https: m.thumbnail_url, original_info, video_info: { variants } };
+    }),
+    quoted_tweet: p.quote?.type === 'status' ? (fromFx(p.quote) ?? undefined) : undefined,
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
 const cache = new Map<string, Promise<Tweet | null>>();
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -136,6 +177,16 @@ async function fetchTweet(id: string): Promise<Tweet | null> {
       reason = 'no tweet in the response';
     } catch (err) {
       reason = (err as Error).message;
+    }
+    // X refused it: the same post through FxTwitter.
+    try {
+      const r = await fetch(`https://api.fxtwitter.com/2/status/${id}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const tweet = normalize(fromFx((await r.json())?.status));
+      if (tweet) return tweet;
+      reason += '; FxTwitter: no tweet in the response';
+    } catch (err) {
+      reason += `; FxTwitter: ${(err as Error).message}`;
     }
   }
   console.warn(`[bookmarks] Couldn't fetch tweet ${id} (${reason}); showing a link instead.`);

@@ -37,7 +37,13 @@ export type Bookmark =
 
 const list: Bookmark[] = [
   { type: 'tweet', url: 'https://x.com/felipedotdesign/status/2137220154933080110' },
-  { type: 'tweet', url: 'https://x.com/RandomCadres/status/2135126532763034057' },
+  {
+    type: 'tweet',
+    url: 'https://x.com/RandomCadres/status/2135126532763034057',
+    videoOnly: true,
+    alt: 'A bright light flaring in the dark, crossed by a thin violet streak',
+    source: 'https://x.com/RandomCadres/status/2135126532763034057',
+  },
   {
     type: 'tweet',
     url: 'https://x.com/2025pics/status/2134756990367002750',

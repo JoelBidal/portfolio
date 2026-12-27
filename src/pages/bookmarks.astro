@@ -29,7 +29,14 @@ const asset = (file: string) => {
 
 const blocks = await Promise.all(
   bookmarks.map(async (b) => {
-    if (b.type === 'tweet') return { ...b, tweet: await getTweet(b.url) };
+    if (b.type === 'tweet') {
+      const tweet = await getTweet(b.url);
+      // videoOnly: just the post's video (our copy, see scripts/tweet-media.mjs), no card.
+      const m = b.videoOnly ? tweet?.media.find((x) => x.type === 'video' && x.video) : undefined;
+      if (!m?.video) return { ...b, tweet, clip: undefined };
+      const poster = await getImage({ src: m.src, width: 900, height: Math.round((900 * m.height) / m.width), format: 'webp' });
+      return { ...b, tweet, clip: { src: m.video, poster: poster.src, width: m.width, height: m.height } };
+    }
     if (b.type === 'image') {
       const image = asset(b.file);
       // The viewer's sharp version; the card-sized one shows first.
@@ -59,9 +66,14 @@ const sizes = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, (max-width: 12
   <section class="grid" data-bookmarks aria-label="Bookmarks">
     {
       blocks.map((b, i) => (
-        <figure class="block" data-block data-kind={b.type} style={`animation-delay: ${Math.min(i, 8) * 40}ms`}>
+        <figure class="block" data-block data-kind={b.type === 'tweet' && b.clip ? 'video' : b.type} style={`animation-delay: ${Math.min(i, 8) * 40}ms`}>
           {b.type === 'tweet' &&
-            (b.tweet ? (
+            (b.clip ? (
+              <div class="frame clip media">
+                <VideoPlayer src={b.clip.src} poster={b.clip.poster} width={b.clip.width} height={b.clip.height} label={b.alt ?? `Video posted by @${b.tweet?.handle}`} />
+                {likes && <Like id={bookmarkId(b)} overlay />}
+              </div>
+            ) : b.tweet ? (
               <TweetCard tweet={b.tweet} text={b.text} likeId={likes ? bookmarkId(b) : undefined} />
             ) : (
               <div class="card link">

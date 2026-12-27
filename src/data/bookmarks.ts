@@ -6,7 +6,9 @@
  * - tweet: just the link (x.com or twitter.com). Text, author, date and media are
  *   fetched at build time and drawn in the site's style (see tweets.ts). Long posts
  *   come cut at ~275 characters (shown with "Read more on X"); paste the whole
- *   text in `text` to show it all.
+ *   text in `text` to show it all. With `videoOnly: true` (and an `alt`) only the
+ *   post's video shows, as a video block with no card (handy when there's no
+ *   text worth keeping); it falls back to the card if the video can't be had.
  * - image: a file in src/assets/bookmarks/ (jpg, png, webp), optimized on build.
  * - video: <name>.mp4 in src/assets/bookmarks/, with <name>.jpg (its first frame) as
  *   the poster. Shows the poster and a play button; plays with sound and controls.
@@ -27,13 +29,22 @@ interface Common {
 }
 
 export type Bookmark =
-  | ({ type: 'tweet'; url: string; text?: string } & Common)
+  | ({ type: 'tweet'; url: string; text?: string; videoOnly?: boolean; alt?: string } & Common)
   | ({ type: 'image'; file: string; alt: string } & Common)
   | ({ type: 'video'; file: string; alt: string } & Common)
   | ({ type: 'note'; id: string; text: string; by?: string } & Common)
   | ({ type: 'link'; url: string; title: string } & Common);
 
 const list: Bookmark[] = [
+  { type: 'tweet', url: 'https://x.com/felipedotdesign/status/2137220154933080110' },
+  { type: 'tweet', url: 'https://x.com/RandomCadres/status/2135126532763034057' },
+  {
+    type: 'tweet',
+    url: 'https://x.com/2025pics/status/2134756990367002750',
+    videoOnly: true,
+    alt: 'Someone swimming in a blue lake, facing a range of snowy mountains',
+    source: 'https://x.com/2025pics/status/2134756990367002750',
+  },
   { type: 'tweet', url: 'https://x.com/gangermag/status/2133222887066677386' },
   { type: 'tweet', url: 'https://x.com/toomuchliving/status/2133426664873021772' },
   { type: 'tweet', url: 'https://x.com/vish6l/status/2130935687637803049' },
@@ -329,8 +340,10 @@ const first = 'https://x.com/MacMiller/status/1024527616789889024';
  * first). The masonry fills columns in list order, so apart here means apart there.
  */
 function spread(items: Bookmark[]) {
-  const tweets = items.filter((b) => b.type === 'tweet');
-  const rest = items.filter((b) => b.type !== 'tweet');
+  // A videoOnly tweet shows as a video, so it's dealt like one.
+  const card = (b: Bookmark) => b.type === 'tweet' && !b.videoOnly;
+  const tweets = items.filter(card);
+  const rest = items.filter((b) => !card(b));
   if (!tweets.length || !rest.length) return items;
   const step = items.length / tweets.length;
   const out: Bookmark[] = [...rest];

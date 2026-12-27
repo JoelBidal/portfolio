@@ -45,13 +45,21 @@ function fxVideos(post) {
   );
 }
 
-/** [file name, mp4 url] for a tweet: from X's endpoint, or from FxTwitter when X refuses. */
+/**
+ * [file name, mp4 url] for a tweet: from X's endpoint, or from FxTwitter when X refuses;
+ * tried again a little later when both fail (FxTwitter answers 404 now and then).
+ */
 async function list(id) {
-  const res = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`);
-  if (res.ok) return videos(await res.json());
-  const fx = await fetch(`https://api.fxtwitter.com/2/status/${id}`);
-  if (!fx.ok) throw new Error(`HTTP ${res.status}, FxTwitter HTTP ${fx.status}`);
-  return fxVideos((await fx.json())?.status);
+  let reason = '';
+  for (const ms of [0, 2000, 5000, 10000]) {
+    await new Promise((done) => setTimeout(done, ms));
+    const res = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`);
+    if (res.ok) return videos(await res.json());
+    const fx = await fetch(`https://api.fxtwitter.com/2/status/${id}`);
+    if (fx.ok) return fxVideos((await fx.json())?.status);
+    reason = `HTTP ${res.status}, FxTwitter HTTP ${fx.status}`;
+  }
+  throw new Error(reason);
 }
 
 mkdirSync(OUT, { recursive: true });

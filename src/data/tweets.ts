@@ -127,17 +127,16 @@ function normalize(raw: any, quoted = true): Tweet | null {
 export function fromFx(p: any): any {
   if (!p || p.type !== 'status' || !p.author) return null;
   const text: string = p.raw_text?.text ?? p.text ?? '';
-  // FxTwitter counts UTF-16 units; syndication (and parts()) count code points.
-  const cp = (i: number) => Array.from(text.slice(0, i)).length;
+  // Its indices count code points, like X's own (checked on a flag emoji, Dec 27, 2026).
   const facets: any[] = p.raw_text?.facets ?? [];
   const of = (type: string) => facets.filter((f) => f.type === type && Array.isArray(f.indices));
-  const at = (f: any) => [cp(f.indices[0]), cp(f.indices[1])];
+  const at = (f: any) => [f.indices[0], f.indices[1]];
   const range = p.raw_text?.display_text_range;
   return {
     __typename: 'Tweet',
     id_str: String(p.id),
     text,
-    display_text_range: Array.isArray(range) ? range.map(cp) : [0, Array.from(text).length],
+    display_text_range: Array.isArray(range) ? range : [0, Array.from(text).length],
     created_at: p.created_at,
     user: { screen_name: p.author.screen_name, name: p.author.name, profile_image_url_https: p.author.avatar_url ?? '' },
     entities: {
@@ -162,13 +161,14 @@ const cache = new Map<string, Promise<Tweet | null>>();
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-// X's endpoint now and then answers a live tweet with an error or an empty body
-// (the rehamfio post came back blank on the Dec 17, 2026 build and showed as a bare
-// link): try again a couple of times before giving up on it.
+// Both endpoints now and then answer a live tweet with an error or an empty body
+// (rehamfio came back blank from X on Dec 17, 2026; jaden got a 404 from FxTwitter on
+// Dec 27 that was gone minutes later): try again, a little later each time.
+const RETRY_MS = [0, 2000, 5000, 10000];
 async function fetchTweet(id: string): Promise<Tweet | null> {
   let reason = '';
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt) await wait(1000 * attempt);
+  for (const ms of RETRY_MS) {
+    await wait(ms);
     try {
       const r = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
